@@ -1005,8 +1005,7 @@
           body: JSON.stringify(payload)
         });
 
-        alert("Pendaftaran berjaya disinkronisasikan ke Pangkalan Data!");
-
+        // Set UI dengan maklumat pemain terus tanpa alert
         document.getElementById('status-team-name').innerText = gameState.player.name;
         document.getElementById('status-team-section').innerText = `SEC: ${gameState.player.section}`;
         document.getElementById('status-team-avatar').innerText = gameState.player.avatar;
