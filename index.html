@@ -224,14 +224,14 @@
           title: "Q1 — Easy", question: "\\int x^4 \\, dx",
           options: ["4x^3 + C", "\\frac{x^5}{5} + C", "\\frac{x^4}{4} + C", "x^5 + C"],
           correct: 1,
-          hint: "Gunakan rumus kembangan asas: tambah kuasa dengan 1, kemudian bahagi dengan kuasa baharu.",
+          hint: "Guna rumus: <i>x</i><sup>n</sup> menjadi <i>x</i><sup>n+1</sup> dibahagi dengan (n+1).",
           solution: "\\text{Apply power rule } \\int x^n dx = \\frac{x^{n+1}}{n+1}: \\\\\n= \\frac{x^5}{5} + C"
         },
         q2: {
           title: "Q2 — Medium", question: "\\int 5x^3 \\, dx",
           options: ["15x^2 + C", "5x^4 + C", "\\frac{5x^4}{4} + C", "\\frac{5x^3}{3} + C"],
           correct: 2,
-          hint: "Kekalkan pemalar 5, dan tumpukan pada pengamiran untuk pembolehubah x sahaja.",
+          hint: "Kekalkan pemalar 5, dan tumpukan pada pengamiran untuk pembolehubah <i>x</i> sahaja.",
           solution: "\\text{Apply constant multiple and power rules:} \\\\\n= 5 \\left(\\frac{x^4}{4}\\right) + C = \\frac{5x^4}{4} + C"
         },
         q3: {
@@ -267,28 +267,28 @@
           title: "Q1 — Easy", question: "\\int (3x^2 + 4x - 5) \\, dx",
           options: ["3x^3 + 4x^2 - 5x + C", "x^3 + 4x^2 - 5 + C", "x^3 + 2x^2 - 5x + C", "6x + 4 + C"],
           correct: 2,
-          hint: "Pengamiran nombor bulat tanpa x akan menghasilkan x (contoh: 5 menjadi 5x).",
+          hint: "Pengamiran nombor bulat tanpa <i>x</i> akan menghasilkan <i>x</i> (contoh: 5 menjadi 5<i>x</i>).",
           solution: "\\text{Apply power rule } \\int x^n dx = \\frac{x^{n+1}}{n+1}: \\\\\n= 3\\left(\\frac{x^3}{3}\\right) + 4\\left(\\frac{x^2}{2}\\right) - 5x + C \\\\\n= x^3 + 2x^2 - 5x + C"
         },
         q2: {
           title: "Q2 — Medium", question: "\\int \\left( 2\\sqrt{x} + \\frac{1}{x^2} \\right) \\, dx",
           options: ["\\frac{2}{3}x^{3/2} + \\frac{1}{x} + C", "\\frac{4}{3}x^{3/2} - \\frac{1}{x} + C", "x^{3/2} - \\frac{2}{x} + C", "\\frac{4}{3}x^{1/2} - x^{-1} + C"],
           correct: 1,
-          hint: "Tukarkan punca kuasa dan pecahan kepada bentuk indeks terlebih dahulu.",
+          hint: "Tukarkan punca kuasa dan pecahan kepada bentuk indeks terlebih dahulu. Cth: 1/<i>x</i><sup>2</sup> = <i>x</i><sup>-2</sup>",
           solution: "\\text{Rewrite as } \\int \\left( 2x^{1/2} + x^{-2} \\right) dx: \\\\\n= 2 \\left( \\frac{x^{3/2}}{3/2} \\right) + \\frac{x^{-1}}{-1} + C \\\\\n= \\frac{4}{3}x^{3/2} - \\frac{1}{x} + C"
         },
         q3: {
           title: "Q3 — Hard", question: "\\int (2x - 3)^2 \\, dx",
           options: ["\\frac{(2x-3)^3}{3} + C", "4x^3 - 12x^2 + 9x + C", "\\frac{4}{3}x^3 - 12x^2 + 9x + C", "\\frac{4}{3}x^3 - 6x^2 + 9x + C"],
           correct: 3,
-          hint: "Kembangkan kurungan kuasa dua terlebih dahulu menggunakan (a-b)² = a² - 2ab + b².",
+          hint: "Kembangkan kurungan kuasa dua terlebih dahulu menggunakan (a-b)<sup>2</sup> = a<sup>2</sup> - 2ab + b<sup>2</sup>.",
           solution: "\\text{Expand } (2x-3)^2 = 4x^2 - 12x + 9. \\\\\n\\int (4x^2 - 12x + 9) dx = \\frac{4}{3}x^3 - 6x^2 + 9x + C"
         },
         bonus: {
           title: "Overdrive Core Calibration", question: "\\int \\frac{x^3 + 2x}{x} \\, dx",
           options: ["x^2 + 2 + C", "\\frac{x^3}{3} + 2x + C", "\\frac{x^4}{4} + 2x^2 + C", "\\frac{x^3}{3} + x^2 + C"],
           correct: 1,
-          hint: "Bahagikan setiap sebutan di pengangka dengan x di penyebut sebelum mengamir.",
+          hint: "Bahagikan setiap sebutan di pengangka dengan <i>x</i> di penyebut sebelum mengamir.",
           solution: "\\text{Simplify integrand: } \\frac{x^3 + 2x}{x} = x^2 + 2. \\\\\n\\int (x^2 + 2) dx = \\frac{x^3}{3} + 2x + C"
         },
         boss: {
@@ -310,14 +310,14 @@
           title: "Q1 — Easy", question: "\\int \\frac{2x^4 - 3x^2 + 1}{x^2} \\, dx",
           options: ["\\frac{2x^3}{3} - 3x - \\frac{1}{x} + C", "\\frac{2x^5/5 - x^3 + x}{x^3/3} + C", "\\frac{2x^3}{3} - 3x + \\frac{1}{x^2} + C", "\\frac{2x^3}{3} - 3x + \\frac{1}{x} + C"],
           correct: 0,
-          hint: "Bahagikan setiap pengangka secara berasingan dengan x².",
+          hint: "Bahagikan setiap pengangka secara berasingan dengan <i>x</i><sup>2</sup>.",
           solution: "\\text{Divide each term by } x^2: \\\\\n\\int \\left(2x^2 - 3 + x^{-2}\\right) \\, dx = \\frac{2x^3}{3} - 3x + \\frac{x^{-1}}{-1} + C \\\\\n= \\frac{2x^3}{3} - 3x - \\frac{1}{x} + C"
         },
         q2: {
           title: "Q2 — Medium", question: "\\int x^2(x - 5) \\, dx",
           options: ["\\frac{x^4}{4} - 5x^3 + C", "\\frac{x^3}{3}\\left(\\frac{x^2}{2} - 5x\\right) + C", "\\frac{x^4}{4} - \\frac{5x^3}{3} + C", "x^3 - 5x^2 + C"],
           correct: 2,
-          hint: "Darab masuk x² ke dalam kurungan dahulu.",
+          hint: "Darab masuk <i>x</i><sup>2</sup> ke dalam kurungan dahulu.",
           solution: "\\text{Expand the integrand first:} \\\\\n\\int (x^3 - 5x^2) \\, dx = \\frac{x^4}{4} - \\frac{5x^3}{3} + C"
         },
         q3: {
@@ -331,14 +331,14 @@
           title: "Turbine Recirculation", question: "\\int (\\sqrt{x} - 2)^2 \\, dx",
           options: ["\\frac{x^2}{2} - 4x^{3/2} + 4x + C", "x - 4\\sqrt{x} + 4 + C", "\\frac{x^2}{2} - \\frac{8}{3}x^{3/2} + 4x + C", "\\frac{1}{3}(\\sqrt{x} - 2)^3 + C"],
           correct: 2,
-          hint: "Kembangkan dengan formula (a-b)² kemudian tukar punca kuasa kepada kuasa pecahan.",
+          hint: "Kembangkan dengan formula (a-b)<sup>2</sup> kemudian tukar punca kuasa kepada kuasa pecahan.",
           solution: "\\text{Expand } (\\sqrt{x} - 2)^2 = x - 4x^{1/2} + 4. \\\\\n\\int (x - 4x^{1/2} + 4) \\, dx = \\frac{x^2}{2} - 4\\left(\\frac{x^{3/2}}{3/2}\\right) + 4x + C \\\\\n= \\frac{x^2}{2} - \\frac{8}{3}x^{3/2} + 4x + C"
         },
         boss: {
           title: "HYDRAULIC CRUSH BOSS 🚨", question: "\\int \\frac{(x^2-1)^2}{x^2} \\, dx",
           options: ["\\frac{x^3}{3} - 2x + \\frac{1}{x} + C", "\\frac{x^4}{4} - x^2 - \\frac{1}{x} + C", "\\frac{x^3}{3} - 2x - \\frac{1}{x} + C", "x^3 - 2x - x^{-1} + C"],
           correct: 2,
-          hint: "Kembangkan bahagian atas dahulu, kemudian bahagi semua hasil kembangan dengan x².",
+          hint: "Kembangkan bahagian atas dahulu, kemudian bahagi semua hasil kembangan dengan <i>x</i><sup>2</sup>.",
           solution: "\\text{Expand numerator: } x^4 - 2x^2 + 1. \\\\\n\\text{Divide by } x^2: \\int \\left(x^2 - 2 + x^{-2}\\right) \\, dx \\\\\n= \\frac{x^3}{3} - 2x - \\frac{x^{-1}}{1} + C = \\frac{x^3}{3} - 2x - \\frac{1}{x} + C"
         }
       }
@@ -520,6 +520,12 @@
               <input type="email" id="input-user-email" required placeholder="player@student.edu" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-white font-tech outline-none transition">
             </div>
 
+            <!-- UPLOAD INPUT FIELD -->
+            <div>
+              <label class="block text-xs font-tech font-bold text-slate-300 uppercase tracking-wider mb-1.5">Upload Document (Optional)</label>
+              <input type="file" id="input-user-doc" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-2 text-white font-tech outline-none transition file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-factory-cyan/20 file:text-factory-cyan hover:file:bg-factory-cyan/30">
+            </div>
+
             <div>
               <label class="block text-xs font-tech font-bold text-slate-300 uppercase tracking-wider mb-2">Select Insignia</label>
               <div class="grid grid-cols-5 gap-2" id="avatar-selector">
@@ -531,7 +537,8 @@
               </div>
             </div>
 
-            <button type="submit" class="w-full mt-4 py-4 bg-gradient-to-r from-factory-cyan to-blue-600 text-black font-tech font-bold text-lg rounded-2xl hover:brightness-110 transition shadow-[0_0_20px_rgba(0,242,254,0.3)]">
+            <!-- Added ID for loading state change -->
+            <button type="submit" id="btn-submit-user" class="w-full mt-4 py-4 bg-gradient-to-r from-factory-cyan to-blue-600 text-black font-tech font-bold text-lg rounded-2xl hover:brightness-110 transition shadow-[0_0_20px_rgba(0,242,254,0.3)]">
               INITIATE SECURE LOGIN →
             </button>
           </form>
@@ -851,7 +858,6 @@
 
   </main>
 
-  <!-- Modals -->
   <div id="modal-hint" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="w-full max-w-md glass-panel-glow rounded-3xl p-6 space-y-4 border-yellow-500/40">
       <div class="flex items-center justify-between pb-3 border-b border-factory-border">
@@ -968,19 +974,80 @@
       SoundFX.playClick();
     }
 
-    function handleUserLogin(e) {
+    async function handleUserLogin(e) {
       e.preventDefault();
+      
+      const btnSubmit = document.getElementById('btn-submit-user');
+      const originalText = btnSubmit.innerHTML;
+      btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> CONNECTING TO SERVER...';
+      btnSubmit.disabled = true;
+
       gameState.player.name = document.getElementById('input-user-name').value.trim();
       gameState.player.role = document.getElementById('input-user-role').value;
       gameState.player.institution = document.getElementById('input-user-inst').value.trim();
       gameState.player.section = document.getElementById('input-user-section').value.trim();
+      const email = document.getElementById('input-user-email').value.trim();
+      
+      // Proses Fail (Baca sebagai Base64 jika ada fail dimasukkan)
+      const fileInput = document.getElementById('input-user-doc');
+      let fileData = null;
+      let filename = null;
 
-      document.getElementById('status-team-name').innerText = gameState.player.name;
-      document.getElementById('status-team-section').innerText = `SEC: ${gameState.player.section}`;
-      document.getElementById('status-team-avatar').innerText = gameState.player.avatar;
+      if (fileInput.files.length > 0) {
+        btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> UPLOADING DOCUMENT...';
+        const file = fileInput.files[0];
+        filename = file.name;
+        
+        fileData = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = error => reject(error);
+          reader.readAsDataURL(file);
+        });
+      }
 
-      SoundFX.startBGM(); 
-      switchScreen('dashboard');
+      // Susun Data
+      const payload = {
+        name: gameState.player.name,
+        role: gameState.player.role,
+        institution: gameState.player.institution,
+        section: gameState.player.section,
+        email: email,
+        avatar: gameState.player.avatar,
+        fileData: fileData,
+        filename: filename
+      };
+
+      // !!!!!!!!! PENTING: TAMPAL WEB APP URL ANDA DI SINI !!!!!!!!!
+      const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUV-LbezrZfRewUq_DkiAmm2sMpEqUC6-wF1QHND06f2cAZF7e21JgKIKZ9CyArrveQg/exec";
+
+      try {
+        // Hantar ke Google Apps Script (Mode: no-cors)
+        await fetch(WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        alert("Pendaftaran berjaya disinkronisasikan ke Pangkalan Data!");
+
+        document.getElementById('status-team-name').innerText = gameState.player.name;
+        document.getElementById('status-team-section').innerText = `SEC: ${gameState.player.section}`;
+        document.getElementById('status-team-avatar').innerText = gameState.player.avatar;
+
+        SoundFX.startBGM(); 
+        switchScreen('dashboard');
+
+      } catch (error) {
+        alert("Ralat menyambung ke server: " + error.message);
+        console.error("Fetch Error:", error);
+      } finally {
+        btnSubmit.innerHTML = originalText;
+        btnSubmit.disabled = false;
+      }
     }
 
     function handleAdminLogin(e) {
