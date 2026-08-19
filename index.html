@@ -520,12 +520,6 @@
               <input type="email" id="input-user-email" required placeholder="player@student.edu" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-white font-tech outline-none transition">
             </div>
 
-            <!-- UPLOAD INPUT FIELD -->
-            <div>
-              <label class="block text-xs font-tech font-bold text-slate-300 uppercase tracking-wider mb-1.5">Upload Document (Optional)</label>
-              <input type="file" id="input-user-doc" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-2 text-white font-tech outline-none transition file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-factory-cyan/20 file:text-factory-cyan hover:file:bg-factory-cyan/30">
-            </div>
-
             <div>
               <label class="block text-xs font-tech font-bold text-slate-300 uppercase tracking-wider mb-2">Select Insignia</label>
               <div class="grid grid-cols-5 gap-2" id="avatar-selector">
@@ -987,24 +981,6 @@
       gameState.player.institution = document.getElementById('input-user-inst').value.trim();
       gameState.player.section = document.getElementById('input-user-section').value.trim();
       const email = document.getElementById('input-user-email').value.trim();
-      
-      // Proses Fail (Baca sebagai Base64 jika ada fail dimasukkan)
-      const fileInput = document.getElementById('input-user-doc');
-      let fileData = null;
-      let filename = null;
-
-      if (fileInput.files.length > 0) {
-        btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> UPLOADING DOCUMENT...';
-        const file = fileInput.files[0];
-        filename = file.name;
-        
-        fileData = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = error => reject(error);
-          reader.readAsDataURL(file);
-        });
-      }
 
       // Susun Data
       const payload = {
@@ -1013,12 +989,9 @@
         institution: gameState.player.institution,
         section: gameState.player.section,
         email: email,
-        avatar: gameState.player.avatar,
-        fileData: fileData,
-        filename: filename
+        avatar: gameState.player.avatar
       };
 
-      // !!!!!!!!! PENTING: TAMPAL WEB APP URL ANDA DI SINI !!!!!!!!!
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUV-LbezrZfRewUq_DkiAmm2sMpEqUC6-wF1QHND06f2cAZF7e21JgKIKZ9CyArrveQg/exec";
 
       try {
