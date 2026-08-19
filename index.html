@@ -995,17 +995,17 @@
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUV-LbezrZfRewUq_DkiAmm2sMpEqUC6-wF1QHND06f2cAZF7e21JgKIKZ9CyArrveQg/exec";
 
       try {
-        // Hantar ke Google Apps Script (Mode: no-cors)
-        await fetch(WEB_APP_URL, {
+        // Hantar ke Google Apps Script (Mode: no-cors) - BUANG 'await' SUPAYA LAJU (Fire and Forget)
+        fetch(WEB_APP_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify(payload)
-        });
+        }).catch(err => console.error("Background sync failed:", err)); // Error ditangkap secara senyap
 
-        // Set UI dengan maklumat pemain terus tanpa alert
+        // Set UI dengan maklumat pemain serta-merta tanpa perlu tunggu Google
         document.getElementById('status-team-name').innerText = gameState.player.name;
         document.getElementById('status-team-section').innerText = `SEC: ${gameState.player.section}`;
         document.getElementById('status-team-avatar').innerText = gameState.player.avatar;
@@ -1014,8 +1014,8 @@
         switchScreen('dashboard');
 
       } catch (error) {
-        alert("Ralat menyambung ke server: " + error.message);
-        console.error("Fetch Error:", error);
+        alert("Ralat sistem: " + error.message);
+        console.error("Login Error:", error);
       } finally {
         btnSubmit.innerHTML = originalText;
         btnSubmit.disabled = false;
