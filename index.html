@@ -2161,3 +2161,618 @@
       URL.revokeObjectURL(url);
       showToast(`${recordsToExport.length} rekod tapisan berjaya dimuat turun dalam fail CSV!`, "success");
     }
+
+    // -----------------------------------------------------------------------
+    // OPERATIONS HUB, CAREER STATISTICS & ACHIEVEMENT LOG
+    // -----------------------------------------------------------------------
+    function getCareerStorageKey() {
+      const id = (currentUser && currentUser.email ? currentUser.email : 'guest').toLowerCase();
+      return `matheureka_career_${id}`;
+    }
+
+    function getOperatorCareerData() {
+      try {
+        const raw = localStorage.getItem(getCareerStorageKey());
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error("Career data read error:", e);
+      }
+      return {
+        totalScore: 0,
+        modulesCleared: [],
+        bestRestoration: 0,
+        attempts: 0,
+        bestTimeSec: null,
+        moduleLogs: {}
+      };
+    }
+
+    function saveOperatorCareerData(data) {
+      try {
+        localStorage.setItem(getCareerStorageKey(), JSON.stringify(data));
+      } catch (e) {
+        console.error("Career data save error:", e);
+      }
+    }
+
+    function enterOperationsHub() {
+      if (!currentUser) {
+        switchScreen('auth-hub');
+        return;
+      }
+
+      document.getElementById('hub-role-badge').textContent = (currentUser.role || 'STUDENT').toUpperCase();
+      document.getElementById('hub-user-meta').textContent = `${currentUser.name} • ${currentUser.institution} (${currentUser.section})`;
+
+      const btnBackEd = document.getElementById('btn-back-educator');
+      const btnBackSa = document.getElementById('btn-back-superadmin');
+
+      if (currentUser.isSuperAdmin || currentUser.role === 'Admin' || currentUser.role === 'Educator') {
+        btnBackEd.classList.remove('hidden');
+      } else {
+        btnBackEd.classList.add('hidden');
+      }
+
+      if (currentUser.isSuperAdmin) {
+        btnBackSa.classList.remove('hidden');
+      } else {
+        btnBackSa.classList.add('hidden');
+      }
+
+      renderCareerDashboard();
+      switchScreen('dashboard-hub');
+    }
+
+    function renderCareerDashboard() {
+      const career = getOperatorCareerData();
+      const clearedCount = Array.isArray(career.modulesCleared) ? career.modulesCleared.length : 0;
+
+      document.getElementById('stat-total-score').textContent = career.totalScore || 0;
+      document.getElementById('stat-modules-cleared').textContent = `${clearedCount} / 6`;
+      document.getElementById('stat-best-restoration').textContent = `${career.bestRestoration || 0}%`;
+      document.getElementById('stat-attempts').textContent = career.attempts || 0;
+      document.getElementById('stat-best-time').textContent = career.bestTimeSec !== null
+        ? `Best Time: ${formatDuration(career.bestTimeSec)}`
+        : 'Best Time: --:--';
+
+      // Rank badge progression
+      const rankBadge = document.getElementById('career-rank-badge');
+      let rankTitle = 'CADET ENGINEER';
+      if (career.totalScore >= 3000) rankTitle = 'MASTER ENGINEER';
+      else if (career.totalScore >= 1200) rankTitle = 'SENIOR SYSTEMS ENGINEER';
+      else if (career.totalScore > 0) rankTitle = 'JUNIOR FIELD ENGINEER';
+      rankBadge.innerHTML = `<i class="fa-solid fa-medal"></i><span>${rankTitle}</span>`;
+
+      // Integration active card badge
+      const intLog = career.moduleLogs && career.moduleLogs.integration;
+      const intBadge = document.getElementById('integration-card-badge');
+      if (intBadge) {
+        intBadge.textContent = intLog
+          ? `Best: ${intLog.bestScore} PTS (${intLog.bestPct}%) • Play Again →`
+          : 'Click to Launch Mission →';
+      }
+
+      // Achievement Capture Log for all 6 modules
+      const logList = document.getElementById('achievement-log-list');
+      if (!logList) return;
+      logList.innerHTML = '';
+
+      ALL_MODULES.forEach(mod => {
+        const modLog = career.moduleLogs ? career.moduleLogs[mod.id] : null;
+        const card = document.createElement('div');
+
+        if (!mod.unlocked) {
+          card.className = 'p-3 rounded-xl bg-factory-bg/60 border border-factory-border/60 flex items-center justify-between opacity-60';
+          card.innerHTML = `
+            <div>
+              <div class="font-tech font-bold text-xs text-slate-400">${escapeHtml(mod.name)}</div>
+              <div class="text-[10px] font-mono text-slate-500">Module Locked</div>
+            </div>
+            <i class="fa-solid fa-lock text-slate-500 text-xs"></i>
+          `;
+        } else if (modLog) {
+          const isCleared = modLog.bestPct >= 100;
+          card.className = `p-3 rounded-xl bg-factory-bg border ${isCleared ? 'border-emerald-500/40' : 'border-factory-cyan/40'} flex items-center justify-between`;
+          card.innerHTML = `
+            <div>
+              <div class="font-tech font-bold text-xs text-white flex items-center gap-1.5">
+                <span>${escapeHtml(mod.name)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${isCleared ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                  ${isCleared ? 'CLEARED' : 'ATTEMPTED'}
+                </span>
+              </div>
+              <div class="text-[10px] font-mono text-slate-400 mt-0.5">
+                Best: ${modLog.bestScore} PTS • ${modLog.bestPct}% • ${modLog.bestTimeSec !== null ? formatDuration(modLog.bestTimeSec) : '--:--'}
+              </div>
+            </div>
+            <i class="fa-solid ${isCleared ? 'fa-circle-check text-emerald-400' : 'fa-bolt text-factory-cyan'}"></i>
+          `;
+        } else {
+          card.className = 'p-3 rounded-xl bg-factory-bg border border-factory-border flex items-center justify-between';
+          card.innerHTML = `
+            <div>
+              <div class="font-tech font-bold text-xs text-factory-cyan">${escapeHtml(mod.name)}</div>
+              <div class="text-[10px] font-mono text-slate-400">Ready • No record captured yet</div>
+            </div>
+            <i class="fa-solid fa-play text-factory-cyan text-xs"></i>
+          `;
+        }
+        logList.appendChild(card);
+      });
+    }
+
+    function logoutSession() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+      gameState.active = false;
+      currentUser = null;
+      switchScreen('auth-hub');
+      showToast("Anda telah log keluar daripada sesi.", "info");
+    }
+
+    // -----------------------------------------------------------------------
+    // INTEGRATION FACTORY RESCUE GAME ENGINE
+    // -----------------------------------------------------------------------
+    function startIntegrationGame() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+      }
+
+      gameState = {
+        active: true,
+        currentMissionIndex: 0,
+        lives: 3,
+        score: 0,
+        streak: 0,
+        elapsedSeconds: 0,
+        timerInterval: null,
+        soundEnabled: gameState.soundEnabled,
+        answeringLocked: false
+      };
+
+      gameState.timerInterval = setInterval(() => {
+        if (!gameState.active) return;
+        gameState.elapsedSeconds += 1;
+        const timerEl = document.getElementById('game-timer');
+        if (timerEl) {
+          timerEl.textContent = formatDuration(gameState.elapsedSeconds);
+        }
+      }, 1000);
+
+      renderCurrentMission();
+      switchScreen('game-screen');
+    }
+
+    function updateGameHUD() {
+      document.getElementById('game-score').textContent = `${gameState.score} PTS`;
+      document.getElementById('game-timer').textContent = formatDuration(gameState.elapsedSeconds);
+      document.getElementById('mission-streak-badge').textContent = `Streak: ${gameState.streak}x`;
+
+      const heartsEl = document.getElementById('game-hearts');
+      if (heartsEl) {
+        let heartsHtml = '';
+        for (let i = 0; i < 3; i++) {
+          if (i < gameState.lives) {
+            heartsHtml += '<i class="fa-solid fa-heart text-rose-500"></i>';
+          } else {
+            heartsHtml += '<i class="fa-solid fa-heart text-slate-700"></i>';
+          }
+        }
+        heartsEl.innerHTML = heartsHtml;
+      }
+
+      const pct = Math.round((gameState.currentMissionIndex / MISSION_DATA.length) * 100);
+      const currentSector = Math.min(gameState.currentMissionIndex + 1, MISSION_DATA.length);
+      document.getElementById('game-progress-bar').style.width = `${pct}%`;
+      document.getElementById('game-progress-text').textContent = `${pct}% (Sector ${currentSector} / ${MISSION_DATA.length})`;
+    }
+
+    function renderCurrentMission() {
+      const mission = MISSION_DATA[gameState.currentMissionIndex];
+      if (!mission) return;
+
+      updateGameHUD();
+      document.getElementById('mission-sector-badge').textContent = mission.sector;
+      document.getElementById('mission-title').textContent = mission.title;
+      document.getElementById('mission-story').textContent = mission.story;
+      document.getElementById('mission-equation').textContent = mission.equation;
+      document.getElementById('mission-hint-text').textContent = mission.hint;
+
+      const optionsGrid = document.getElementById('mission-options');
+      optionsGrid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      mission.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `mission-opt-${idx}`;
+        btn.onclick = () => handleMissionAnswer(idx);
+        btn.className = 'p-4 rounded-2xl bg-factory-bg border border-factory-border hover:border-factory-cyan hover:bg-factory-cyan/5 text-left transition flex items-center gap-3.5 group cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-factory-panel border border-factory-border group-hover:border-factory-cyan group-hover:text-factory-cyan font-tech font-bold text-xs flex items-center justify-center text-slate-300 shrink-0 transition">
+            ${letters[idx]}
+          </span>
+          <span class="font-mono text-sm sm:text-base text-white font-semibold">${escapeHtml(optText)}</span>
+        `;
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleMissionAnswer(selectedIndex) {
+      if (!gameState.active || gameState.answeringLocked) return;
+      gameState.answeringLocked = true;
+
+      const mission = MISSION_DATA[gameState.currentMissionIndex];
+      const isCorrect = selectedIndex === mission.correctIndex;
+      const selectedBtn = document.getElementById(`mission-opt-${selectedIndex}`);
+      const correctBtn = document.getElementById(`mission-opt-${mission.correctIndex}`);
+
+      if (isCorrect) {
+        playTone(660, 0.14, 'triangle');
+        if (selectedBtn) {
+          selectedBtn.className = 'p-4 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-left flex items-center gap-3.5';
+        }
+        gameState.streak += 1;
+        const pointsEarned = 200 + (gameState.streak * 40);
+        gameState.score += pointsEarned;
+        gameState.currentMissionIndex += 1;
+        updateGameHUD();
+        showToast(`Sektor dipulihkan! +${pointsEarned} PTS`, "success");
+
+        setTimeout(() => {
+          if (gameState.currentMissionIndex >= MISSION_DATA.length) {
+            completeMissionSession(true);
+          } else {
+            gameState.answeringLocked = false;
+            renderCurrentMission();
+          }
+        }, 850);
+      } else {
+        playTone(190, 0.25, 'sawtooth');
+        if (selectedBtn) {
+          selectedBtn.className = 'p-4 rounded-2xl bg-rose-500/20 border-2 border-rose-500 text-left flex items-center gap-3.5';
+        }
+        if (correctBtn) {
+          correctBtn.className = 'p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/70 text-left flex items-center gap-3.5';
+        }
+        gameState.streak = 0;
+        gameState.lives -= 1;
+        updateGameHUD();
+        showToast("Jawapan kurang tepat! Integriti sistem berkurang.", "error");
+
+        setTimeout(() => {
+          if (gameState.lives <= 0) {
+            completeMissionSession(false);
+          } else {
+            gameState.answeringLocked = false;
+            renderCurrentMission();
+          }
+        }, 950);
+      }
+    }
+
+    function completeMissionSession(isVictory) {
+      gameState.active = false;
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+
+      const correctAnswers = gameState.currentMissionIndex;
+      const totalQuestions = MISSION_DATA.length;
+      const restoredPct = Math.round((correctAnswers / totalQuestions) * 100);
+      const formattedTime = formatDuration(gameState.elapsedSeconds);
+
+      document.getElementById('game-progress-bar').style.width = `${restoredPct}%`;
+      document.getElementById('game-progress-text').textContent = `${restoredPct}% (Completed)`;
+
+      // Save career achievement record
+      const career = getOperatorCareerData();
+      career.totalScore = (career.totalScore || 0) + gameState.score;
+      career.attempts = (career.attempts || 0) + 1;
+      if (restoredPct > (career.bestRestoration || 0)) {
+        career.bestRestoration = restoredPct;
+      }
+      if (isVictory) {
+        if (!Array.isArray(career.modulesCleared)) career.modulesCleared = [];
+        if (!career.modulesCleared.includes('integration')) {
+          career.modulesCleared.push('integration');
+        }
+        if (career.bestTimeSec === null || gameState.elapsedSeconds < career.bestTimeSec) {
+          career.bestTimeSec = gameState.elapsedSeconds;
+        }
+      }
+
+      if (!career.moduleLogs) career.moduleLogs = {};
+      const prevLog = career.moduleLogs.integration || { bestScore: 0, bestPct: 0, bestTimeSec: null };
+      career.moduleLogs.integration = {
+        bestScore: Math.max(prevLog.bestScore, gameState.score),
+        bestPct: Math.max(prevLog.bestPct, restoredPct),
+        bestTimeSec: isVictory
+          ? (prevLog.bestTimeSec === null ? gameState.elapsedSeconds : Math.min(prevLog.bestTimeSec, gameState.elapsedSeconds))
+          : prevLog.bestTimeSec
+      };
+      saveOperatorCareerData(career);
+
+      // Record to Educator/Admin Analytics & Google Sheet
+      recordStudentAttemptToAnalytics({
+        correctAnswers,
+        totalQuestions,
+        durationSeconds: gameState.elapsedSeconds,
+        score: gameState.score,
+        outcome: isVictory ? 'Selesai' : 'Tidak Tamat'
+      });
+
+      // Configure End Summary Modal
+      const iconEl = document.getElementById('end-modal-icon');
+      const titleEl = document.getElementById('end-modal-title');
+      const subEl = document.getElementById('end-modal-subtitle');
+
+      if (isVictory) {
+        playTone(880, 0.3, 'triangle');
+        iconEl.className = 'w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center mx-auto mb-4 text-3xl text-emerald-400';
+        iconEl.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        titleEl.textContent = 'FACTORY RESTORED!';
+        subEl.textContent = 'All 5 integration sectors are back online. Your achievement record has been captured in the Operations Hub.';
+      } else {
+        iconEl.className = 'w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-400 flex items-center justify-center mx-auto mb-4 text-3xl text-rose-400';
+        iconEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+        titleEl.textContent = 'SYSTEM SHUTDOWN!';
+        subEl.textContent = 'Factory integrity depleted. Your progress has been saved—return to the Operations Hub to retry.';
+      }
+
+      document.getElementById('end-stat-score').textContent = gameState.score;
+      document.getElementById('end-stat-restored').textContent = `${restoredPct}%`;
+      document.getElementById('end-stat-time').textContent = formattedTime;
+      document.getElementById('modal-mission-end').classList.remove('hidden');
+    }
+
+    function returnToDashboard(fromSummaryModal = false) {
+      if (!fromSummaryModal && gameState.active) {
+        gameState.active = false;
+        if (gameState.timerInterval) {
+          clearInterval(gameState.timerInterval);
+          gameState.timerInterval = null;
+        }
+        if (gameState.currentMissionIndex > 0 || gameState.elapsedSeconds >= 5) {
+          const correctAnswers = gameState.currentMissionIndex;
+          const totalQuestions = MISSION_DATA.length;
+          const restoredPct = Math.round((correctAnswers / totalQuestions) * 100);
+
+          const career = getOperatorCareerData();
+          career.totalScore = (career.totalScore || 0) + gameState.score;
+          career.attempts = (career.attempts || 0) + 1;
+          if (restoredPct > (career.bestRestoration || 0)) {
+            career.bestRestoration = restoredPct;
+          }
+          if (!career.moduleLogs) career.moduleLogs = {};
+          const prevLog = career.moduleLogs.integration || { bestScore: 0, bestPct: 0, bestTimeSec: null };
+          career.moduleLogs.integration = {
+            bestScore: Math.max(prevLog.bestScore, gameState.score),
+            bestPct: Math.max(prevLog.bestPct, restoredPct),
+            bestTimeSec: prevLog.bestTimeSec
+          };
+          saveOperatorCareerData(career);
+
+          recordStudentAttemptToAnalytics({
+            correctAnswers,
+            totalQuestions,
+            durationSeconds: gameState.elapsedSeconds,
+            score: gameState.score,
+            outcome: 'Restart / Keluar'
+          });
+        }
+      }
+
+      document.getElementById('modal-mission-end').classList.add('hidden');
+      enterOperationsHub();
+    }
+
+    // -----------------------------------------------------------------------
+    // MODALS, SCRATCHPAD, SOUND & HELPER UTILITIES
+    // -----------------------------------------------------------------------
+    function toggleFormulaModal() {
+      document.getElementById('modal-formulas').classList.toggle('hidden');
+    }
+
+    function toggleLeaderboardModal() {
+      const modal = document.getElementById('modal-leaderboard');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        renderLeaderboard();
+      }
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      const career = getOperatorCareerData();
+      const playerEntry = currentUser ? [{
+        name: `${currentUser.name} (You)`,
+        score: career.totalScore || 0,
+        time: career.bestTimeSec !== null ? formatDuration(career.bestTimeSec) : '--:--',
+        restored: `${career.bestRestoration || 0}%`,
+        isSelf: true
+      }] : [];
+
+      const combined = [...playerEntry, ...leaderboardBaseline].sort((a, b) => b.score - a.score);
+      combined.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = item.isSelf
+          ? 'p-3.5 rounded-2xl bg-factory-cyan/10 border border-factory-cyan text-white flex items-center justify-between gap-2 text-xs font-mono'
+          : 'p-3.5 rounded-2xl bg-factory-bg border border-factory-border text-slate-300 flex items-center justify-between gap-2 text-xs font-mono';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="font-tech font-black text-amber-400 shrink-0">#${idx + 1}</span>
+            <span class="truncate font-bold">${escapeHtml(item.name)}</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-slate-400 hidden sm:inline"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(item.time)}</span>
+            <span class="text-amber-400 font-bold">${item.score} PTS</span>
+            <span class="text-factory-cyan">${escapeHtml(item.restored)}</span>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    let scratchpadCtx = null;
+    let isDrawingScratchpad = false;
+
+    function initScratchpad() {
+      const canvas = document.getElementById('scratchpad-canvas');
+      if (!canvas) return;
+      scratchpadCtx = canvas.getContext('2d');
+
+      const getCoords = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const startDraw = (e) => {
+        isDrawingScratchpad = true;
+        const { x, y } = getCoords(e);
+        scratchpadCtx.beginPath();
+        scratchpadCtx.moveTo(x, y);
+      };
+
+      const moveDraw = (e) => {
+        if (!isDrawingScratchpad) return;
+        if (e.cancelable) e.preventDefault();
+        const { x, y } = getCoords(e);
+        scratchpadCtx.lineTo(x, y);
+        scratchpadCtx.stroke();
+      };
+
+      const endDraw = () => {
+        isDrawingScratchpad = false;
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+    }
+
+    function toggleScratchpadModal() {
+      const modal = document.getElementById('modal-scratchpad');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        const canvas = document.getElementById('scratchpad-canvas');
+        if (canvas && scratchpadCtx) {
+          canvas.width = canvas.offsetWidth;
+          canvas.height = canvas.offsetHeight;
+          scratchpadCtx.strokeStyle = '#00e5ff';
+          scratchpadCtx.lineWidth = 2.5;
+          scratchpadCtx.lineCap = 'round';
+        }
+      }
+    }
+
+    function clearScratchpad() {
+      const canvas = document.getElementById('scratchpad-canvas');
+      if (canvas && scratchpadCtx) {
+        scratchpadCtx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      const btn = document.getElementById('btn-sound-toggle');
+      if (btn) {
+        btn.innerHTML = gameState.soundEnabled
+          ? '<i class="fa-solid fa-volume-high"></i>'
+          : '<i class="fa-solid fa-volume-xmark text-slate-500"></i>';
+      }
+    }
+
+    function playTone(freq = 520, duration = 0.12, type = 'sine') {
+      if (!gameState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // Ignore audio context autoplay restrictions
+      }
+    }
+
+    function formatDuration(totalSeconds) {
+      const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-factory-panel/95 border-emerald-400 text-emerald-200',
+        error: 'bg-factory-panel/95 border-rose-500 text-rose-200',
+        info: 'bg-factory-panel/95 border-factory-cyan text-slate-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        info: 'fa-circle-info text-factory-cyan'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl backdrop-blur-md flex items-center gap-3 text-xs font-mono transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    window.onload = function () {
+      initPolytechnicDropdowns();
+      initScratchpad();
+      switchScreen('auth-hub');
+    };
+  </script>
+</body>
+</html>
