@@ -432,6 +432,32 @@
       </div>
     </div>
 
+    <!-- Dashboard Module Filter & Sort Bar -->
+    <div class="mt-6 p-4 rounded-2xl bg-factory-panel/90 border border-factory-border flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-factory-cyan/15 border border-factory-cyan/40 flex items-center justify-center text-factory-cyan shrink-0">
+          <i class="fa-solid fa-filter"></i>
+        </div>
+        <div>
+          <div class="text-xs font-tech font-bold text-white uppercase tracking-wider">Penapis & Susunan Modul Permainan</div>
+          <div id="ed-active-module-label" class="text-[11px] font-mono text-factory-cyan">Paparan Dashboard: Semua Modul Permainan</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="ed-filter-module" onchange="renderEducatorDashboard()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none">
+          <option value="ALL">Modul: Semua Modul</option>
+        </select>
+        <select id="ed-sort-by" onchange="renderEducatorDashboard()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none">
+          <option value="LATEST">Susun: Rekod Terkini</option>
+          <option value="MODULE_ASC">Susun: Modul (A → Z)</option>
+          <option value="MODULE_DESC">Susun: Modul (Z → A)</option>
+          <option value="CORRECT_DESC">Susun: Jawapan Betul Tertinggi</option>
+          <option value="TIME_ASC">Susun: Tempoh Terpantas</option>
+        </select>
+      </div>
+    </div>
+
     <!-- 4 Key Analytics KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 my-6">
       <div class="p-4 sm:p-5 rounded-2xl bg-factory-panel border border-factory-border">
@@ -519,7 +545,12 @@
             <tr class="border-b border-factory-border text-[11px] font-mono text-slate-400 uppercase">
               <th class="py-3 px-3">Pelajar & Kelas</th>
               <th class="py-3 px-3">Institusi</th>
-              <th class="py-3 px-3">Modul</th>
+              <th onclick="toggleModuleSort()" class="py-3 px-3 cursor-pointer hover:text-factory-cyan select-none transition" title="Klik untuk susun mengikut Modul">
+                <span class="inline-flex items-center gap-1.5">
+                  <span>Modul</span>
+                  <i id="ed-th-module-icon" class="fa-solid fa-sort text-slate-500"></i>
+                </span>
+              </th>
               <th class="py-3 px-3">Jawapan Betul</th>
               <th class="py-3 px-3">Tempoh Menjawab</th>
               <th class="py-3 px-3">Skor & Status</th>
@@ -1693,9 +1724,43 @@
         backSaBtn.classList.add('hidden');
       }
 
+      populateModuleFilter();
       populateInstitutionFilter();
       renderEducatorDashboard();
       switchScreen('educator-hub');
+    }
+
+    function populateModuleFilter() {
+      const select = document.getElementById('ed-filter-module');
+      if (!select) return;
+      const currentVal = select.value || 'ALL';
+
+      const moduleNames = ALL_MODULES.map(m => m.name);
+      studentRecords.forEach(r => {
+        if (r.module && !moduleNames.includes(r.module)) {
+          moduleNames.push(r.module);
+        }
+      });
+
+      select.innerHTML = `<option value="ALL">Modul: Semua Modul (${studentRecords.length})</option>`;
+      moduleNames.forEach(modName => {
+        const count = studentRecords.filter(r => (r.module || 'Integration').toLowerCase() === modName.toLowerCase()).length;
+        const opt = document.createElement('option');
+        opt.value = modName;
+        opt.textContent = `Modul: ${modName} (${count} sesi)`;
+        select.appendChild(opt);
+      });
+
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function toggleModuleSort() {
+      const sortSelect = document.getElementById('ed-sort-by');
+      if (!sortSelect) return;
+      sortSelect.value = sortSelect.value === 'MODULE_ASC' ? 'MODULE_DESC' : 'MODULE_ASC';
+      renderEducatorDashboard();
     }
 
     function populateInstitutionFilter() {
@@ -1717,18 +1782,51 @@
     }
 
     function renderEducatorDashboard() {
+      const modFilter = document.getElementById('ed-filter-module')?.value || 'ALL';
+      const sortBy = document.getElementById('ed-sort-by')?.value || 'LATEST';
       const instFilter = document.getElementById('ed-filter-institution')?.value || 'ALL';
       const searchQuery = (document.getElementById('ed-search-input')?.value || '').trim().toLowerCase();
 
+      const activeLabel = document.getElementById('ed-active-module-label');
+      if (activeLabel) {
+        activeLabel.textContent = modFilter === 'ALL'
+          ? 'Paparan Dashboard: Semua Modul Permainan'
+          : `Paparan Dashboard: Modul ${modFilter}`;
+      }
+
+      const modIcon = document.getElementById('ed-th-module-icon');
+      if (modIcon) {
+        if (sortBy === 'MODULE_ASC') {
+          modIcon.className = 'fa-solid fa-sort-up text-factory-cyan';
+        } else if (sortBy === 'MODULE_DESC') {
+          modIcon.className = 'fa-solid fa-sort-down text-factory-cyan';
+        } else {
+          modIcon.className = 'fa-solid fa-sort text-slate-500';
+        }
+      }
+
       const filtered = studentRecords.filter(rec => {
+        const recModule = rec.module || 'Integration';
+        const matchMod = modFilter === 'ALL' || recModule.toLowerCase() === modFilter.toLowerCase();
         const matchInst = instFilter === 'ALL' || rec.institution === instFilter;
         const matchQuery = !searchQuery ||
           (rec.name || '').toLowerCase().includes(searchQuery) ||
           (rec.section || '').toLowerCase().includes(searchQuery) ||
           (rec.email || '').toLowerCase().includes(searchQuery) ||
-          (rec.institution || '').toLowerCase().includes(searchQuery);
-        return matchInst && matchQuery;
+          (rec.institution || '').toLowerCase().includes(searchQuery) ||
+          recModule.toLowerCase().includes(searchQuery);
+        return matchMod && matchInst && matchQuery;
       });
+
+      if (sortBy === 'MODULE_ASC') {
+        filtered.sort((a, b) => (a.module || 'Integration').localeCompare(b.module || 'Integration'));
+      } else if (sortBy === 'MODULE_DESC') {
+        filtered.sort((a, b) => (b.module || 'Integration').localeCompare(a.module || 'Integration'));
+      } else if (sortBy === 'CORRECT_DESC') {
+        filtered.sort((a, b) => (Number(b.correctAnswers) || 0) - (Number(a.correctAnswers) || 0));
+      } else if (sortBy === 'TIME_ASC') {
+        filtered.sort((a, b) => (Number(a.durationSeconds) || 999999) - (Number(b.durationSeconds) || 999999));
+      }
 
       const totalAttempts = filtered.length;
       const uniqueStudents = new Set(filtered.map(r => (r.email || r.name || '').toLowerCase())).size;
@@ -1922,6 +2020,7 @@
         if (json && json.status === 'success' && Array.isArray(json.results) && json.results.length > 0) {
           studentRecords = json.results;
           localStorage.setItem('matheureka_student_records', JSON.stringify(studentRecords));
+          populateModuleFilter();
           populateInstitutionFilter();
           renderEducatorDashboard();
           if (!silent) showToast("Data prestasi pelajar berjaya disegerakkan dari Google Sheet.", "success");
