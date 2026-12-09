@@ -445,7 +445,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <select id="ed-filter-module" onchange="renderEducatorDashboard()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none">
+        <select id="ed-filter-module" onchange="syncModuleFilterFromTop(this.value)" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none">
           <option value="ALL">Modul: Semua Modul</option>
         </select>
         <select id="ed-sort-by" onchange="renderEducatorDashboard()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none">
@@ -526,16 +526,26 @@
 
     <!-- Filter & Detailed Student Records Table -->
     <div class="bg-factory-panel border border-factory-border rounded-3xl p-5 sm:p-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-factory-border">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-4 border-b border-factory-border">
         <div>
           <h3 class="font-tech font-bold text-base text-white">Rekod Jawapan Betul & Tempoh Menjawab Pelajar</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Senarai terperinci setiap sesi latihan pelajar mengikut institusi dan kelas.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Senarai terperinci setiap sesi latihan pelajar mengikut institusi, modul dan kelas.</p>
         </div>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <select id="ed-filter-institution" onchange="renderEducatorDashboard()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="ed-filter-institution" onchange="onInstitutionFilterChange()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none max-w-[230px]">
             <option value="ALL">Semua Institusi</option>
           </select>
-          <input type="text" id="ed-search-input" oninput="renderEducatorDashboard()" placeholder="Cari nama / kelas / emel..." class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none" />
+          <select id="ed-table-filter-module" onchange="syncModuleFilterFromTable(this.value)" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+            <option value="ALL">Semua Modul</option>
+          </select>
+          <select id="ed-filter-class" onchange="renderEducatorDashboard()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+            <option value="ALL">Semua Kelas</option>
+          </select>
+          <input type="text" id="ed-search-input" oninput="renderEducatorDashboard()" placeholder="Cari nama / kelas / emel..." class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none" />
+          <button type="button" onclick="exportStudentResultsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 font-tech font-bold text-xs transition flex items-center gap-1.5 shrink-0" title="Muat turun rekod tapisan semasa ke fail CSV">
+            <i class="fa-solid fa-file-csv"></i>
+            <span id="ed-btn-csv-label">CSV (0)</span>
+          </button>
         </div>
       </div>
 
@@ -1158,6 +1168,7 @@
       studentRecords = [...DEFAULT_STUDENT_RECORDS];
       localStorage.setItem('matheureka_student_records', JSON.stringify(studentRecords));
     }
+    let currentFilteredStudentRecords = [...studentRecords];
 
     let currentUser = null;
 
@@ -1726,14 +1737,15 @@
 
       populateModuleFilter();
       populateInstitutionFilter();
+      populateClassFilter();
       renderEducatorDashboard();
       switchScreen('educator-hub');
     }
 
     function populateModuleFilter() {
-      const select = document.getElementById('ed-filter-module');
-      if (!select) return;
-      const currentVal = select.value || 'ALL';
+      const topSelect = document.getElementById('ed-filter-module');
+      const tableSelect = document.getElementById('ed-table-filter-module');
+      const currentVal = (topSelect && topSelect.value) || (tableSelect && tableSelect.value) || 'ALL';
 
       const moduleNames = ALL_MODULES.map(m => m.name);
       studentRecords.forEach(r => {
@@ -1742,17 +1754,79 @@
         }
       });
 
-      select.innerHTML = `<option value="ALL">Modul: Semua Modul (${studentRecords.length})</option>`;
-      moduleNames.forEach(modName => {
-        const count = studentRecords.filter(r => (r.module || 'Integration').toLowerCase() === modName.toLowerCase()).length;
+      if (topSelect) {
+        topSelect.innerHTML = `<option value="ALL">Modul: Semua Modul (${studentRecords.length})</option>`;
+        moduleNames.forEach(modName => {
+          const count = studentRecords.filter(r => (r.module || 'Integration').toLowerCase() === modName.toLowerCase()).length;
+          const opt = document.createElement('option');
+          opt.value = modName;
+          opt.textContent = `Modul: ${modName} (${count} sesi)`;
+          topSelect.appendChild(opt);
+        });
+        if ([...topSelect.options].some(o => o.value === currentVal)) {
+          topSelect.value = currentVal;
+        }
+      }
+
+      if (tableSelect) {
+        tableSelect.innerHTML = '<option value="ALL">Semua Modul</option>';
+        moduleNames.forEach(modName => {
+          const opt = document.createElement('option');
+          opt.value = modName;
+          opt.textContent = modName;
+          tableSelect.appendChild(opt);
+        });
+        if ([...tableSelect.options].some(o => o.value === currentVal)) {
+          tableSelect.value = currentVal;
+        }
+      }
+    }
+
+    function syncModuleFilterFromTop(val) {
+      const tableSelect = document.getElementById('ed-table-filter-module');
+      if (tableSelect && [...tableSelect.options].some(o => o.value === val)) {
+        tableSelect.value = val;
+      }
+      renderEducatorDashboard();
+    }
+
+    function syncModuleFilterFromTable(val) {
+      const topSelect = document.getElementById('ed-filter-module');
+      if (topSelect && [...topSelect.options].some(o => o.value === val)) {
+        topSelect.value = val;
+      }
+      renderEducatorDashboard();
+    }
+
+    function onInstitutionFilterChange() {
+      populateClassFilter();
+      renderEducatorDashboard();
+    }
+
+    function populateClassFilter() {
+      const select = document.getElementById('ed-filter-class');
+      if (!select) return;
+      const currentVal = select.value || 'ALL';
+      const instFilter = document.getElementById('ed-filter-institution')?.value || 'ALL';
+
+      const scopedRecords = instFilter === 'ALL'
+        ? studentRecords
+        : studentRecords.filter(r => r.institution === instFilter);
+
+      const uniqueClasses = [...new Set(scopedRecords.map(r => (r.section || '').trim()).filter(Boolean))].sort();
+
+      select.innerHTML = '<option value="ALL">Semua Kelas</option>';
+      uniqueClasses.forEach(cls => {
         const opt = document.createElement('option');
-        opt.value = modName;
-        opt.textContent = `Modul: ${modName} (${count} sesi)`;
+        opt.value = cls;
+        opt.textContent = cls;
         select.appendChild(opt);
       });
 
       if ([...select.options].some(o => o.value === currentVal)) {
         select.value = currentVal;
+      } else {
+        select.value = 'ALL';
       }
     }
 
@@ -1782,9 +1856,10 @@
     }
 
     function renderEducatorDashboard() {
-      const modFilter = document.getElementById('ed-filter-module')?.value || 'ALL';
+      const modFilter = document.getElementById('ed-table-filter-module')?.value || document.getElementById('ed-filter-module')?.value || 'ALL';
       const sortBy = document.getElementById('ed-sort-by')?.value || 'LATEST';
       const instFilter = document.getElementById('ed-filter-institution')?.value || 'ALL';
+      const classFilter = document.getElementById('ed-filter-class')?.value || 'ALL';
       const searchQuery = (document.getElementById('ed-search-input')?.value || '').trim().toLowerCase();
 
       const activeLabel = document.getElementById('ed-active-module-label');
@@ -1809,13 +1884,14 @@
         const recModule = rec.module || 'Integration';
         const matchMod = modFilter === 'ALL' || recModule.toLowerCase() === modFilter.toLowerCase();
         const matchInst = instFilter === 'ALL' || rec.institution === instFilter;
+        const matchClass = classFilter === 'ALL' || (rec.section || '').trim().toLowerCase() === classFilter.toLowerCase();
         const matchQuery = !searchQuery ||
           (rec.name || '').toLowerCase().includes(searchQuery) ||
           (rec.section || '').toLowerCase().includes(searchQuery) ||
           (rec.email || '').toLowerCase().includes(searchQuery) ||
           (rec.institution || '').toLowerCase().includes(searchQuery) ||
           recModule.toLowerCase().includes(searchQuery);
-        return matchMod && matchInst && matchQuery;
+        return matchMod && matchInst && matchClass && matchQuery;
       });
 
       if (sortBy === 'MODULE_ASC') {
@@ -1826,6 +1902,12 @@
         filtered.sort((a, b) => (Number(b.correctAnswers) || 0) - (Number(a.correctAnswers) || 0));
       } else if (sortBy === 'TIME_ASC') {
         filtered.sort((a, b) => (Number(a.durationSeconds) || 999999) - (Number(b.durationSeconds) || 999999));
+      }
+
+      currentFilteredStudentRecords = [...filtered];
+      const csvBtnLabel = document.getElementById('ed-btn-csv-label');
+      if (csvBtnLabel) {
+        csvBtnLabel.textContent = `CSV (${filtered.length})`;
       }
 
       const totalAttempts = filtered.length;
@@ -2022,6 +2104,7 @@
           localStorage.setItem('matheureka_student_records', JSON.stringify(studentRecords));
           populateModuleFilter();
           populateInstitutionFilter();
+          populateClassFilter();
           renderEducatorDashboard();
           if (!silent) showToast("Data prestasi pelajar berjaya disegerakkan dari Google Sheet.", "success");
         } else if (!silent) {
@@ -2033,12 +2116,24 @@
     }
 
     function exportStudentResultsCSV() {
-      if (!studentRecords || studentRecords.length === 0) {
-        showToast("Tiada rekod untuk dieksport.", "error");
+      const recordsToExport = Array.isArray(currentFilteredStudentRecords) ? currentFilteredStudentRecords : [];
+      if (recordsToExport.length === 0) {
+        showToast("Tiada rekod bagi tapisan semasa untuk dieksport.", "error");
         return;
       }
+
+      const instFilter = document.getElementById('ed-filter-institution')?.value || 'ALL';
+      const modFilter = document.getElementById('ed-table-filter-module')?.value || 'ALL';
+      const classFilter = document.getElementById('ed-filter-class')?.value || 'ALL';
+
+      const filterTags = [];
+      if (instFilter !== 'ALL') filterTags.push(instFilter.replace(/[^a-zA-Z0-9]+/g, '_'));
+      if (modFilter !== 'ALL') filterTags.push(modFilter.replace(/[^a-zA-Z0-9]+/g, '_'));
+      if (classFilter !== 'ALL') filterTags.push(classFilter.replace(/[^a-zA-Z0-9]+/g, '_'));
+      const suffix = filterTags.length > 0 ? `_${filterTags.join('_')}` : '_Semua';
+
       const headers = ['Nama Pelajar', 'Emel', 'Institusi', 'Kelas', 'Modul', 'Jawapan Betul', 'Jumlah Soalan', 'Ketepatan (%)', 'Tempoh (Saat)', 'Tempoh (MM:SS)', 'Skor', 'Status', 'Tarikh/Masa'];
-      const rows = studentRecords.map(r => [
+      const rows = recordsToExport.map(r => [
         `"${(r.name || '').replace(/"/g, '""')}"`,
         `"${(r.email || '').replace(/"/g, '""')}"`,
         `"${(r.institution || '').replace(/"/g, '""')}"`,
@@ -2059,569 +2154,10 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `MATHEUREKA_Statistik_Pelajar_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `MATHEUREKA_Statistik${suffix}_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      showToast("Fail CSV statistik pelajar berjaya dimuat turun!", "success");
+      showToast(`${recordsToExport.length} rekod tapisan berjaya dimuat turun dalam fail CSV!`, "success");
     }
-
-    // -----------------------------------------------------------------------
-    // OPERATIONS HUB & PLAYER CAREER STATISTICS CAPTURE
-    // -----------------------------------------------------------------------
-    function getCareerStorageKey() {
-      const id = (currentUser?.email || currentUser?.name || 'guest').toLowerCase();
-      return `matheureka_stats_${id}`;
-    }
-
-    function loadCareerStats() {
-      const raw = localStorage.getItem(getCareerStorageKey());
-      if (raw) {
-        try {
-          return JSON.parse(raw);
-        } catch (e) {}
-      }
-      return {
-        totalScore: 0,
-        attempts: 0,
-        bestTimeSeconds: null,
-        modules: {
-          algebra: { cleared: false, bestScore: 0, bestRestoration: 0 },
-          indices: { cleared: false, bestScore: 0, bestRestoration: 0 },
-          limits: { cleared: false, bestScore: 0, bestRestoration: 0 },
-          differentiation: { cleared: false, bestScore: 0, bestRestoration: 0 },
-          integration: { cleared: false, bestScore: 0, bestRestoration: 0 },
-          diffeq: { cleared: false, bestScore: 0, bestRestoration: 0 }
-        }
-      };
-    }
-
-    function saveCareerStats(stats) {
-      localStorage.setItem(getCareerStorageKey(), JSON.stringify(stats));
-    }
-
-    function enterOperationsHub() {
-      if (!currentUser) return;
-      document.getElementById('hub-role-badge').textContent = currentUser.role.toUpperCase();
-      document.getElementById('hub-user-meta').textContent = `${currentUser.name} • ${currentUser.institution} (${currentUser.section})`;
-
-      const saBtn = document.getElementById('btn-back-superadmin');
-      const edBtn = document.getElementById('btn-back-educator');
-      if (currentUser.isSuperAdmin) {
-        saBtn.classList.remove('hidden');
-        edBtn.classList.remove('hidden');
-      } else if (currentUser.role === 'Educator' || currentUser.role === 'Admin') {
-        saBtn.classList.add('hidden');
-        edBtn.classList.remove('hidden');
-      } else {
-        saBtn.classList.add('hidden');
-        edBtn.classList.add('hidden');
-      }
-
-      renderCareerStats();
-      switchScreen('dashboard-hub');
-    }
-
-    function renderCareerStats() {
-      const stats = loadCareerStats();
-      const clearedCount = Object.values(stats.modules).filter(m => m.cleared).length;
-      const peakRestoration = Math.max(...Object.values(stats.modules).map(m => m.bestRestoration || 0), 0);
-
-      document.getElementById('stat-total-score').textContent = stats.totalScore.toLocaleString();
-      document.getElementById('stat-modules-cleared').textContent = `${clearedCount} / 6`;
-      document.getElementById('stat-best-restoration').textContent = `${peakRestoration}%`;
-      document.getElementById('stat-attempts').textContent = stats.attempts;
-      document.getElementById('stat-best-time').textContent = stats.bestTimeSeconds !== null
-        ? `Best Time: ${formatDuration(stats.bestTimeSeconds)}`
-        : 'Best Time: --:--';
-
-      // Rank badge progression
-      const rankEl = document.getElementById('career-rank-badge');
-      if (clearedCount >= 1 && stats.totalScore >= 1000) {
-        rankEl.innerHTML = `<i class="fa-solid fa-award text-emerald-400"></i><span>CERTIFIED SYSTEMS ENGINEER</span>`;
-      } else if (stats.attempts > 0) {
-        rankEl.innerHTML = `<i class="fa-solid fa-wrench text-factory-cyan"></i><span>JUNIOR FIELD TECHNICIAN</span>`;
-      } else {
-        rankEl.innerHTML = `<i class="fa-solid fa-medal"></i><span>CADET ENGINEER</span>`;
-      }
-
-      // Integration Card Badge
-      const intMod = stats.modules.integration;
-      const cardBadge = document.getElementById('integration-card-badge');
-      if (intMod.cleared) {
-        cardBadge.textContent = `Cleared • Best: ${intMod.bestScore} PTS (${intMod.bestRestoration}%)`;
-      } else if (intMod.bestRestoration > 0) {
-        cardBadge.textContent = `Peak Restoration: ${intMod.bestRestoration}% • Click to Retry`;
-      } else {
-        cardBadge.textContent = 'Click to Launch Mission →';
-      }
-
-      // Achievement Capture Log
-      const logList = document.getElementById('achievement-log-list');
-      logList.innerHTML = '';
-      ALL_MODULES.forEach(mod => {
-        const rec = stats.modules[mod.id] || { cleared: false, bestScore: 0, bestRestoration: 0 };
-        const badge = rec.cleared
-          ? `<span class="text-emerald-400 font-bold">CLEARED</span>`
-          : mod.unlocked
-            ? `<span class="text-factory-cyan">ACTIVE</span>`
-            : `<span class="text-slate-500">LOCKED</span>`;
-
-        const card = document.createElement('div');
-        card.className = "p-3 rounded-xl bg-factory-bg border border-factory-border flex items-center justify-between text-xs font-mono";
-        card.innerHTML = `
-          <div>
-            <div class="text-slate-200 font-bold">${mod.name}</div>
-            <div class="text-[11px] text-slate-500">Best: ${rec.bestScore} PTS • ${rec.bestRestoration}%</div>
-          </div>
-          ${badge}
-        `;
-        logList.appendChild(card);
-      });
-    }
-
-    function logoutSession() {
-      if (gameState.timerInterval) {
-        clearInterval(gameState.timerInterval);
-        gameState.timerInterval = null;
-      }
-      gameState.active = false;
-      currentUser = null;
-      document.getElementById('modal-mission-end').classList.add('hidden');
-      switchScreen('auth-hub');
-      showToast("Anda telah log keluar.", "info");
-    }
-
-    // -----------------------------------------------------------------------
-    // INTEGRATION FACTORY RESCUE GAME ENGINE
-    // -----------------------------------------------------------------------
-    function startIntegrationGame() {
-      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
-
-      gameState = {
-        active: true,
-        currentMissionIndex: 0,
-        lives: 3,
-        score: 0,
-        streak: 0,
-        elapsedSeconds: 0,
-        timerInterval: null,
-        soundEnabled: gameState.soundEnabled,
-        answeringLocked: false
-      };
-
-      document.getElementById('modal-mission-end').classList.add('hidden');
-      switchScreen('game-screen');
-      updateGameHUD();
-      renderCurrentMission();
-
-      gameState.timerInterval = setInterval(() => {
-        gameState.elapsedSeconds++;
-        document.getElementById('game-timer').textContent = formatDuration(gameState.elapsedSeconds);
-      }, 1000);
-    }
-
-    function updateGameHUD() {
-      const heartsEl = document.getElementById('game-hearts');
-      let heartsHTML = '';
-      for (let i = 0; i < 3; i++) {
-        if (i < gameState.lives) {
-          heartsHTML += `<i class="fa-solid fa-heart text-rose-500"></i>`;
-        } else {
-          heartsHTML += `<i class="fa-regular fa-heart text-slate-600"></i>`;
-        }
-      }
-      heartsEl.innerHTML = heartsHTML;
-      document.getElementById('game-score').textContent = `${gameState.score} PTS`;
-      document.getElementById('game-timer').textContent = formatDuration(gameState.elapsedSeconds);
-
-      const pct = Math.round((gameState.currentMissionIndex / MISSION_DATA.length) * 100);
-      document.getElementById('game-progress-bar').style.width = `${pct}%`;
-      const sectorNum = Math.min(gameState.currentMissionIndex + 1, MISSION_DATA.length);
-      document.getElementById('game-progress-text').textContent = `${pct}% (Sector ${sectorNum} / ${MISSION_DATA.length})`;
-    }
-
-    function renderCurrentMission() {
-      const mission = MISSION_DATA[gameState.currentMissionIndex];
-      if (!mission) return;
-
-      gameState.answeringLocked = false;
-      document.getElementById('mission-sector-badge').textContent = mission.sector;
-      document.getElementById('mission-streak-badge').textContent = `Streak: ${gameState.streak}x`;
-      document.getElementById('mission-title').textContent = mission.title;
-      document.getElementById('mission-story').textContent = mission.story;
-      document.getElementById('mission-equation').textContent = mission.equation;
-      document.getElementById('mission-hint-text').textContent = mission.hint;
-
-      const optionsEl = document.getElementById('mission-options');
-      optionsEl.innerHTML = '';
-
-      const letters = ['A', 'B', 'C', 'D'];
-      mission.options.forEach((optText, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = "p-4 rounded-2xl bg-factory-bg border border-factory-border hover:border-factory-cyan text-left font-mono text-sm sm:text-base text-white flex items-center gap-3 transition active:scale-[0.99]";
-        btn.innerHTML = `
-          <span class="w-8 h-8 rounded-xl bg-factory-panel border border-factory-border flex items-center justify-center text-xs font-tech font-bold text-factory-cyan shrink-0">${letters[idx]}</span>
-          <span>${escapeHtml(optText)}</span>
-        `;
-        btn.onclick = () => handleOptionSelect(idx, btn);
-        optionsEl.appendChild(btn);
-      });
-    }
-
-    function handleOptionSelect(selectedIndex, btnEl) {
-      if (!gameState.active || gameState.answeringLocked) return;
-      gameState.answeringLocked = true;
-
-      const mission = MISSION_DATA[gameState.currentMissionIndex];
-      const isCorrect = selectedIndex === mission.correctIndex;
-
-      if (isCorrect) {
-        playTone(620, 0.12);
-        setTimeout(() => playTone(840, 0.18), 110);
-
-        btnEl.classList.remove('border-factory-border');
-        btnEl.classList.add('border-emerald-400', 'bg-emerald-500/15');
-
-        gameState.streak++;
-        const bonus = (gameState.streak - 1) * 50;
-        gameState.score += (200 + bonus);
-        gameState.currentMissionIndex++;
-        updateGameHUD();
-
-        setTimeout(() => {
-          if (gameState.currentMissionIndex >= MISSION_DATA.length) {
-            endMission(true);
-          } else {
-            renderCurrentMission();
-          }
-        }, 650);
-      } else {
-        playTone(210, 0.25);
-
-        btnEl.classList.remove('border-factory-border');
-        btnEl.classList.add('border-rose-500', 'bg-rose-500/15');
-
-        gameState.streak = 0;
-        gameState.lives--;
-        updateGameHUD();
-        showToast("Jawapan kurang tepat! Semak semula formula kamiran.", "error");
-
-        setTimeout(() => {
-          if (gameState.lives <= 0) {
-            endMission(false);
-          } else {
-            gameState.answeringLocked = false;
-          }
-        }, 650);
-      }
-    }
-
-    function endMission(isVictory) {
-      gameState.active = false;
-      if (gameState.timerInterval) {
-        clearInterval(gameState.timerInterval);
-        gameState.timerInterval = null;
-      }
-
-      const restoredPct = Math.round((gameState.currentMissionIndex / MISSION_DATA.length) * 100);
-      const stats = loadCareerStats();
-      stats.attempts += 1;
-      stats.totalScore += gameState.score;
-
-      if (isVictory) {
-        stats.modules.integration.cleared = true;
-        if (stats.bestTimeSeconds === null || gameState.elapsedSeconds < stats.bestTimeSeconds) {
-          stats.bestTimeSeconds = gameState.elapsedSeconds;
-        }
-      }
-      if (gameState.score > stats.modules.integration.bestScore) {
-        stats.modules.integration.bestScore = gameState.score;
-      }
-      if (restoredPct > stats.modules.integration.bestRestoration) {
-        stats.modules.integration.bestRestoration = restoredPct;
-      }
-      saveCareerStats(stats);
-
-      // Record correct answers & answering duration for Educator/Admin Analytics Dashboard
-      recordStudentAttemptToAnalytics({
-        correctAnswers: gameState.currentMissionIndex,
-        totalQuestions: MISSION_DATA.length,
-        durationSeconds: gameState.elapsedSeconds,
-        score: gameState.score,
-        outcome: isVictory ? 'Selesai' : 'Tidak Tamat'
-      });
-
-      // Populate End Modal
-      const iconBox = document.getElementById('end-modal-icon');
-      const titleEl = document.getElementById('end-modal-title');
-      const subEl = document.getElementById('end-modal-subtitle');
-
-      if (isVictory) {
-        iconBox.className = "w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center mx-auto mb-4 text-3xl text-emerald-400";
-        iconBox.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
-        titleEl.textContent = "FACTORY RESTORED!";
-        subEl.textContent = "Semua 5 sektor kamiran berjaya dipulihkan. Rekod pencapaian anda telah disimpan di Operations Hub.";
-      } else {
-        iconBox.className = "w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-400 flex items-center justify-center mx-auto mb-4 text-3xl text-rose-400";
-        iconBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
-        titleEl.textContent = "SYSTEM INTEGRITY DEPLETED";
-        subEl.textContent = "Integriti sistem kehabisan nyawa. Anda akan dibawa semula ke Operations Hub untuk mencuba lagi.";
-      }
-
-      document.getElementById('end-stat-score').textContent = gameState.score;
-      document.getElementById('end-stat-restored').textContent = `${restoredPct}%`;
-      document.getElementById('end-stat-time').textContent = formatDuration(gameState.elapsedSeconds);
-      document.getElementById('modal-mission-end').classList.remove('hidden');
-    }
-
-    function returnToDashboard(fromCompletedModal = false) {
-      document.getElementById('modal-mission-end').classList.add('hidden');
-      if (gameState.timerInterval) {
-        clearInterval(gameState.timerInterval);
-        gameState.timerInterval = null;
-      }
-
-      if (!fromCompletedModal && gameState.active && (gameState.currentMissionIndex > 0 || gameState.elapsedSeconds > 3)) {
-        gameState.active = false;
-        const restoredPct = Math.round((gameState.currentMissionIndex / MISSION_DATA.length) * 100);
-        const stats = loadCareerStats();
-        stats.attempts += 1;
-        stats.totalScore += gameState.score;
-        if (gameState.score > stats.modules.integration.bestScore) stats.modules.integration.bestScore = gameState.score;
-        if (restoredPct > stats.modules.integration.bestRestoration) stats.modules.integration.bestRestoration = restoredPct;
-        saveCareerStats(stats);
-
-        recordStudentAttemptToAnalytics({
-          correctAnswers: gameState.currentMissionIndex,
-          totalQuestions: MISSION_DATA.length,
-          durationSeconds: gameState.elapsedSeconds,
-          score: gameState.score,
-          outcome: 'Restart / Kembali ke Hub'
-        });
-      }
-
-      gameState.active = false;
-      enterOperationsHub();
-    }
-
-    // -----------------------------------------------------------------------
-    // MODALS, SCRATCHPAD, SOUND & LEADERBOARD
-    // -----------------------------------------------------------------------
-    function toggleFormulaModal() {
-      document.getElementById('modal-formulas').classList.toggle('hidden');
-    }
-
-    let scratchpadInitialized = false;
-    let isDrawing = false;
-
-    function toggleScratchpadModal() {
-      const modal = document.getElementById('modal-scratchpad');
-      modal.classList.toggle('hidden');
-      if (!modal.classList.contains('hidden')) {
-        initScratchpad();
-      }
-    }
-
-    function initScratchpad() {
-      const canvas = document.getElementById('scratchpad-canvas');
-      if (!canvas) return;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      if (!scratchpadInitialized || canvas.width === 0) {
-        canvas.width = rect.width || 600;
-        canvas.height = rect.height || 280;
-        const ctx = canvas.getContext('2d');
-        ctx.strokeStyle = '#00e5ff';
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = 'round';
-      }
-      if (scratchpadInitialized) return;
-      scratchpadInitialized = true;
-
-      const ctx = canvas.getContext('2d');
-      const getPos = (e) => {
-        const r = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - r.left, y: clientY - r.top };
-      };
-
-      canvas.addEventListener('mousedown', (e) => {
-        isDrawing = true;
-        const p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-      });
-      canvas.addEventListener('mousemove', (e) => {
-        if (!isDrawing) return;
-        const p = getPos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      });
-      window.addEventListener('mouseup', () => { isDrawing = false; });
-
-      canvas.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        isDrawing = true;
-        const p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-      }, { passive: false });
-      canvas.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        if (!isDrawing) return;
-        const p = getPos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      }, { passive: false });
-      canvas.addEventListener('touchend', () => { isDrawing = false; });
-    }
-
-    function clearScratchpad() {
-      const canvas = document.getElementById('scratchpad-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function toggleLeaderboardModal() {
-      const modal = document.getElementById('modal-leaderboard');
-      modal.classList.toggle('hidden');
-      if (!modal.classList.contains('hidden')) {
-        renderLeaderboard();
-      }
-    }
-
-    function renderLeaderboard() {
-      const list = document.getElementById('leaderboard-list');
-      list.innerHTML = '';
-
-      const stats = loadCareerStats();
-      const entries = [...leaderboardBaseline];
-      if (currentUser && stats.totalScore > 0) {
-        entries.push({
-          name: `${currentUser.name} (You)`,
-          score: stats.totalScore,
-          time: stats.bestTimeSeconds !== null ? formatDuration(stats.bestTimeSeconds) : '--:--',
-          restored: `${stats.modules.integration.bestRestoration}%`,
-          isCurrent: true
-        });
-      }
-      entries.sort((a, b) => b.score - a.score);
-
-      entries.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = `p-3.5 rounded-2xl border flex items-center justify-between gap-2 font-mono text-xs ${
-          item.isCurrent
-            ? 'bg-factory-cyan/10 border-factory-cyan text-white font-bold'
-            : 'bg-factory-bg border-factory-border text-slate-300'
-        }`;
-        row.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="text-amber-400 font-bold shrink-0">#${idx + 1}</span>
-            <span class="truncate">${escapeHtml(item.name)}</span>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <span class="text-amber-400">${item.score} PTS</span>
-            <span class="text-factory-cyan">${item.restored}</span>
-          </div>
-        `;
-        list.appendChild(row);
-      });
-    }
-
-    function toggleSound() {
-      gameState.soundEnabled = !gameState.soundEnabled;
-      const btn = document.getElementById('btn-sound-toggle');
-      if (gameState.soundEnabled) {
-        btn.innerHTML = `<i class="fa-solid fa-volume-high"></i>`;
-        btn.classList.add('text-emerald-400');
-        btn.classList.remove('text-slate-500');
-      } else {
-        btn.innerHTML = `<i class="fa-solid fa-volume-xmark"></i>`;
-        btn.classList.remove('text-emerald-400');
-        btn.classList.add('text-slate-500');
-      }
-    }
-
-    function playTone(freq = 520, duration = 0.15) {
-      if (!gameState.soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch (e) {}
-    }
-
-    // -----------------------------------------------------------------------
-    // HELPER UTILITIES
-    // -----------------------------------------------------------------------
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-
-      const styles = {
-        success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-500 text-rose-200',
-        info: 'bg-factory-panel/95 border-factory-cyan text-slate-100'
-      };
-      const icons = {
-        success: 'fa-circle-check text-emerald-400',
-        error: 'fa-circle-exclamation text-rose-400',
-        info: 'fa-circle-info text-factory-cyan'
-      };
-
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto p-3.5 rounded-2xl border backdrop-blur-md shadow-xl flex items-start gap-2.5 text-xs font-mono transition-all duration-300 ${styles[type] || styles.info}`;
-      toast.innerHTML = `
-        <i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-sm shrink-0"></i>
-        <span class="leading-relaxed">${escapeHtml(message)}</span>
-      `;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-6px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3600);
-    }
-
-    function formatDuration(totalSeconds) {
-      const sec = Math.max(0, Number(totalSeconds) || 0);
-      const mins = Math.floor(sec / 60);
-      const rem = sec % 60;
-      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str);
-    }
-
-    // Boot Application
-    document.addEventListener('DOMContentLoaded', () => {
-      initPolytechnicDropdowns();
-      switchScreen('auth-hub');
-    });
-  </script>
-</body>
-</html>
