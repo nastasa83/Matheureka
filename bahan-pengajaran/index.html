@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MATHEUREKA | Muat Naik Bahan Pengajaran</title>
+  <title>MATHEUREKA | Nota &amp; Video Pembelajaran</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -20,161 +20,87 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="../" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-700 transition">
-          <i class="fa-solid fa-arrow-left text-blue-600"></i>
+        <a href="../" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:text-sky-700 transition">
+          <i class="fa-solid fa-arrow-left text-sky-600"></i>
           <span>Kembali ke Paparan Sebelum</span>
         </a>
         <div>
           <span class="font-extrabold text-lg text-slate-900">MATH<span class="text-blue-600">EUREKA</span></span>
-          <span class="ml-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">BAHAN PENGAJARAN</span>
+          <span class="ml-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">NOTA &amp; VIDEO</span>
         </div>
       </div>
 
-      <span id="staffRoleTag" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200">
-        Akses Staf
+      <span id="userSessionBadge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+        Student View
       </span>
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-7">
     
     <!-- Banner -->
-    <section class="rounded-3xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-pink-50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="space-y-2 max-w-2xl">
+    <section class="rounded-3xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-amber-50 p-6 sm:p-8">
+      <div class="max-w-2xl space-y-2">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
-          Muat Naik <span class="text-blue-600">Nota</span>, <span class="text-pink-600">Video</span> &amp; <span class="text-amber-600">Latihan</span>
+          Nota Kuliah &amp; <span class="text-blue-600">Video Pembelajaran</span>
         </h1>
         <p class="text-xs sm:text-sm text-slate-600">
-          Muat naik bahan pembelajaran mengikut topik modul (Algebra, Indices, Limits, Differentiation, Integration &amp; Differential Equations) untuk dipaparkan terus kepada pelajar secara popup.
+          Pilih topik modul di bawah dan klik mana-mana bahan untuk membuka paparan PDF atau video secara <strong>Popup View</strong> terus di skrin.
         </p>
       </div>
-      <button type="button" onclick="openUploadModal()" class="px-5 py-3 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center gap-2 shrink-0">
-        <i class="fa-solid fa-plus"></i>
-        <span>Muat Naik Bahan Baharu</span>
-      </button>
     </section>
 
-    <!-- Senarai Rekod Dimuat Naik -->
+    <!-- Penapis Topik & Jenis -->
     <section class="bg-slate-50/70 rounded-3xl border border-slate-200 p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-        <h2 class="text-lg font-extrabold text-slate-900">Rekod Bahan Pengajaran Dimuat Naik</h2>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="filterTopik" onchange="renderList()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
-            <option value="ALL">Semua Topik</option>
-            <option value="Algebra">Algebra</option>
-            <option value="Indices">Indices</option>
-            <option value="Limits">Limits</option>
-            <option value="Differentiation">Differentiation</option>
-            <option value="Integration">Integration</option>
-            <option value="Differential Equations">Differential Equations</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-2" id="topicPills"></div>
 
-          <select id="filterKategori" onchange="renderList()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
-            <option value="ALL">Semua Jenis Bahan</option>
-            <option value="Nota">Nota</option>
-            <option value="Video Pembelajaran">Video Pembelajaran</option>
-            <option value="Latihan">Latihan</option>
-          </select>
-        </div>
+        <select id="filterJenis" onchange="renderStudentMaterials()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
+          <option value="ALL">Semua (Nota &amp; Video)</option>
+          <option value="Nota">Nota (PDF)</option>
+          <option value="Video Pembelajaran">Video Pembelajaran</option>
+        </select>
       </div>
 
-      <div id="materialsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="studentMaterialsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
   </main>
 
-  <!-- MODAL 1: MUAT NAIK & EDIT BAHAN -->
-  <div id="uploadModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-xl rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
-      <div class="h-1.5 w-full tri-accent-bar"></div>
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="modalFormTitle" class="font-extrabold text-lg text-slate-900">Borang Muat Naik Bahan</h3>
-        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 hover:text-rose-600 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="materialForm" onsubmit="handleSaveMaterial(event)" class="p-6 space-y-4">
-        <!-- Pilihan Jenis Bahan -->
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Jenis Bahan Pengajaran <span class="text-pink-600">*</span></label>
-          <select id="jenisBahan" onchange="toggleFormFields()" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800">
-            <option value="Nota">Nota (Format PDF)</option>
-            <option value="Video Pembelajaran">Video Pembelajaran (Pautan Video)</option>
-            <option value="Latihan">Latihan Topikal (Format PDF)</option>
-          </select>
-        </div>
-
-        <!-- Topik Modul Latihan -->
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Topik Modul <span class="text-pink-600">*</span></label>
-          <select id="topikModul" required class="w-full px-3.5 py-2.5 rounded-xl bg-sky-50/70 border border-sky-200 text-sm font-semibold text-slate-800">
-            <option value="Algebra">1. Algebra</option>
-            <option value="Indices">2. Indices</option>
-            <option value="Limits">3. Limits</option>
-            <option value="Differentiation">4. Differentiation</option>
-            <option value="Integration">5. Integration</option>
-            <option value="Differential Equations">6. Differential Equations</option>
-          </select>
-        </div>
-
-        <!-- Tajuk Bahan -->
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tajuk / Penerangan Ringkas <span class="text-pink-600">*</span></label>
-          <input type="text" id="tajukBahan" required placeholder="cth: Nota Bab 5 - Teknik Pengamiran" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800" />
-        </div>
-
-        <!-- Input Pautan Video -->
-        <div id="videoLinkWrap" class="hidden">
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Pautan Video (YouTube / Google Drive) <span class="text-pink-600">*</span></label>
-          <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50/50 border border-pink-200 text-sm text-slate-800" />
-        </div>
-
-        <!-- Input Fail PDF (Nota / Latihan) -->
-        <div id="topicPdfWrap" class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200">
-          <label class="block text-xs font-bold text-blue-900 mb-1">Fail Dokumen (Format PDF) <span class="text-pink-600">*</span></label>
-          <input type="file" id="topicPdfFile" accept="application/pdf,.pdf" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white cursor-pointer" />
-          <p id="topicPdfHint" class="hidden text-[11px] text-blue-700 mt-1.5 font-medium">Biarkan kosong jika kekalkan fail PDF sedia ada.</p>
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm">Batal</button>
-          <button type="submit" id="btnSubmitForm" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm">Simpan Bahan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 2: POPUP PREVIEW (PDF / VIDEO) -->
-  <div id="previewModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+  <!-- POPUP VIEW MODAL (PDF / VIDEO) -->
+  <div id="viewerModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
     <div class="bg-white w-full max-w-5xl h-[88vh] rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
-        <div>
-          <h4 id="previewTitle" class="font-extrabold text-sm sm:text-base text-slate-900">Paparan Bahan</h4>
-          <p id="previewSubtitle" class="text-xs text-slate-500">Pratonton Popup</p>
+        <div class="flex items-center gap-3">
+          <div id="viewerIconBox" class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-pdf"></i>
+          </div>
+          <div>
+            <h4 id="viewerTitle" class="font-extrabold text-sm sm:text-base text-slate-900">Paparan Bahan</h4>
+            <p id="viewerSubtitle" class="text-xs text-slate-500">Topik Modul</p>
+          </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <a id="previewExtLink" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold flex items-center gap-1.5">
+          <a id="viewerExtLink" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold flex items-center gap-1.5">
             <i class="fa-solid fa-up-right-from-square"></i>
             <span class="hidden sm:inline">Tab Baharu</span>
           </a>
-
-          <button type="button" onclick="closePreviewModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center">
+          <button type="button" onclick="closeViewerModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
 
       <div class="flex-1 bg-slate-100 relative">
-        <iframe id="previewIframe" src="" class="w-full h-full border-0" allowfullscreen></iframe>
-        <div id="previewEmptyNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-white">
+        <iframe id="viewerIframe" src="" class="w-full h-full border-0" allowfullscreen></iframe>
+        <div id="viewerEmptyNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-white">
           <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-3">
-            <i class="fa-solid fa-file-circle-exclamation"></i>
+            <i class="fa-solid fa-circle-exclamation"></i>
           </div>
-          <h5 class="font-bold text-slate-900 text-base">Fail PDF / Pautan Belum Dimuat Naik</h5>
+          <h5 class="font-bold text-slate-900 text-base">Fail / Pautan Belum Tersedia</h5>
           <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1">
-            Sila klik butang <strong>Edit</strong> pada kad bahan untuk memuat naik fail PDF atau memasukkan pautan video.
+            Pensyarah belum melampirkan fail PDF atau pautan video bagi rekod ini.
           </p>
         </div>
       </div>
@@ -182,154 +108,70 @@
   </div>
 
   <script>
-    // Hanya simpan Nota, Video Pembelajaran, dan Latihan di sini
-    let materials = (JSON.parse(localStorage.getItem('matheureka_materials_v1')) || [])
-      .filter(m => m.jenis !== 'Assessment');
-    let editingMaterialId = null;
+    const TOPICS = ['ALL', 'Algebra', 'Indices', 'Limits', 'Differentiation', 'Integration', 'Differential Equations'];
+    let selectedTopic = 'ALL';
+    const allMaterials = JSON.parse(localStorage.getItem('matheureka_materials_v1')) || [];
+    const notaAndVideos = allMaterials.filter(m => m.jenis === 'Nota' || m.jenis === 'Video Pembelajaran');
 
-    function initPage() {
-      const role = (localStorage.getItem('matheureka_role') || 'Educator').toUpperCase();
-      const name = localStorage.getItem('matheureka_staff_name') || 'Staf';
-      document.getElementById('staffRoleTag').textContent = `${name} (${role})`;
-      renderList();
+    function initUserBadge() {
+      try {
+        const sessionUser = JSON.parse(localStorage.getItem('matheureka_session_user') || 'null');
+        const badge = document.getElementById('userSessionBadge');
+        if (sessionUser && sessionUser.name) {
+          badge.textContent = `${sessionUser.name} (${sessionUser.role})`;
+        }
+      } catch (e) {}
     }
 
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+    function renderTopicPills() {
+      const wrap = document.getElementById('topicPills');
+      wrap.innerHTML = '';
+      TOPICS.forEach(t => {
+        const active = selectedTopic === t;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = t === 'ALL' ? 'Semua Topik' : t;
+        btn.className = active
+          ? 'px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-2xs'
+          : 'px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-slate-900 text-xs font-semibold';
+        btn.onclick = () => {
+          selectedTopic = t;
+          renderTopicPills();
+          renderStudentMaterials();
+        };
+        wrap.appendChild(btn);
       });
     }
 
-    function toggleFormFields() {
-      const jenis = document.getElementById('jenisBahan').value;
-      const videoWrap = document.getElementById('videoLinkWrap');
-      const topicPdfWrap = document.getElementById('topicPdfWrap');
-      const videoInput = document.getElementById('videoUrl');
-      const pdfInput = document.getElementById('topicPdfFile');
-
-      if (jenis === 'Video Pembelajaran') {
-        videoWrap.classList.remove('hidden');
-        topicPdfWrap.classList.add('hidden');
-        videoInput.required = true;
-        pdfInput.required = false;
-      } else {
-        videoWrap.classList.add('hidden');
-        topicPdfWrap.classList.remove('hidden');
-        videoInput.required = false;
-        pdfInput.required = !editingMaterialId; // Wajib masa muat naik baharu sahaja
-      }
-    }
-
-    function openUploadModal() {
-      editingMaterialId = null;
-      document.getElementById('materialForm').reset();
-      document.getElementById('modalFormTitle').textContent = 'Borang Muat Naik Bahan';
-      document.getElementById('btnSubmitForm').textContent = 'Simpan Bahan';
-      document.getElementById('topicPdfHint').classList.add('hidden');
-      toggleFormFields();
-      document.getElementById('uploadModal').classList.remove('hidden');
-    }
-
-    function openEditModal(id) {
-      const item = materials.find(m => m.id === id);
-      if (!item) return;
-
-      editingMaterialId = id;
-      document.getElementById('modalFormTitle').textContent = 'Edit Bahan Pengajaran';
-      document.getElementById('btnSubmitForm').textContent = 'Simpan Perubahan';
-
-      document.getElementById('jenisBahan').value = item.jenis;
-      document.getElementById('topikModul').value = item.topik || 'Algebra';
-      document.getElementById('tajukBahan').value = item.tajuk || '';
-      document.getElementById('videoUrl').value = item.videoUrl || '';
-      document.getElementById('topicPdfHint').classList.remove('hidden');
-
-      toggleFormFields();
-      document.getElementById('uploadModal').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('uploadModal').classList.add('hidden');
-      document.getElementById('materialForm').reset();
-      editingMaterialId = null;
-    }
-
-    async function handleSaveMaterial(e) {
-      e.preventDefault();
-      const jenis = document.getElementById('jenisBahan').value;
-      const topik = document.getElementById('topikModul').value;
-      const tajuk = document.getElementById('tajukBahan').value.trim();
-      const existing = editingMaterialId ? materials.find(m => m.id === editingMaterialId) : null;
-
-      const item = {
-        id: existing ? existing.id : 'mat_' + Date.now(),
-        jenis,
-        topik,
-        tajuk,
-        uploadedBy: localStorage.getItem('matheureka_staff_name') || 'Educator / Admin',
-        createdAt: existing ? existing.createdAt : new Date().toLocaleDateString('ms-MY')
-      };
-
-      if (jenis === 'Video Pembelajaran') {
-        item.videoUrl = document.getElementById('videoUrl').value.trim();
-        item.pdfUrl = '';
-      } else {
-        const pdfFile = document.getElementById('topicPdfFile').files[0];
-        item.pdfUrl = pdfFile ? await readFileAsDataURL(pdfFile) : (existing?.pdfUrl || '');
-        item.videoUrl = '';
-      }
-
-      if (existing) {
-        const idx = materials.findIndex(m => m.id === existing.id);
-        if (idx !== -1) materials[idx] = item;
-      } else {
-        materials.unshift(item);
-      }
-
-      try {
-        localStorage.setItem('matheureka_materials_v1', JSON.stringify(materials));
-      } catch (err) {
-        alert('Saiz fail PDF terlalu besar untuk storan pelayar. Sila gunakan fail PDF di bawah 4MB.');
-        return;
-      }
-
-      renderList();
-      closeModal();
-    }
-
-    function deleteMaterial(id) {
-      if (!confirm('Padam bahan pengajaran ini?')) return;
-      materials = materials.filter(m => m.id !== id);
-      localStorage.setItem('matheureka_materials_v1', JSON.stringify(materials));
-      renderList();
-    }
-
-    // -----------------------------------------------------------------------
-    // POPUP PREVIEW FUNCTIONS
-    // -----------------------------------------------------------------------
     function formatEmbedUrl(url) {
       if (!url) return '';
       const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`; const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^\/]+)/); if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
+      if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
       return url;
     }
 
-    function openPreviewModal(id) {
-      const item = materials.find(m => m.id === id);
+    function openViewerModal(id) {
+      const item = notaAndVideos.find(m => m.id === id);
       if (!item) return;
 
-      document.getElementById('previewTitle').textContent = item.tajuk;
-      document.getElementById('previewSubtitle').textContent = `${item.jenis} • Topik: ${item.topik}`;
+      const isVideo = item.jenis === 'Video Pembelajaran';
+      document.getElementById('viewerTitle').textContent = item.tajuk;
+      document.getElementById('viewerSubtitle').textContent = `${item.jenis} • Topik: ${item.topik}`;
 
-      const rawUrl = item.jenis === 'Video Pembelajaran' ? item.videoUrl : item.pdfUrl;
-      const embedUrl = item.jenis === 'Video Pembelajaran' ? formatEmbedUrl(rawUrl) : rawUrl;
+      const iconBox = document.getElementById('viewerIconBox');
+      iconBox.className = isVideo
+        ? 'w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-lg'
+        : 'w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg';
+      iconBox.innerHTML = isVideo ? '<i class="fa-solid fa-circle-play"></i>' : '<i class="fa-solid fa-file-pdf"></i>';
 
-      const iframe = document.getElementById('previewIframe');
-      const empty = document.getElementById('previewEmptyNotice');
-      const ext = document.getElementById('previewExtLink');
+      const rawUrl = isVideo ? item.videoUrl : item.pdfUrl;
+      const embedUrl = isVideo ? formatEmbedUrl(rawUrl) : rawUrl;
+
+      const iframe = document.getElementById('viewerIframe');
+      const empty = document.getElementById('viewerEmptyNotice');
+      const ext = document.getElementById('viewerExtLink');
 
       if (embedUrl) {
         empty.classList.add('hidden');
@@ -342,41 +184,63 @@
         ext.classList.add('hidden');
       }
 
-      document.getElementById('previewModal').classList.remove('hidden');
+      document.getElementById('viewerModal').classList.remove('hidden');
     }
 
-    function closePreviewModal() {
-      document.getElementById('previewModal').classList.add('hidden');
-      document.getElementById('previewIframe').src = '';
+    function closeViewerModal() {
+      document.getElementById('viewerModal').classList.add('hidden');
+      document.getElementById('viewerIframe').src = '';
     }
 
-    function renderList() {
-      const grid = document.getElementById('materialsGrid');
-      const filterCat = document.getElementById('filterKategori').value;
-      const filterTop = document.getElementById('filterTopik').value;
+    function renderStudentMaterials() {
+      const grid = document.getElementById('studentMaterialsGrid');
+      const jenisFilter = document.getElementById('filterJenis').value;
 
-      const list = materials.filter(m => {
-        if (filterCat !== 'ALL' && m.jenis !== filterCat) return false;
-        if (filterTop !== 'ALL' && m.topik !== filterTop) return false;
+      const list = notaAndVideos.filter(m => {
+        if (selectedTopic !== 'ALL' && m.topik !== selectedTopic) return false;
+        if (jenisFilter !== 'ALL' && m.jenis !== jenisFilter) return false;
         return true;
       });
 
       grid.innerHTML = '';
       if (list.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-            Belum ada bahan dimuat naik. Klik <strong>Muat Naik Bahan Baharu</strong> untuk mula menambah kandungan.
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <h3 class="font-bold text-slate-800 text-base">Belum Ada Nota atau Video Dimuat Naik</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Sila tunggu pensyarah memuat naik bahan bagi topik ini.</p>
           </div>
         `;
         return;
       }
 
       list.forEach(m => {
-        const badgeStyle = m.jenis === 'Video Pembelajaran'
-          ? 'bg-pink-100 text-pink-700'
-          : m.jenis === 'Latihan'
-            ? 'bg-amber-100 text-amber-800'
-            : 'bg-blue-100 text-blue-700';
+        const isVideo = m.jenis === 'Video Pembelajaran';
+        const badgeStyle = isVideo ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700';
+        const btnStyle = isVideo ? 'bg-pink-600 hover:bg-pink-700' : 'bg-blue-600 hover:bg-blue-700';
+        const btnLabel = isVideo ? 'Tonton Video (Popup)' : 'Buka Nota PDF (Popup)';
 
         grid.innerHTML += `
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify
+          <div onclick="openViewerModal('${m.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold ${badgeStyle}">${m.jenis.toUpperCase()}</span>
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800">${m.topik}</span>
+              </div>
+              <h3 class="font-extrabold text-base text-slate-900 mt-2.5">${m.tajuk}</h3>
+              <p class="text-xs text-slate-500 mt-1">Oleh ${m.uploadedBy} • ${m.createdAt}</p>
+            </div>
+            <button type="button" class="w-full py-2.5 px-4 rounded-xl ${btnStyle} text-white font-bold text-xs flex items-center justify-center gap-2">
+              <i class="fa-solid ${isVideo ? 'fa-play' : 'fa-file-pdf'}"></i>
+              <span>${btnLabel}</span>
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    initUserBadge();
+    renderTopicPills();
+    renderStudentMaterials();
+  </script>
+</body>
+</html>
