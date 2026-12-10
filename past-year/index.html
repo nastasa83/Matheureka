@@ -95,23 +95,27 @@
             <span>Engineering Mathematics Hub • Official Archive</span>
           </div>
           <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            <span class="text-pink-600">Past Year</span> Question <span class="text-blue-600">Bank</span>
+            <span class="text-pink-600">Past Year</span> Question Bank &amp; <span class="text-blue-600">Answer Schemes</span>
           </h1>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
             Select an assessment category below (<span class="font-semibold text-blue-700">Quiz</span>,
             <span class="font-semibold text-pink-700">Test</span>,
             <span class="font-semibold text-amber-700">Tutorial</span>, or
-            <span class="font-semibold text-slate-800">Final Exam</span>) to browse past year papers by academic session and open PDF previews directly on screen.
+            <span class="font-semibold text-slate-800">Final Exam</span>) to browse past year question papers and answer schemes by academic session directly on screen.
           </p>
         </div>
 
         <!-- Summary Counters -->
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 shrink-0">
-          <div class="bg-white rounded-2xl border border-blue-200/80 px-5 py-4 text-center shadow-2xs">
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div class="bg-white rounded-2xl border border-blue-200/80 px-4 py-3.5 text-center shadow-2xs">
             <div id="statTotalSoalan" class="text-2xl sm:text-3xl font-extrabold text-blue-600">0</div>
             <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Question Sets</div>
           </div>
-          <div class="bg-white rounded-2xl border border-amber-200/80 px-5 py-4 text-center shadow-2xs">
+          <div class="bg-white rounded-2xl border border-pink-200/80 px-4 py-3.5 text-center shadow-2xs">
+            <div id="statTotalAnswer" class="text-2xl sm:text-3xl font-extrabold text-pink-600">0</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Answer Schemes</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-amber-200/80 px-4 py-3.5 text-center shadow-2xs">
             <div id="statTotalSesi" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</div>
             <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Academic Sessions</div>
           </div>
@@ -128,7 +132,7 @@
             <span id="panelRoleIndicator" class="text-xs font-semibold text-slate-600">Document Management Access</span>
           </div>
           <p class="text-xs sm:text-sm text-slate-600">
-            Upload question PDFs directly to Google Drive or attach a personal Google Drive PDF link by assessment type, academic session, and polytechnic.
+            Upload question papers and matching answer schemes to Google Drive. Only the original uploader can edit or delete their own items.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
@@ -140,7 +144,7 @@
           <button type="button" onclick="openUploadModal()"
             class="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-xs">
             <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span>+ Upload Question Paper</span>
+            <span>+ Upload Question / Answer Scheme</span>
           </button>
         </div>
       </div>
@@ -234,10 +238,22 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <!-- Switcher between Question Paper & Answer Scheme -->
+          <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200">
+            <button type="button" id="tabViewQuestion" onclick="switchPdfTab('question')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">
+              Question Paper (PDF)
+            </button>
+            <button type="button" id="tabViewAnswer" onclick="switchPdfTab('answer')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Answer Scheme (PDF)
+            </button>
+          </div>
+
           <a id="pdfExternalLink" href="#" target="_blank" rel="noopener"
             class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold transition flex items-center gap-1.5">
             <i class="fa-solid fa-up-right-from-square"></i>
-            <span>Open in New Tab</span>
+            <span class="hidden sm:inline">Open in New Tab</span>
           </a>
 
           <button type="button" onclick="closePdfModal()"
@@ -255,9 +271,9 @@
           <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-3">
             <i class="fa-solid fa-file-circle-exclamation"></i>
           </div>
-          <h5 class="font-bold text-slate-900 text-base">PDF File Unavailable</h5>
-          <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1">
-            The PDF preview for this document could not be loaded. Please try opening it in a new tab or contact an Educator / Admin.
+          <h5 id="pdfEmptyTitle" class="font-bold text-slate-900 text-base">PDF File Not Uploaded Yet</h5>
+          <p id="pdfEmptyDesc" class="text-xs sm:text-sm text-slate-500 max-w-md mt-1">
+            The answer scheme or question paper for this item has not been uploaded yet.
           </p>
         </div>
       </div>
@@ -266,12 +282,12 @@
 
   <!-- MODAL 2: EDUCATOR / ADMIN UPLOAD & EDIT DOCUMENT -->
   <div id="uploadModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-lg rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
+    <div class="bg-white w-full max-w-xl rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
       <div class="h-1.5 w-full tri-accent-bar"></div>
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h4 id="uploadModalHeading" class="font-extrabold text-lg text-slate-900">Upload Past Year Question Paper</h4>
-          <p class="text-xs text-slate-500">Files are stored in Google Drive and opened in a PDF popup.</p>
+          <h4 id="uploadModalHeading" class="font-extrabold text-lg text-slate-900">Upload Past Year Document</h4>
+          <p class="text-xs text-slate-500">Question Paper &amp; Answer Scheme are saved together under the same item title.</p>
         </div>
         <button type="button" onclick="closeUploadModal()"
           class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center">
@@ -326,50 +342,89 @@
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
             Title / Brief Notes <span class="text-pink-600">*</span>
           </label>
-          <input type="text" id="inputTitle" required placeholder="e.g. Quiz 1 - Root Finding & Interpolation"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" id="inputTitle" required oninput="updateTallyLabel()" placeholder="e.g. LIMITS – Quiz 1(B)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
-        <!-- Upload Method Switcher -->
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Google Drive Source <span id="soalanReqStar" class="text-pink-600">*</span>
+        <!-- PART A: QUESTION PAPER UPLOAD -->
+        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-blue-950 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-file-pdf text-blue-600"></i>
+              <span>1. Question Paper (PDF) <span id="soalanReqStar" class="text-pink-600">*</span></span>
             </span>
-            <div class="inline-flex p-0.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold">
-              <button type="button" id="btnSourceFile" onclick="switchUploadSource('file')"
+            <div class="inline-flex p-0.5 rounded-xl bg-white border border-blue-200 text-[11px] font-bold">
+              <button type="button" id="btnQuestionSourceFile" onclick="switchQuestionSource('file')"
                 class="px-2.5 py-1 rounded-lg bg-blue-600 text-white transition">
                 Upload PDF File
               </button>
-              <button type="button" id="btnSourceLink" onclick="switchUploadSource('link')"
+              <button type="button" id="btnQuestionSourceLink" onclick="switchQuestionSource('link')"
                 class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
                 Personal Drive Link
               </button>
             </div>
           </div>
 
-          <!-- Option A: Direct PDF File Upload to Google Drive -->
-          <div id="sourceFileBox" class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200">
-            <label class="block text-xs font-bold text-blue-900 mb-1">
-              Select PDF File (Max 10MB)
-            </label>
+          <!-- Question Option A: Direct PDF File -->
+          <div id="questionFileBox">
             <input type="file" id="inputSoalanPdf" accept="application/pdf,.pdf"
               class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
-            <p class="text-[11px] text-slate-500 mt-1.5">The PDF will be uploaded directly into Google Drive automatically.</p>
+            <p class="text-[11px] text-slate-500 mt-1">PDF file (Max 10MB) uploaded directly into Google Drive.</p>
           </div>
 
-          <!-- Option B: Personal Google Drive Share Link -->
-          <div id="sourceLinkBox" class="hidden p-3.5 rounded-2xl bg-pink-50/70 border border-pink-200 space-y-1.5">
-            <label class="block text-xs font-bold text-pink-900">
-              Paste Your Personal Google Drive PDF Link
-            </label>
+          <!-- Question Option B: Google Drive Link -->
+          <div id="questionLinkBox" class="hidden space-y-1">
             <input type="url" id="inputDriveLink" placeholder="https://drive.google.com/file/d/..."
-              class="w-full px-3 py-2 rounded-xl bg-white border border-pink-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500" />
-            <p class="text-[11px] text-pink-800">Ensure your Google Drive file access is set to <strong>Anyone with the link (Viewer)</strong>.</p>
+              class="w-full px-3 py-2 rounded-xl bg-white border border-blue-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <p class="text-[11px] text-blue-800">Set Google Drive access to <strong>Anyone with the link (Viewer)</strong>.</p>
           </div>
 
           <p id="editSoalanHint" class="hidden text-[11px] text-blue-700 font-medium">
-            Leave both fields blank to retain the existing Google Drive PDF file.
+            Leave blank to retain the existing Question Paper PDF.
+          </p>
+        </div>
+
+        <!-- PART B: ANSWER SCHEME UPLOAD (TALLIED WITH ITEM TITLE) -->
+        <div class="p-4 rounded-2xl bg-pink-50/70 border border-pink-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-pink-950 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-check-double text-pink-600"></i>
+              <span>2. Answer Scheme (PDF - Optional)</span>
+            </span>
+            <div class="inline-flex p-0.5 rounded-xl bg-white border border-pink-200 text-[11px] font-bold">
+              <button type="button" id="btnAnswerSourceFile" onclick="switchAnswerSource('file')"
+                class="px-2.5 py-1 rounded-lg bg-pink-600 text-white transition">
+                Upload PDF File
+              </button>
+              <button type="button" id="btnAnswerSourceLink" onclick="switchAnswerSource('link')"
+                class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                Personal Drive Link
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Tally Indicator -->
+          <div class="px-3 py-1.5 rounded-xl bg-white/90 border border-pink-200/80 text-[11px] text-pink-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-link text-pink-600"></i>
+            <span>Tallied with item title: <strong id="answerTallyPreview" class="text-slate-900">Enter title above</strong></span>
+          </div>
+
+          <!-- Answer Option A: Direct PDF File -->
+          <div id="answerFileBox">
+            <input type="file" id="inputAnswerPdf" accept="application/pdf,.pdf"
+              class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-600 file:text-white hover:file:bg-pink-700 cursor-pointer" />
+            <p class="text-[11px] text-slate-500 mt-1">PDF file (Max 10MB) saved automatically under the matching item title.</p>
+          </div>
+
+          <!-- Answer Option B: Google Drive Link -->
+          <div id="answerLinkBox" class="hidden space-y-1">
+            <input type="url" id="inputAnswerDriveLink" placeholder="https://drive.google.com/file/d/..."
+              class="w-full px-3 py-2 rounded-xl bg-white border border-pink-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500" />
+            <p class="text-[11px] text-pink-800">Set Google Drive access to <strong>Anyone with the link (Viewer)</strong>.</p>
+          </div>
+
+          <p id="editAnswerHint" class="hidden text-[11px] text-pink-700 font-medium">
+            Leave blank to retain the existing Answer Scheme PDF.
           </p>
         </div>
 
@@ -533,7 +588,7 @@
     });
 
     // =========================================================================
-    // 2. ROLE CHECK & PAGE MODE (STUDENT VS EDUCATOR / ADMIN)
+    // 2. ROLE CHECK, OWNERSHIP VERIFICATION & PAGE MODE
     // =========================================================================
     function getAuthorisedStaffRole() {
       const rawRole = (
@@ -548,12 +603,54 @@
       return null;
     }
 
+    function normaliseIdentity(val) {
+      return String(val || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function getCurrentStaffIdentity() {
+      const name = (
+        localStorage.getItem('matheureka_staff_name') ||
+        sessionStorage.getItem('matheureka_staff_name') ||
+        ''
+      ).trim();
+      const email = (
+        localStorage.getItem('matheureka_staff_email') ||
+        sessionStorage.getItem('matheureka_staff_email') ||
+        localStorage.getItem('matheureka_email') ||
+        sessionStorage.getItem('matheureka_email') ||
+        ''
+      ).trim();
+      return { name, email };
+    }
+
+    // Strict ownership verification: only the uploader of the document may edit or delete it
+    function isDocumentOwner(doc) {
+      if (!staffRole || !doc) return false;
+      const { name, email } = getCurrentStaffIdentity();
+      const currentNameNorm = normaliseIdentity(name);
+      const currentEmailNorm = normaliseIdentity(email);
+
+      const docOwnerNameNorm = normaliseIdentity(doc.uploadedBy);
+      const docOwnerEmailNorm = normaliseIdentity(doc.ownerEmail);
+
+      if (currentEmailNorm && docOwnerEmailNorm) {
+        return currentEmailNorm === docOwnerEmailNorm;
+      }
+
+      if (currentNameNorm && docOwnerNameNorm) {
+        return currentNameNorm === docOwnerNameNorm;
+      }
+
+      return false;
+    }
+
     const staffRole = getAuthorisedStaffRole();
     const urlParams = new URLSearchParams(window.location.search);
     const requestedMode = urlParams.get('mode');
     let currentViewMode = 'student';
     let editingDocId = null;
-    let activeUploadSource = 'file';
+    let activeQuestionSource = 'file';
+    let activeAnswerSource = 'file';
 
     function normalisePolyName(polyName) {
       if (!polyName || polyName === 'Umum / Semua Politeknik') {
@@ -588,11 +685,14 @@
       const staffContainer = document.getElementById('staffRoleContainer');
       const roleText = document.getElementById('assignedRoleText');
       const panelRoleIndicator = document.getElementById('panelRoleIndicator');
+      const { name } = getCurrentStaffIdentity();
 
       if (staffRole) {
         staffContainer.classList.remove('hidden');
         roleText.textContent = `Role: ${staffRole}`;
-        panelRoleIndicator.textContent = `Logged in as ${staffRole} • Document Management Access`;
+        panelRoleIndicator.textContent = name
+          ? `Signed in as ${name} (${staffRole})`
+          : `Signed in as ${staffRole} • Document Management Access`;
 
         if (requestedMode === 'staff') {
           switchViewMode('staff');
@@ -640,6 +740,7 @@
     let selectedCategory = 'ALL';
     let isLoadingData = true;
     let loadErrorMessage = '';
+    let activePdfDoc = null;
 
     async function fetchDataFromDrive(manualRefresh = false) {
       isLoadingData = true;
@@ -771,9 +872,11 @@
       });
 
       const totalSoalan = documentsData.length;
+      const totalAnswer = documentsData.filter(d => Boolean(d.answerUrl || d.answerFileId)).length;
       const uniqueSesi = new Set(documentsData.map(d => d.sesi).filter(Boolean)).size;
 
       document.getElementById('statTotalSoalan').textContent = totalSoalan;
+      document.getElementById('statTotalAnswer').textContent = totalAnswer;
       document.getElementById('statTotalSesi').textContent = uniqueSesi;
     }
 
@@ -799,7 +902,7 @@
 
       if (catId === 'ALL') {
         badge.textContent = 'ALL CATEGORIES';
-        title.textContent = 'All Documents by Academic Session';
+        title.textContent = 'Document List by Academic Session';
       } else {
         badge.textContent = `CATEGORY: ${catId.toUpperCase()}`;
         title.textContent = `${catId} Documents by Academic Session`;
@@ -810,7 +913,7 @@
     }
 
     // =========================================================================
-    // 5. DOCUMENT LIST DISPLAY
+    // 5. DOCUMENT LIST DISPLAY (SIDE-BY-SIDE QUESTION & ANSWER SCHEME BUTTONS)
     // =========================================================================
     function renderDocuments() {
       const container = document.getElementById('documentsContainer');
@@ -853,7 +956,7 @@
         if (sesiFilter !== 'ALL' && doc.sesi !== sesiFilter) return false;
 
         if (search) {
-          const hay = `${doc.assessment} ${doc.sesi} ${normalisePolyName(doc.poly)} ${doc.title || ''}`.toLowerCase();
+          const hay = `${doc.assessment} ${doc.sesi} ${normalisePolyName(doc.poly)} ${doc.title || ''} ${doc.uploadedBy || ''}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -880,20 +983,63 @@
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4';
 
-        // Edit and Delete controls are strictly restricted to Educator / Admin in Staff View
-        const staffControls = (currentViewMode === 'staff' && staffRole)
-          ? `<div class="flex items-center gap-1.5 shrink-0">
-               <button type="button" onclick="openEditModal('${doc.id}')" title="Edit Record"
-                 class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition flex items-center gap-1">
-                 <i class="fa-solid fa-pen-to-square"></i>
-                 <span>Edit</span>
-               </button>
-               <button type="button" onclick="requestDeleteDocument('${doc.id}')" title="Delete Record"
-                 class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition">
-                 <i class="fa-solid fa-trash"></i>
-               </button>
-             </div>`
-          : '';
+        const ownerAllowed = isDocumentOwner(doc);
+
+        // Only the owner who uploaded this document can see Edit & Delete buttons
+        let staffControls = '';
+        if (currentViewMode === 'staff' && staffRole) {
+          if (ownerAllowed) {
+            staffControls = `
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openEditModal('${doc.id}')" title="Edit Your Document"
+                  class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition flex items-center gap-1">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                  <span>Edit</span>
+                </button>
+                <button type="button" onclick="requestDeleteDocument('${doc.id}')" title="Delete Your Document"
+                  class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            `;
+          } else {
+            staffControls = `
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0"
+                title="Only ${doc.uploadedBy || 'the original uploader'} can edit or delete this item">
+                <i class="fa-solid fa-lock text-[10px]"></i>
+                <span>Owner Only</span>
+              </span>
+            `;
+          }
+        }
+
+        const hasAnswerScheme = Boolean(doc.answerUrl || doc.answerFileId);
+        let answerButtonHtml = '';
+        if (hasAnswerScheme) {
+          answerButtonHtml = `
+            <button type="button" onclick="openPdfModal('${doc.id}', 'answer')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-double"></i>
+              <span>View Answer Scheme (PDF)</span>
+            </button>
+          `;
+        } else if (currentViewMode === 'staff' && ownerAllowed) {
+          answerButtonHtml = `
+            <button type="button" onclick="openEditModal('${doc.id}', true)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i>
+              <span>Add Answer Scheme</span>
+            </button>
+          `;
+        } else {
+          answerButtonHtml = `
+            <button type="button" disabled
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-400 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-not-allowed">
+              <i class="fa-solid fa-file-circle-xmark"></i>
+              <span>No Answer Scheme</span>
+            </button>
+          `;
+        }
 
         const displayPoly = doc.poly ? normalisePolyName(doc.poly) : '';
         const polyBadge = displayPoly
@@ -920,12 +1066,13 @@
             ${staffControls}
           </div>
 
-          <div class="pt-2 border-t border-slate-100">
-            <button type="button" onclick="openPdfModal('${doc.id}')"
-              class="w-full px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" onclick="openPdfModal('${doc.id}', 'question')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
               <i class="fa-solid fa-file-pdf"></i>
               <span>View Question Paper (PDF)</span>
             </button>
+            ${answerButtonHtml}
           </div>
         `;
         container.appendChild(card);
@@ -933,7 +1080,7 @@
     }
 
     // =========================================================================
-    // 6. PDF VIEWER POPUP (GOOGLE DRIVE EMBED PREVIEW)
+    // 6. PDF VIEWER POPUP (QUESTION PAPER & ANSWER SCHEME TABS)
     // =========================================================================
     function extractDriveFileId(url) {
       if (!url) return '';
@@ -941,24 +1088,48 @@
       return match ? match[0] : '';
     }
 
-    function openPdfModal(docId) {
+    function openPdfModal(docId, initialTab = 'question') {
       const doc = documentsData.find(d => String(d.id) === String(docId));
       if (!doc) return;
 
-      const fileId = doc.fileId || extractDriveFileId(doc.soalanUrl);
-      const previewUrl = fileId
-        ? `https://drive.google.com/file/d/${fileId}/preview`
-        : doc.soalanUrl;
-      const viewUrl = fileId
-        ? `https://drive.google.com/file/d/${fileId}/view`
-        : doc.soalanUrl;
-
+      activePdfDoc = doc;
       document.getElementById('pdfModalTitle').textContent = doc.title;
       document.getElementById('pdfModalSubtitle').textContent = `${doc.assessment} • ${doc.sesi}${doc.poly ? ' • ' + normalisePolyName(doc.poly) : ''}`;
+      document.getElementById('pdfModal').classList.remove('hidden');
 
+      switchPdfTab(initialTab);
+    }
+
+    function switchPdfTab(tab) {
+      if (!activePdfDoc) return;
+
+      const tabQuestion = document.getElementById('tabViewQuestion');
+      const tabAnswer = document.getElementById('tabViewAnswer');
       const iframe = document.getElementById('pdfIframe');
       const emptyNotice = document.getElementById('pdfEmptyNotice');
+      const emptyTitle = document.getElementById('pdfEmptyTitle');
+      const emptyDesc = document.getElementById('pdfEmptyDesc');
       const extLink = document.getElementById('pdfExternalLink');
+
+      if (tab === 'question') {
+        tabQuestion.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        tabAnswer.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        tabAnswer.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white transition';
+        tabQuestion.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+
+      const rawUrl = tab === 'question' ? activePdfDoc.soalanUrl : activePdfDoc.answerUrl;
+      const rawFileId = tab === 'question'
+        ? (activePdfDoc.fileId || extractDriveFileId(rawUrl))
+        : (activePdfDoc.answerFileId || extractDriveFileId(rawUrl));
+
+      const previewUrl = rawFileId
+        ? `https://drive.google.com/file/d/${rawFileId}/preview`
+        : rawUrl;
+      const viewUrl = rawFileId
+        ? `https://drive.google.com/file/d/${rawFileId}/view`
+        : rawUrl;
 
       if (previewUrl) {
         emptyNotice.classList.add('hidden');
@@ -967,30 +1138,41 @@
         extLink.classList.remove('hidden');
       } else {
         iframe.src = '';
+        emptyTitle.textContent = tab === 'answer'
+          ? 'Answer Scheme Not Uploaded Yet'
+          : 'Question Paper Unavailable';
+        emptyDesc.textContent = tab === 'answer'
+          ? `The answer scheme for "${activePdfDoc.title}" has not been uploaded by ${activePdfDoc.uploadedBy || 'the uploader'} yet.`
+          : 'The PDF preview for this question paper could not be loaded.';
         emptyNotice.classList.remove('hidden');
         extLink.classList.add('hidden');
       }
-
-      document.getElementById('pdfModal').classList.remove('hidden');
     }
 
     function closePdfModal() {
       document.getElementById('pdfModal').classList.add('hidden');
       document.getElementById('pdfIframe').src = '';
+      activePdfDoc = null;
     }
 
     // =========================================================================
-    // 7. DOCUMENT UPLOAD, EDIT & MANAGEMENT (EDUCATOR / ADMIN ONLY)
+    // 7. DOCUMENT UPLOAD, EDIT & MANAGEMENT (OWNER-ONLY EDIT/DELETE)
     // =========================================================================
-    function switchUploadSource(source) {
-      activeUploadSource = source;
-      const btnFile = document.getElementById('btnSourceFile');
-      const btnLink = document.getElementById('btnSourceLink');
-      const fileBox = document.getElementById('sourceFileBox');
-      const linkBox = document.getElementById('sourceLinkBox');
+    function updateTallyLabel() {
+      const titleVal = document.getElementById('inputTitle').value.trim();
+      const previewEl = document.getElementById('answerTallyPreview');
+      previewEl.textContent = titleVal || 'Enter title above';
+    }
+
+    function switchQuestionSource(source) {
+      activeQuestionSource = source;
+      const btnFile = document.getElementById('btnQuestionSourceFile');
+      const btnLink = document.getElementById('btnQuestionSourceLink');
+      const fileBox = document.getElementById('questionFileBox');
+      const linkBox = document.getElementById('questionLinkBox');
 
       if (source === 'link') {
-        btnLink.className = 'px-2.5 py-1 rounded-lg bg-pink-600 text-white transition';
+        btnLink.className = 'px-2.5 py-1 rounded-lg bg-blue-600 text-white transition';
         btnFile.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
         linkBox.classList.remove('hidden');
         fileBox.classList.add('hidden');
@@ -1002,36 +1184,69 @@
       }
     }
 
+    function switchAnswerSource(source) {
+      activeAnswerSource = source;
+      const btnFile = document.getElementById('btnAnswerSourceFile');
+      const btnLink = document.getElementById('btnAnswerSourceLink');
+      const fileBox = document.getElementById('answerFileBox');
+      const linkBox = document.getElementById('answerLinkBox');
+
+      if (source === 'link') {
+        btnLink.className = 'px-2.5 py-1 rounded-lg bg-pink-600 text-white transition';
+        btnFile.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        linkBox.classList.remove('hidden');
+        fileBox.classList.add('hidden');
+      } else {
+        btnFile.className = 'px-2.5 py-1 rounded-lg bg-pink-600 text-white transition';
+        btnLink.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        fileBox.classList.remove('hidden');
+        linkBox.classList.add('hidden');
+      }
+    }
+
     function openUploadModal() {
       if (!staffRole) return;
       editingDocId = null;
       document.getElementById('uploadForm').reset();
-      switchUploadSource('file');
-      document.getElementById('uploadModalHeading').textContent = 'Upload Past Year Question Paper';
+      switchQuestionSource('file');
+      switchAnswerSource('file');
+      updateTallyLabel();
+      document.getElementById('uploadModalHeading').textContent = 'Upload Past Year Question & Answer Scheme';
       document.getElementById('btnSubmitDoc').innerHTML = '<span>Save &amp; Publish</span>';
       document.getElementById('soalanReqStar').classList.remove('hidden');
       document.getElementById('editSoalanHint').classList.add('hidden');
+      document.getElementById('editAnswerHint').classList.add('hidden');
       document.getElementById('uploadModal').classList.remove('hidden');
     }
 
-    function openEditModal(id) {
+    function openEditModal(id, focusAnswer = false) {
       if (!staffRole) return;
       const doc = documentsData.find(d => String(d.id) === String(id));
       if (!doc) return;
 
+      if (!isDocumentOwner(doc)) {
+        showToast('Only the owner who uploaded this document can edit it.', 'error');
+        return;
+      }
+
       editingDocId = id;
       document.getElementById('uploadForm').reset();
-      switchUploadSource('file');
-      document.getElementById('uploadModalHeading').textContent = 'Edit Past Year Question Paper';
+      switchQuestionSource('file');
+      switchAnswerSource('file');
+      document.getElementById('uploadModalHeading').textContent = focusAnswer
+        ? 'Upload Answer Scheme for Item'
+        : 'Edit Past Year Document';
       document.getElementById('btnSubmitDoc').innerHTML = '<span>Save Changes</span>';
 
       document.getElementById('inputAssessment').value = doc.assessment;
       document.getElementById('inputSesi').value = doc.sesi;
       document.getElementById('inputPoly').value = normalisePolyName(doc.poly);
       document.getElementById('inputTitle').value = doc.title || '';
+      updateTallyLabel();
 
       document.getElementById('soalanReqStar').classList.add('hidden');
       document.getElementById('editSoalanHint').classList.remove('hidden');
+      document.getElementById('editAnswerHint').classList.remove('hidden');
 
       document.getElementById('uploadModal').classList.remove('hidden');
     }
@@ -1055,22 +1270,41 @@
       e.preventDefault();
       if (!staffRole) return;
 
+      const existingDoc = editingDocId
+        ? documentsData.find(d => String(d.id) === String(editingDocId))
+        : null;
+
+      if (existingDoc && !isDocumentOwner(existingDoc)) {
+        showToast('Only the owner who uploaded this document can edit it.', 'error');
+        return;
+      }
+
       const assessment = document.getElementById('inputAssessment').value;
       const sesi = document.getElementById('inputSesi').value.trim();
       const poly = document.getElementById('inputPoly').value;
       const titleInput = document.getElementById('inputTitle').value.trim();
+
       const soalanFile = document.getElementById('inputSoalanPdf').files[0];
       const driveLink = document.getElementById('inputDriveLink').value.trim();
 
+      const answerFile = document.getElementById('inputAnswerPdf').files[0];
+      const answerDriveLink = document.getElementById('inputAnswerDriveLink').value.trim();
+
       if (!titleInput) return;
 
-      if (!editingDocId && !soalanFile && !driveLink) {
-        showToast('Please select a PDF file or paste a Google Drive link.', 'error');
+      const hasQuestionInput = (activeQuestionSource === 'file' && soalanFile) || (activeQuestionSource === 'link' && driveLink);
+      if (!editingDocId && !hasQuestionInput) {
+        showToast('Please select a Question Paper PDF file or paste a Google Drive link.', 'error');
         return;
       }
 
       if (soalanFile && soalanFile.size > 10 * 1024 * 1024) {
-        showToast('PDF file size exceeds 10MB. Please upload a smaller file or use a Google Drive link.', 'error');
+        showToast('Question Paper PDF exceeds 10MB. Please upload a smaller file or use a Google Drive link.', 'error');
+        return;
+      }
+
+      if (answerFile && answerFile.size > 10 * 1024 * 1024) {
+        showToast('Answer Scheme PDF exceeds 10MB. Please upload a smaller file or use a Google Drive link.', 'error');
         return;
       }
 
@@ -1085,10 +1319,20 @@
       try {
         let fileBase64 = '';
         let fileName = '';
-        if (activeUploadSource === 'file' && soalanFile) {
+        if (activeQuestionSource === 'file' && soalanFile) {
           fileBase64 = await readFileAsBase64(soalanFile);
-          fileName = soalanFile.name;
+          fileName = `${titleInput} - Question Paper.pdf`;
         }
+
+        let answerFileBase64 = '';
+        let answerFileName = '';
+        if (activeAnswerSource === 'file' && answerFile) {
+          answerFileBase64 = await readFileAsBase64(answerFile);
+          // Tally Answer Scheme filename directly with the item's title
+          answerFileName = `${titleInput} - Answer Scheme.pdf`;
+        }
+
+        const { name, email } = getCurrentStaffIdentity();
 
         const payload = {
           action: editingDocId ? 'update' : 'create',
@@ -1099,8 +1343,12 @@
           title: titleInput,
           fileBase64,
           fileName,
-          driveLink: activeUploadSource === 'link' ? driveLink : '',
-          uploadedBy: localStorage.getItem('matheureka_staff_name') || staffRole || 'Educator / Admin'
+          driveLink: activeQuestionSource === 'link' ? driveLink : '',
+          answerFileBase64,
+          answerFileName,
+          answerDriveLink: activeAnswerSource === 'link' ? answerDriveLink : '',
+          uploadedBy: name || staffRole || 'Educator / Admin',
+          ownerEmail: email || ''
         };
 
         await postToAppsScript(payload);
@@ -1119,10 +1367,24 @@
 
     function requestDeleteDocument(id) {
       if (!staffRole) return;
-      openConfirmModal('Are you sure you want to delete this document from Google Drive?', async () => {
+      const doc = documentsData.find(d => String(d.id) === String(id));
+      if (!doc) return;
+
+      if (!isDocumentOwner(doc)) {
+        showToast('Only the owner who uploaded this document can delete it.', 'error');
+        return;
+      }
+
+      openConfirmModal(`Are you sure you want to delete "${doc.title}" from Google Drive?`, async () => {
         try {
+          const { name, email } = getCurrentStaffIdentity();
           showToast('Deleting document from Google Drive...', 'info');
-          await postToAppsScript({ action: 'delete', id });
+          await postToAppsScript({
+            action: 'delete',
+            id,
+            requestedBy: name || staffRole || '',
+            requestedByEmail: email || ''
+          });
           showToast('Document deleted successfully.', 'success');
           await fetchDataFromDrive(false);
         } catch (err) {
