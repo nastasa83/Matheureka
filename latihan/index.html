@@ -454,9 +454,9 @@
           <label class="block text-xs font-bold text-amber-900 mb-1">
             Pautan Sub-Index Permainan / URL <span class="text-pink-600">*</span>
           </label>
-          <input type="text" id="inputTargetUrl" placeholder="cth: ./algebra/ atau https://..."
+          <input type="text" id="inputTargetUrl" placeholder="cth: ../game-limit/ atau https://..."
             class="w-full px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-xs sm:text-sm text-slate-800" />
-          <p class="text-[11px] text-amber-800 mt-1">Masukkan laluan folder sub-index (cth: <code>./algebra/</code>) atau pautan penuh.</p>
+          <p class="text-[11px] text-amber-800 mt-1">Masukkan laluan folder sub-index (cth: <code>../game-limit/</code>) atau pautan penuh.</p>
         </div>
 
         <div id="pdfInputWrap" class="hidden p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200">
@@ -740,6 +740,18 @@
 
     const DEFAULT_ITEMS = [
       {
+        id: 'builtin_limit_escape',
+        topik: 'Limits',
+        jenis: 'Interaktif Games',
+        tajuk: 'Escape Room: Limit Mission',
+        desc: 'Selesaikan 7 kod keselamatan had (Limits) merentasi 3 pintu berkunci dengan 3 nyawa setiap cubaan.',
+        status: 'Aktif',
+        contentMode: 'link',
+        targetUrl: '../game-limit/',
+        pdfUrl: '',
+        uploadedBy: 'MATHEUREKA System'
+      },
+      {
         id: 'builtin_integration_rescue',
         topik: 'Integration',
         jenis: 'Interaktif Games',
@@ -755,6 +767,13 @@
 
     let itemTypes = JSON.parse(localStorage.getItem('matheureka_latihan_types')) || DEFAULT_ITEM_TYPES;
     let latihanItems = JSON.parse(localStorage.getItem('matheureka_latihan_items')) || DEFAULT_ITEMS;
+
+    // Pastikan pautan Escape Room: Limit Mission sentiasa wujud dalam senarai walaupun localStorage lama sudah tersimpan
+    if (!latihanItems.some(item => item.id === 'builtin_limit_escape')) {
+      latihanItems.unshift(DEFAULT_ITEMS[0]);
+      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
+    }
+
     let selectedTopic = 'ALL';
 
     function getCombinedItems() {
@@ -983,7 +1002,7 @@
                  <i class="fa-solid fa-pen-to-square"></i>
                  <span>Edit</span>
                </button>
-               ${item.id !== 'builtin_integration_rescue' ? `
+               ${item.id !== 'builtin_integration_rescue' && item.id !== 'builtin_limit_escape' ? `
                  <button type="button" onclick="deleteItem('${item.id}')" title="Padam Item"
                    class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition">
                    <i class="fa-solid fa-trash"></i>
