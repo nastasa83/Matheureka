@@ -765,7 +765,7 @@
           <span>SYSTEM WARNING: You have <strong>3 Lives</strong> per attempt.</span>
         </div>
 
-        <button type="button" class="btn-primary" style="width: 100%; font-size: 1.05rem;" onclick="startGame()">
+        <button type="button" id="startMissionBtn" class="btn-primary" style="width: 100%; font-size: 1.05rem;" onclick="startGame()">
           🚀 START MISSION (ATTEMPT #1)
         </button>
       </section>
@@ -1470,12 +1470,16 @@
     }
 
     function startGame() {
-      clearTimeout(doorTransitionTimer);
-      currentUser = loadCurrentUserFromSession();
-      studentName = currentUser.name;
-      attemptCount = 1;
-      usedSetIndices = [];
-      setupAttempt();
+      try {
+        clearTimeout(doorTransitionTimer);
+        currentUser = loadCurrentUserFromSession();
+        studentName = currentUser.name;
+        attemptCount = 1;
+        usedSetIndices = [];
+        setupAttempt();
+      } catch (err) {
+        console.error("Start game error:", err);
+      }
     }
 
     function startNextAttempt() {
@@ -1899,8 +1903,13 @@
       animateBg();
     }
 
-    // Start animation loop on window load
+    // Bind explicit click listener & start animation loop on load
+    window.startGame = startGame;
     window.onload = function () {
+      const startBtn = document.getElementById("startMissionBtn");
+      if (startBtn) {
+        startBtn.addEventListener("click", startGame);
+      }
       initBgCanvas();
     };
   </script>
