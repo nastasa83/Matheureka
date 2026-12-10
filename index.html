@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MATHEUREKA | Engineering Mathematics Operations Hub</title>
+  <title>MATHEUREKA | Engineering Mathematics Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
@@ -16,6 +16,7 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
+            gemini: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
             tech: ['Orbitron', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace']
           },
@@ -33,25 +34,25 @@
   <style>
     body {
       background-color: #060d14;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .cyber-grid-bg {
+      background-color: #060d14;
       background-image:
         radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.08), transparent 35%),
         radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06), transparent 35%),
         linear-gradient(rgba(28, 49, 68, 0.22) 1px, transparent 1px),
         linear-gradient(90deg, rgba(28, 49, 68, 0.22) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-      color: #f8fafc;
-      min-height: 100vh;
-      overflow-x: hidden;
     }
 
     .glass-card {
       background: rgba(13, 24, 36, 0.92);
       backdrop-filter: blur(12px);
       border: 1px solid #1c3144;
-    }
-
-    .glow-cyan {
-      box-shadow: 0 0 25px rgba(0, 229, 255, 0.22);
     }
 
     #scratchpad-canvas {
@@ -62,28 +63,19 @@
       touch-action: none;
       cursor: crosshair;
     }
-
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
-    }
-
-    .animate-pulse-slow {
-      animation: pulseGlow 2.4s infinite ease-in-out;
-    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-factory-cyan selection:text-slate-950">
 
   <!-- ===================================================================== -->
-  <!-- CUSTOM TOAST NOTIFICATION (REPLACES ALL ALERTS)                       -->
+  <!-- CUSTOM TOAST NOTIFICATION                                             -->
   <!-- ===================================================================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- ===================================================================== -->
   <!-- SCREEN 1: AUTHENTICATION HUB (STUDENT & EDUCATOR/ADMIN)               -->
   <!-- ===================================================================== -->
-  <main id="auth-hub" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+  <main id="auth-hub" class="cyber-grid-bg min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-xl glass-card rounded-3xl border border-factory-border shadow-2xl overflow-hidden">
       <!-- Top Brand Header -->
       <div class="pt-7 pb-5 px-6 text-center bg-gradient-to-b from-cyan-950/35 to-transparent">
@@ -113,18 +105,18 @@
       </div>
 
       <!-- ================================================================= -->
-      <!-- TAB 1: STUDENT REGISTRATION / LOGIN                               -->
+      <!-- TAB 1: STUDENT LOGIN                                              -->
       <!-- ================================================================= -->
       <form id="form-student" onsubmit="handleUserLogin(event)" class="p-6 sm:p-8 space-y-5">
         <div>
           <h2 class="text-lg sm:text-xl font-bold text-white">Mission Registration</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Register your individual profile to access notes, past questions &amp; modules.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Register your individual profile to access the modules.</p>
         </div>
 
         <div class="space-y-4">
           <div>
             <label for="stu-name" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-              PLAYER NAME
+              STUDENT NAMA
             </label>
             <input type="text" id="stu-name" required placeholder="e.g. Ahmad Farhan" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
           </div>
@@ -154,17 +146,10 @@
             </label>
             <input type="text" id="stu-institution-other" placeholder="Masukkan nama penuh institusi anda" class="w-full bg-factory-bg border border-amber-500/50 focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
           </div>
-
-          <div>
-            <label for="stu-email" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-              EMAIL ADDRESS
-            </label>
-            <input type="email" id="stu-email" required placeholder="player@student.edu.my" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
-          </div>
         </div>
 
         <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-tech font-extrabold text-xs sm:text-sm tracking-wider shadow-[0_0_25px_rgba(0,229,255,0.35)] transition transform active:scale-[0.99] flex items-center justify-center gap-2">
-          <span>INITIATE SECURE LOGIN</span>
+          <span>LOGIN</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
       </form>
@@ -353,7 +338,7 @@
   <!-- ===================================================================== -->
   <!-- SCREEN 2: SUPER ADMIN CONTROL CENTER                                  -->
   <!-- ===================================================================== -->
-  <section id="superadmin-hub" class="hidden min-h-screen p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+  <section id="superadmin-hub" class="cyber-grid-bg hidden min-h-screen p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-factory-border">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400">
@@ -377,7 +362,7 @@
           <i class="fa-solid fa-chart-pie"></i>
           <span>ADMIN DASHBOARD</span>
         </button>
-        <button type="button" onclick="enterOperationsHub('nota')" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 font-tech font-bold text-xs transition flex items-center gap-2">
+        <button type="button" onclick="enterOperationsHub(false)" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 font-tech font-bold text-xs transition flex items-center gap-2">
           <i class="fa-solid fa-graduation-cap"></i>
           <span>STUDENT HUB</span>
         </button>
@@ -406,7 +391,7 @@
   <!-- ===================================================================== -->
   <!-- SCREEN 3: EDUCATOR / ADMIN ANALYTICS DASHBOARD                        -->
   <!-- ===================================================================== -->
-  <section id="educator-hub" class="hidden min-h-screen p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+  <section id="educator-hub" class="cyber-grid-bg hidden min-h-screen p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
     <!-- Top Header -->
     <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-factory-border">
       <div class="flex items-center gap-3.5">
@@ -431,7 +416,7 @@
           <i class="fa-solid fa-crown"></i>
           <span>SUPER ADMIN</span>
         </button>
-        <button type="button" onclick="enterOperationsHub('latihan')" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 font-tech font-bold text-xs transition flex items-center gap-2">
+        <button type="button" onclick="enterOperationsHub(true)" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 font-tech font-bold text-xs transition flex items-center gap-2">
           <i class="fa-solid fa-gamepad"></i>
           <span>STUDENT HUB</span>
         </button>
@@ -442,7 +427,7 @@
       </div>
     </header>
 
-    <!-- Global Dashboard Filter & Sort Bar (Updates KPI, Charts & Table) -->
+    <!-- Global Dashboard Filter & Sort Bar -->
     <div class="mt-6 bg-factory-panel/90 border border-factory-border rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div class="flex items-center gap-2 text-xs font-mono text-slate-300">
         <i class="fa-solid fa-sliders text-factory-cyan"></i>
@@ -521,7 +506,6 @@
 
     <!-- 2 Analytics Charts -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
-      <!-- Chart 1: Correct Answers Distribution -->
       <div class="p-5 sm:p-6 rounded-3xl bg-factory-panel border border-factory-border">
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -533,7 +517,6 @@
         <div id="chart-correct-dist" class="space-y-3"></div>
       </div>
 
-      <!-- Chart 2: Response Duration Breakdown -->
       <div class="p-5 sm:p-6 rounded-3xl bg-factory-panel border border-factory-border">
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -546,7 +529,7 @@
       </div>
     </div>
 
-    <!-- Detailed Student Records Table with Poli, Module, Class Filters & Filtered CSV Download -->
+    <!-- Detailed Student Records Table -->
     <div class="mt-6 bg-factory-panel border border-factory-border rounded-3xl p-5 sm:p-6">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-factory-border">
         <div>
@@ -555,12 +538,10 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Filter by Polytechnic -->
           <select id="table-filter-inst" onchange="onTableInstitutionChange()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none max-w-[220px]">
             <option value="ALL">Semua Politeknik / Institusi</option>
           </select>
 
-          <!-- Filter by Module -->
           <select id="table-filter-module" onchange="onTableModuleChange()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
             <option value="ALL">Semua Modul</option>
             <option value="Integration">Integration</option>
@@ -571,15 +552,12 @@
             <option value="Differential Equations">Differential Equations</option>
           </select>
 
-          <!-- Filter by Class -->
           <select id="table-filter-class" onchange="renderEducatorDashboard()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
             <option value="ALL">Semua Kelas</option>
           </select>
 
-          <!-- Search Input -->
           <input type="text" id="table-search-input" oninput="renderEducatorDashboard()" placeholder="Cari nama / kelas / emel..." class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none w-44 sm:w-48" />
 
-          <!-- Download Filtered CSV Button -->
           <button type="button" id="btn-export-filtered-csv" onclick="exportFilteredResultsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 hover:bg-emerald-500/30 text-emerald-300 font-tech font-bold text-xs transition flex items-center gap-2">
             <i class="fa-solid fa-file-csv"></i>
             <span id="csv-btn-label">CSV (0)</span>
@@ -609,279 +587,249 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SCREEN 4: STUDENT LEARNING HUB (NOTA | SOALAN SESI LEPAS | LATIHAN)   -->
+  <!-- SCREEN 4: CLEAN WHITE STUDENT LANDING PAGE (GEMINI STYLE & PASTEL)    -->
   <!-- ===================================================================== -->
-  <section id="dashboard-hub" class="hidden min-h-screen p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
-    <!-- Top Header -->
-    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-factory-border">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-factory-cyan/15 border border-factory-cyan/40 flex items-center justify-center text-factory-cyan shrink-0">
-          <i class="fa-solid fa-atom text-xl"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-tech font-black text-lg sm:text-xl text-white tracking-wider">MATHEUREKA</span>
-            <span id="hub-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-factory-cyan/20 text-factory-cyan border border-factory-cyan/40">STUDENT</span>
+  <section id="dashboard-hub" class="hidden min-h-screen bg-white text-slate-800 font-gemini">
+    <!-- Top Clean Navigation Header -->
+    <header class="border-b border-slate-200/80 bg-white/95 backdrop-blur sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lightbulb text-lg"></i>
           </div>
-          <p id="hub-user-meta" class="text-xs font-mono text-slate-400 mt-0.5">Student Profile</p>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-lg sm:text-xl tracking-tight text-slate-900">MATHEUREKA</span>
+              <span id="hub-role-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-700">STUDENT</span>
+            </div>
+            <p id="hub-user-meta" class="text-xs text-slate-500 mt-0.5">Student Profile</p>
+          </div>
         </div>
-      </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button type="button" id="btn-back-educator" onclick="openEducatorDashboard()" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 font-tech font-bold text-xs transition flex items-center gap-2" title="Kembali ke Dashboard Statistik">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span>ADMIN DASHBOARD</span>
-        </button>
-        <button type="button" id="btn-back-superadmin" onclick="switchScreen('superadmin-hub')" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-300 font-tech font-bold text-xs transition flex items-center gap-2" title="Kembali ke Super Admin Panel">
-          <i class="fa-solid fa-crown"></i>
-          <span>SUPER ADMIN</span>
-        </button>
-        <button type="button" onclick="toggleLeaderboardModal()" class="px-3.5 py-2.5 rounded-xl bg-factory-panel border border-factory-border hover:border-amber-400 text-amber-400 font-tech font-bold text-xs transition flex items-center gap-2" title="Lihat Papan Pendahulu">
-          <i class="fa-solid fa-trophy"></i>
-          <span>LEADERBOARD</span>
-        </button>
-        <button type="button" onclick="logoutSession()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 font-tech font-bold text-xs transition flex items-center gap-2" title="Keluar / Tukar Pengguna">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>LOGOUT</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-back-educator" onclick="openEducatorDashboard()" class="hidden px-3.5 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Admin Dashboard</span>
+          </button>
+          <button type="button" id="btn-back-superadmin" onclick="switchScreen('superadmin-hub')" class="hidden px-3.5 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-crown"></i>
+            <span>Super Admin</span>
+          </button>
+          <button type="button" onclick="toggleLeaderboardModal()" class="px-3.5 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-trophy"></i>
+            <span>Leaderboard</span>
+          </button>
+          <button type="button" onclick="logoutSession()" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Student Learning Navigation Menu: Nota | Soalan Sesi Lepas | Latihan -->
-    <nav aria-label="Menu Pembelajaran Pelajar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6">
-      <button type="button" id="stu-menu-btn-nota" onclick="switchStudentMenu('nota')" class="p-4 rounded-2xl bg-factory-panel border-2 border-factory-cyan text-left transition flex items-center gap-3.5 shadow-[0_0_20px_rgba(0,229,255,0.18)]">
-        <div class="w-11 h-11 rounded-xl bg-factory-cyan/20 border border-factory-cyan/40 flex items-center justify-center text-factory-cyan shrink-0">
-          <i class="fa-solid fa-book-open text-lg"></i>
-        </div>
-        <div>
-          <div class="font-tech font-bold text-sm text-white">NOTA</div>
-          <div class="text-[11px] font-mono text-slate-400 mt-0.5">Formula &amp; Contoh Langkah Kerja</div>
-        </div>
-      </button>
-
-      <button type="button" id="stu-menu-btn-soalan" onclick="switchStudentMenu('soalan')" class="p-4 rounded-2xl bg-factory-panel/70 border border-factory-border hover:border-amber-400/60 text-left transition flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
-          <i class="fa-solid fa-file-lines text-lg"></i>
-        </div>
-        <div>
-          <div class="font-tech font-bold text-sm text-white">SOALAN SESI LEPAS</div>
-          <div class="text-[11px] font-mono text-slate-400 mt-0.5">Quiz • Tutorial • Test • Final</div>
-        </div>
-      </button>
-
-      <button type="button" id="stu-menu-btn-latihan" onclick="switchStudentMenu('latihan')" class="p-4 rounded-2xl bg-factory-panel/70 border border-factory-border hover:border-emerald-400/60 text-left transition flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-          <i class="fa-solid fa-gamepad text-lg"></i>
-        </div>
-        <div>
-          <div class="font-tech font-bold text-sm text-white">LATIHAN</div>
-          <div class="text-[11px] font-mono text-slate-400 mt-0.5">Mathematical Operations Hub</div>
-        </div>
-      </button>
-    </nav>
-
-    <!-- =================================================================== -->
-    <!-- STUDENT MENU 1: NOTA                                                -->
-    <!-- =================================================================== -->
-    <div id="student-section-nota" class="space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-factory-panel/90 border border-factory-border rounded-3xl p-5 sm:p-6">
-        <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-factory-cyan/15 border border-factory-cyan/40 text-factory-cyan text-[11px] font-mono mb-2">
-            <i class="fa-solid fa-book-open"></i>
-            <span>MODUL RUJUKAN PANTAS</span>
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-tech font-black text-white">Nota Matematik Kejuruteraan</h1>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">Rujukan konsep teras, rumus penting, dan contoh penyelesaian langkah demi langkah mengikut topik.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <select id="nota-filter-topic" onchange="renderStudentNotes()" class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none">
-            <option value="ALL">Semua Topik</option>
-            <option value="Algebra">Algebra</option>
-            <option value="Indices">Indices</option>
-            <option value="Limits">Limits</option>
-            <option value="Differentiation">Differentiation</option>
-            <option value="Integration">Integration</option>
-            <option value="Differential Equations">Differential Equations</option>
-          </select>
-          <input type="text" id="nota-search-input" oninput="renderStudentNotes()" placeholder="Cari rumus / kata kunci..." class="bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none" />
-        </div>
+    <!-- Main Content Container -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <!-- Greeting Hero -->
+      <div class="max-w-2xl mb-8 sm:mb-10">
+        <p class="text-sm font-medium text-sky-600 mb-1">Portal Pembelajaran Matematik Kejuruteraan</p>
+        <h1 id="landing-welcome-title" class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+          Hai, Selamat Datang!
+        </h1>
+        <p class="text-sm sm:text-base text-slate-500 mt-2 leading-relaxed">
+          Pilih menu di bawah untuk memulakan sesi pembelajaran anda. Modul latihan interaktif kini sedia untuk diterokai.
+        </p>
       </div>
 
-      <div id="student-notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- STUDENT MENU 2: SOALAN SESI LEPAS (QUIZ / TUTORIAL / TEST / FINAL)  -->
-    <!-- =================================================================== -->
-    <div id="student-section-soalan" class="hidden space-y-5">
-      <div class="bg-factory-panel/90 border border-factory-border rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[11px] font-mono mb-2">
-              <i class="fa-solid fa-file-lines"></i>
-              <span>BANK SOALAN &amp; SKEMA JAWAPAN</span>
+      <!-- 3 Vibrant Pastel Menu Cards: Nota (Biru) | Latihan (Kuning) | Koleksi Soalan Past Year (Soft Red) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+        <!-- MENU 1: NOTA (Vibrant Pastel Blue - Inactive) -->
+        <button type="button" onclick="handleInactiveMenuClick('Nota')" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-sky-50/90 border border-sky-200/80 hover:bg-sky-50 transition flex flex-col justify-between min-h-[210px] opacity-80 cursor-not-allowed">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-sky-200/80 text-sky-700 flex items-center justify-center text-xl shadow-xs">
+              <i class="fa-solid fa-book-open"></i>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-tech font-black text-white">Soalan Sesi Lepas</h1>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">Koleksi soalan peperiksaan dan penilaian lepas lengkap bersama skema jalan kerja.</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <select id="soalan-filter-topic" onchange="renderPastQuestions()" class="bg-factory-bg border border-factory-border focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none">
-              <option value="ALL">Semua Topik</option>
-              <option value="Algebra">Algebra</option>
-              <option value="Indices">Indices</option>
-              <option value="Limits">Limits</option>
-              <option value="Differentiation">Differentiation</option>
-              <option value="Integration">Integration</option>
-              <option value="Differential Equations">Differential Equations</option>
-            </select>
-            <input type="text" id="soalan-search-input" oninput="renderPastQuestions()" placeholder="Cari sesi / soalan..." class="bg-factory-bg border border-factory-border focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none" />
-          </div>
-        </div>
-
-        <!-- Category Pills: Semua | Quiz | Tutorial | Test | Final -->
-        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-factory-border/70">
-          <button type="button" id="pq-cat-ALL" onclick="setPastQuestionCategory('ALL')" class="px-4 py-2 rounded-xl font-tech font-bold text-xs bg-amber-500/20 text-amber-300 border border-amber-500/50 transition">
-            SEMUA
-          </button>
-          <button type="button" id="pq-cat-Quiz" onclick="setPastQuestionCategory('Quiz')" class="px-4 py-2 rounded-xl font-tech font-bold text-xs bg-factory-bg text-slate-400 border border-factory-border hover:text-white transition">
-            QUIZ
-          </button>
-          <button type="button" id="pq-cat-Tutorial" onclick="setPastQuestionCategory('Tutorial')" class="px-4 py-2 rounded-xl font-tech font-bold text-xs bg-factory-bg text-slate-400 border border-factory-border hover:text-white transition">
-            TUTORIAL
-          </button>
-          <button type="button" id="pq-cat-Test" onclick="setPastQuestionCategory('Test')" class="px-4 py-2 rounded-xl font-tech font-bold text-xs bg-factory-bg text-slate-400 border border-factory-border hover:text-white transition">
-            TEST
-          </button>
-          <button type="button" id="pq-cat-Final" onclick="setPastQuestionCategory('Final')" class="px-4 py-2 rounded-xl font-tech font-bold text-xs bg-factory-bg text-slate-400 border border-factory-border hover:text-white transition">
-            FINAL
-          </button>
-        </div>
-      </div>
-
-      <div id="student-past-questions-list" class="space-y-4"></div>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- STUDENT MENU 3: LATIHAN (MATHEMATICAL OPERATIONS HUB & GAMES)       -->
-    <!-- =================================================================== -->
-    <div id="student-section-latihan" class="hidden">
-      <!-- Hub Title -->
-      <div class="text-center my-4 sm:my-6">
-        <h1 class="text-2xl sm:text-4xl font-tech font-black text-white tracking-wide">Mathematical Operations Hub</h1>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Select an active module to commence training.</p>
-      </div>
-
-      <!-- Player Career Statistics & Achievement Capture Panel -->
-      <div class="mb-8 bg-factory-panel/90 border border-factory-border rounded-3xl p-5 sm:p-6 shadow-xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-factory-border/70">
-          <div class="flex items-center gap-2.5">
-            <i class="fa-solid fa-medal text-amber-400 text-lg"></i>
-            <div>
-              <h2 class="font-tech font-bold text-sm sm:text-base text-white">Player Career Statistics</h2>
-              <p class="text-[11px] font-mono text-slate-400">Your cumulative training performance &amp; achievement record</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="career-rank-badge" class="px-3 py-1 rounded-full text-xs font-tech font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">
-              CADET TRAINEE
+            <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-sky-700 border border-sky-200">
+              Akan Datang
             </span>
-            <button type="button" onclick="resetCareerStats()" class="px-3 py-1 rounded-xl bg-factory-bg border border-factory-border hover:border-rose-500/50 text-[11px] font-mono text-slate-400 hover:text-rose-300 transition">
-              Reset Stats
-            </button>
           </div>
-        </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-4">
-          <div class="p-4 rounded-2xl bg-factory-bg border border-factory-border">
-            <div class="text-[10px] font-mono text-slate-400 uppercase">Best Score</div>
-            <div id="career-best-score" class="text-xl sm:text-2xl font-tech font-black text-amber-400 mt-1">0 PTS</div>
+          <div class="mt-6">
+            <h2 class="text-xl font-bold text-slate-800">Nota</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Rujukan formula dan ringkasan topik matematik kejuruteraan.
+            </p>
           </div>
-          <div class="p-4 rounded-2xl bg-factory-bg border border-factory-border">
-            <div class="text-[10px] font-mono text-slate-400 uppercase">Missions Completed</div>
-            <div id="career-missions-completed" class="text-xl sm:text-2xl font-tech font-black text-emerald-400 mt-1">0</div>
+        </button>
+
+        <!-- MENU 2: LATIHAN (Vibrant Pastel Yellow - ACTIVE) -->
+        <button type="button" onclick="toggleLatihanHubPanel()" id="btn-pastel-latihan" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-amber-100/85 hover:bg-amber-100 border-2 border-amber-300 hover:border-amber-400 transition-all duration-200 flex flex-col justify-between min-h-[210px] shadow-sm hover:shadow-md cursor-pointer">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-300/80 text-amber-900 flex items-center justify-center text-xl group-hover:scale-105 transition">
+              <i class="fa-solid fa-gamepad"></i>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-300 text-amber-950">
+              Aktif
+            </span>
           </div>
-          <div class="p-4 rounded-2xl bg-factory-bg border border-factory-border">
-            <div class="text-[10px] font-mono text-slate-400 uppercase">Overall Accuracy</div>
-            <div id="career-accuracy" class="text-xl sm:text-2xl font-tech font-black text-factory-cyan mt-1">0%</div>
+
+          <div class="mt-6">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xl font-bold text-slate-900">Latihan</h2>
+              <i id="latihan-chevron" class="fa-solid fa-arrow-right text-amber-800 group-hover:translate-x-1 transition"></i>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed">
+              Mathematical Operations Hub &amp; simulasi permainan interaktif.
+            </p>
           </div>
-          <div class="p-4 rounded-2xl bg-factory-bg border border-factory-border">
-            <div class="text-[10px] font-mono text-slate-400 uppercase">Fastest Rescue</div>
-            <div id="career-fastest-time" class="text-xl sm:text-2xl font-tech font-black text-sky-400 mt-1">--:--</div>
+        </button>
+
+        <!-- MENU 3: KOLEKSI SOALAN PAST YEAR (Vibrant Pastel Soft Red - Inactive) -->
+        <button type="button" onclick="handleInactiveMenuClick('Koleksi Soalan Past Year')" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-rose-50/90 border border-rose-200/80 hover:bg-rose-50 transition flex flex-col justify-between min-h-[210px] opacity-80 cursor-not-allowed">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-rose-200/80 text-rose-700 flex items-center justify-center text-xl shadow-xs">
+              <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-rose-600 border border-rose-200">
+              Akan Datang
+            </span>
           </div>
-        </div>
+
+          <div class="mt-6">
+            <h2 class="text-xl font-bold text-slate-800">Koleksi Soalan Past Year</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Himpunan soalan Quiz, Tutorial, Test &amp; Peperiksaan Akhir sesi lepas.
+            </p>
+          </div>
+        </button>
       </div>
 
-      <!-- 6 Module Cards Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Module 1: Algebra -->
-        <div class="relative overflow-hidden rounded-3xl bg-factory-panel/60 border border-factory-border p-7 flex flex-col items-center justify-center text-center opacity-65 select-none">
-          <div class="w-11 h-11 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-3 text-slate-400">
-            <i class="fa-solid fa-lock"></i>
+      <!-- =================================================================== -->
+      <!-- EXPANDABLE LATIHAN PANEL: MATHEMATICAL OPERATIONS HUB               -->
+      <!-- =================================================================== -->
+      <div id="latihan-hub-panel" class="hidden mt-10 pt-8 border-t border-slate-200 space-y-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold mb-2">
+              <i class="fa-solid fa-shapes"></i>
+              <span>Latihan Interaktif</span>
+            </span>
+            <h2 class="text-2xl font-bold text-slate-900">Mathematical Operations Hub</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Pilih modul aktif di bawah untuk memulakan latihan permainan.</p>
           </div>
-          <h3 class="font-tech font-bold text-lg text-slate-300">Algebra</h3>
-          <span class="text-xs font-mono text-slate-500 mt-1">Locked</span>
         </div>
 
-        <!-- Module 2: Indices -->
-        <div class="relative overflow-hidden rounded-3xl bg-factory-panel/60 border border-factory-border p-7 flex flex-col items-center justify-center text-center opacity-65 select-none">
-          <div class="w-11 h-11 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-3 text-slate-400">
-            <i class="fa-solid fa-lock"></i>
+        <!-- Player Career Statistics (Clean White & Pastel Style) -->
+        <div class="bg-slate-50/90 border border-slate-200/90 rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i class="fa-solid fa-medal"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base text-slate-900">Statistik Pencapaian Pelajar</h3>
+                <p class="text-xs text-slate-500">Rekod latihan terkumpul anda</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="career-rank-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">
+                CADET TRAINEE
+              </span>
+              <button type="button" onclick="resetCareerStats()" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-rose-300 text-xs font-medium text-slate-500 hover:text-rose-600 transition">
+                Reset
+              </button>
+            </div>
           </div>
-          <h3 class="font-tech font-bold text-lg text-slate-300">Indices</h3>
-          <span class="text-xs font-mono text-slate-500 mt-1">Locked</span>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-4">
+            <div class="p-4 rounded-2xl bg-white border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Skor Terbaik</div>
+              <div id="career-best-score" class="text-xl sm:text-2xl font-bold text-amber-600 mt-1">0 PTS</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Misi Selesai</div>
+              <div id="career-missions-completed" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Ketepatan Keseluruhan</div>
+              <div id="career-accuracy" class="text-xl sm:text-2xl font-bold text-sky-600 mt-1">0%</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Masa Terpantas</div>
+              <div id="career-fastest-time" class="text-xl sm:text-2xl font-bold text-rose-500 mt-1">--:--</div>
+            </div>
+          </div>
         </div>
 
-        <!-- Module 3: Limits -->
-        <div class="relative overflow-hidden rounded-3xl bg-factory-panel/60 border border-factory-border p-7 flex flex-col items-center justify-center text-center opacity-65 select-none">
-          <div class="w-11 h-11 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-3 text-slate-400">
-            <i class="fa-solid fa-lock"></i>
+        <!-- 6 Module Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Module 1: Algebra -->
+          <div class="rounded-3xl bg-slate-50 border border-slate-200/80 p-6 flex flex-col items-center justify-center text-center opacity-65 select-none">
+            <div class="w-11 h-11 rounded-2xl bg-slate-200/70 flex items-center justify-center mb-3 text-slate-500">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-bold text-base text-slate-700">Algebra</h3>
+            <span class="text-xs text-slate-400 mt-1">Belum Aktif</span>
           </div>
-          <h3 class="font-tech font-bold text-lg text-slate-300">Limits</h3>
-          <span class="text-xs font-mono text-slate-500 mt-1">Locked</span>
-        </div>
 
-        <!-- Module 4: Differentiation -->
-        <div class="relative overflow-hidden rounded-3xl bg-factory-panel/60 border border-factory-border p-7 flex flex-col items-center justify-center text-center opacity-65 select-none">
-          <div class="w-11 h-11 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-3 text-slate-400">
-            <i class="fa-solid fa-lock"></i>
+          <!-- Module 2: Indices -->
+          <div class="rounded-3xl bg-slate-50 border border-slate-200/80 p-6 flex flex-col items-center justify-center text-center opacity-65 select-none">
+            <div class="w-11 h-11 rounded-2xl bg-slate-200/70 flex items-center justify-center mb-3 text-slate-500">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-bold text-base text-slate-700">Indices</h3>
+            <span class="text-xs text-slate-400 mt-1">Belum Aktif</span>
           </div>
-          <h3 class="font-tech font-bold text-lg text-slate-300">Differentiation</h3>
-          <span class="text-xs font-mono text-slate-500 mt-1">Locked</span>
-        </div>
 
-        <!-- Module 5: Integration (ACTIVE) -->
-        <div onclick="startIntegrationGame()" role="button" tabindex="0" class="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-factory-panel via-cyan-950/30 to-factory-panel border-2 border-factory-cyan p-7 flex flex-col items-center justify-center text-center cursor-pointer shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:shadow-[0_0_40px_rgba(0,229,255,0.38)] transition transform hover:-translate-y-1">
-          <span class="absolute top-3.5 right-3.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-            ACTIVE
-          </span>
-          <div class="w-14 h-14 rounded-2xl bg-factory-cyan/20 border border-factory-cyan/50 flex items-center justify-center mb-3.5 text-factory-cyan group-hover:scale-110 transition">
-            <i class="fa-solid fa-industry text-2xl"></i>
+          <!-- Module 3: Limits -->
+          <div class="rounded-3xl bg-slate-50 border border-slate-200/80 p-6 flex flex-col items-center justify-center text-center opacity-65 select-none">
+            <div class="w-11 h-11 rounded-2xl bg-slate-200/70 flex items-center justify-center mb-3 text-slate-500">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-bold text-base text-slate-700">Limits</h3>
+            <span class="text-xs text-slate-400 mt-1">Belum Aktif</span>
           </div>
-          <h3 class="font-tech font-black text-xl text-white group-hover:text-factory-cyan transition">Integration</h3>
-          <p class="text-xs font-mono text-cyan-300 mt-1">Integration Factory Rescue</p>
-          <span class="mt-4 px-4 py-1.5 rounded-xl bg-factory-cyan text-slate-950 font-tech font-extrabold text-[11px] tracking-wider">
-            LAUNCH SIMULATION →
-          </span>
-        </div>
 
-        <!-- Module 6: Differential Equations -->
-        <div class="relative overflow-hidden rounded-3xl bg-factory-panel/60 border border-factory-border p-7 flex flex-col items-center justify-center text-center opacity-65 select-none">
-          <div class="w-11 h-11 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-3 text-slate-400">
-            <i class="fa-solid fa-lock"></i>
+          <!-- Module 4: Differentiation -->
+          <div class="rounded-3xl bg-slate-50 border border-slate-200/80 p-6 flex flex-col items-center justify-center text-center opacity-65 select-none">
+            <div class="w-11 h-11 rounded-2xl bg-slate-200/70 flex items-center justify-center mb-3 text-slate-500">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-bold text-base text-slate-700">Differentiation</h3>
+            <span class="text-xs text-slate-400 mt-1">Belum Aktif</span>
           </div>
-          <h3 class="font-tech font-bold text-lg text-slate-300">Differential Equations</h3>
-          <span class="text-xs font-mono text-slate-500 mt-1">Locked</span>
+
+          <!-- Module 5: Integration (ACTIVE - Launches Original Neon Game Screen) -->
+          <div onclick="startIntegrationGame()" role="button" tabindex="0" class="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-50 via-amber-50/60 to-rose-50/60 border-2 border-sky-300 hover:border-sky-400 p-6 flex flex-col items-center justify-center text-center cursor-pointer shadow-sm hover:shadow-md transition transform hover:-translate-y-0.5">
+            <span class="absolute top-3.5 right-3.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+              Aktif
+            </span>
+            <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-sky-200/80 text-sky-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+              <i class="fa-solid fa-industry text-xl"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900">Integration</h3>
+            <p class="text-xs text-slate-600 mt-1">Integration Factory Rescue</p>
+            <span class="mt-4 px-4 py-2 rounded-full bg-slate-900 group-hover:bg-sky-600 text-white font-semibold text-xs transition">
+              Mula Permainan →
+            </span>
+          </div>
+
+          <!-- Module 6: Differential Equations -->
+          <div class="rounded-3xl bg-slate-50 border border-slate-200/80 p-6 flex flex-col items-center justify-center text-center opacity-65 select-none">
+            <div class="w-11 h-11 rounded-2xl bg-slate-200/70 flex items-center justify-center mb-3 text-slate-500">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-bold text-base text-slate-700">Differential Equations</h3>
+            <span class="text-xs text-slate-400 mt-1">Belum Aktif</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SCREEN 5: INTEGRATION FACTORY RESCUE GAME                             -->
+  <!-- SCREEN 5: INTEGRATION FACTORY RESCUE GAME (ORIGINAL NEON INTERFACE)   -->
   <!-- ===================================================================== -->
-  <section id="game-screen" class="hidden min-h-screen p-4 sm:p-6 max-w-6xl mx-auto">
+  <section id="game-screen" class="cyber-grid-bg hidden min-h-screen p-4 sm:p-6 max-w-6xl mx-auto text-slate-100">
     <!-- Top HUD -->
     <div class="flex flex-wrap items-center justify-between gap-3 bg-factory-panel border border-factory-border rounded-2xl p-4 mb-5">
       <div class="flex items-center gap-3">
@@ -982,7 +930,7 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: MISSION SUMMARY / COMPLETION                                   -->
+  <!-- MODAL: MISSION SUMMARY / COMPLETION (ORIGINAL NEON INTERFACE)         -->
   <!-- ===================================================================== -->
   <div id="modal-game-complete" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-factory-panel border-2 border-factory-cyan rounded-3xl p-6 sm:p-7 text-center space-y-5 shadow-2xl">
@@ -1024,7 +972,7 @@
   <!-- MODAL: LEADERBOARD                                                    -->
   <!-- ===================================================================== -->
   <div id="modal-leaderboard" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg bg-factory-panel border border-factory-border rounded-3xl p-6 space-y-4 shadow-2xl">
+    <div class="w-full max-w-lg bg-factory-panel border border-factory-border rounded-3xl p-6 space-y-4 shadow-2xl text-white">
       <div class="flex items-center justify-between pb-3 border-b border-factory-border">
         <div class="flex items-center gap-2.5">
           <i class="fa-solid fa-trophy text-amber-400 text-lg"></i>
@@ -1161,162 +1109,12 @@
       }
     ];
 
-    const STUDENT_NOTES_DATA = [
-      {
-        topic: "Algebra",
-        code: "TOPIK 01",
-        title: "Pecahan Separa & Pemfaktoran Polinomial",
-        summary: "Memecahkan ungkapan nisbah kepada pecahan separa mudah sebelum proses pengamiran atau pembezaan dilakukan.",
-        formulas: [
-          "a² − b² = (a − b)(a + b)",
-          "(px + q) / [(x − a)(x − b)] = A/(x − a) + B/(x − b)",
-          "Faktor Berulang: A/(x − a) + B/(x − a)²"
-        ],
-        exampleQuestion: "Ungkapkan (5x + 1) / [(x − 1)(x + 2)] dalam bentuk pecahan separa.",
-        exampleSteps: "5x + 1 = A(x + 2) + B(x − 1)\nJika x = 1 → 6 = 3A → A = 2\nJika x = −2 → −9 = −3B → B = 3\nJawapan: 2/(x − 1) + 3/(x + 2)"
-      },
-      {
-        topic: "Indices",
-        code: "TOPIK 02",
-        title: "Hukum Indeks & Logaritma Kejuruteraan",
-        summary: "Penggunaan hukum indeks dan logaritma untuk menyelesaikan persamaan eksponen dalam litar elektrik dan pertumbuhan sistem.",
-        formulas: [
-          "aᵐ × aⁿ = aᵐ⁺ⁿ   |   aᵐ ÷ aⁿ = aᵐ⁻ⁿ",
-          "(aᵐ)ⁿ = aᵐⁿ   |   a⁻ⁿ = 1 / aⁿ",
-          "logₐ(xy) = logₐx + logₐy   |   logₐ(xⁿ) = n·logₐx"
-        ],
-        exampleQuestion: "Selesaikan persamaan indeks: 3²ˣ⁻¹ = 27ˣ⁺¹",
-        exampleSteps: "3²ˣ⁻¹ = (3³)ˣ⁺¹\n3²ˣ⁻¹ = 3³ˣ⁺³\nBandingkan indeks: 2x − 1 = 3x + 3 → x = −4"
-      },
-      {
-        topic: "Limits",
-        code: "TOPIK 03",
-        title: "Had Fungsi & Ketaktertentuan (0/0)",
-        summary: "Menentukan nilai yang dihampiri oleh suatu fungsi apabila pemboleh ubah menghampiri suatu titik kritikal.",
-        formulas: [
-          "lim (x→a) [f(x) ± g(x)] = lim f(x) ± lim g(x)",
-          "Jika penggantian terus beri 0/0: Faktorkan pengangka & penyebut",
-          "lim (x→0) (sin x / x) = 1"
-        ],
-        exampleQuestion: "Nilaikan lim (x→3) (x² − 9) / (x − 3)",
-        exampleSteps: "Faktorkan pengangka: (x − 3)(x + 3) / (x − 3)\nPermudahkan (x − 3): lim (x→3) (x + 3) = 3 + 3 = 6"
-      },
-      {
-        topic: "Differentiation",
-        code: "TOPIK 04",
-        title: "Petua Pembezaan, Hasil Darab & Petua Rantai",
-        summary: "Mengukur kadar perubahan sesaat bagi fungsi polinomial, trigonometri, dan eksponen.",
-        formulas: [
-          "d/dx (axⁿ) = a·n·xⁿ⁻¹",
-          "Petua Hasil Darab: d/dx (uv) = u(dv/dx) + v(du/dx)",
-          "d/dx (sin kx) = k cos kx  |  d/dx (eᵏˣ) = k eᵏˣ"
-        ],
-        exampleQuestion: "Cari dy/dx bagi y = (2x + 1)⁴",
-        exampleSteps: "Guna Petua Rantai (u = 2x + 1, du/dx = 2):\ndy/dx = 4(2x + 1)³ · (2) = 8(2x + 1)³"
-      },
-      {
-        topic: "Integration",
-        code: "TOPIK 05",
-        title: "Pengamiran Tak Tentu, Tentu & Kaedah Penggantian",
-        summary: "Songsangan kepada pembezaan untuk mencari luas di bawah lengkung, isi padu janaan, dan fungsi asal.",
-        formulas: [
-          "∫ axⁿ dx = [a·xⁿ⁺¹ / (n + 1)] + C   (n ≠ −1)",
-          "∫ cos(kx) dx = (1/k)sin(kx) + C  |  ∫ sin(kx) dx = −(1/k)cos(kx) + C",
-          "∫ eᵏˣ dx = (1/k)eᵏˣ + C  |  ∫ₐᵇ f(x) dx = F(b) − F(a)"
-        ],
-        exampleQuestion: "Nilaikan kamiran tentu ∫₀² (3x² + 1) dx",
-        exampleSteps: "F(x) = [x³ + x]₀²\n= (2³ + 2) − (0³ + 0)\n= (8 + 2) − 0 = 10"
-      },
-      {
-        topic: "Differential Equations",
-        code: "TOPIK 06",
-        title: "Persamaan Pembezaan Peringkat Pertama",
-        summary: "Menyelesaikan persamaan pembezaan pemboleh ubah terpisah (Separable Variables) dalam pemodelan sistem fizikal.",
-        formulas: [
-          "Bentuk Terpisah: g(y) dy = f(x) dx",
-          "Kamirkan kedua-dua belah: ∫ g(y) dy = ∫ f(x) dx + C",
-          "Gantikan syarat awal y(x₀) = y₀ untuk nilai pemalar C"
-        ],
-        exampleQuestion: "Selesaikan dy/dx = 6x² dengan syarat y(0) = 5.",
-        exampleSteps: "∫ dy = ∫ 6x² dx\ny = 2x³ + C\nGanti x = 0, y = 5 → 5 = 0 + C → C = 5\nJawapan Khusus: y = 2x³ + 5"
-      }
-    ];
-
-    const PAST_QUESTIONS_DATA = [
-      {
-        category: "Quiz",
-        topic: "Integration",
-        session: "SESI I 2025/2026 • QUIZ 1",
-        marks: "4 Markah",
-        question: "Cari kamiran tak tentu bagi ∫ (8x³ − 4x + 5) dx.",
-        solution: "Kamirkan setiap sebutan menggunakan Petua Kuasa:\n= (8x⁴ / 4) − (4x² / 2) + 5x + C\n= 2x⁴ − 2x² + 5x + C"
-      },
-      {
-        category: "Quiz",
-        topic: "Indices",
-        session: "SESI II 2024/2025 • QUIZ 2",
-        marks: "3 Markah",
-        question: "Permudahkan ungkapan indeks: (2x³y⁻²)² ÷ (4x⁴y⁻⁵).",
-        solution: "= (4x⁶y⁻⁴) ÷ (4x⁴y⁻⁵)\n= (4/4) · x⁶⁻⁴ · y⁻⁴⁻⁽⁻⁵⁾\n= x²y"
-      },
-      {
-        category: "Tutorial",
-        topic: "Integration",
-        session: "TUTORIAL 4 • ENGINEERING MATH 2",
-        marks: "5 Markah",
-        question: "Nilaikan kamiran menggunakan kaedah penggantian: ∫ 6x(x² + 4)² dx.",
-        solution: "Biarkan u = x² + 4, maka du/dx = 2x → 6x dx = 3 du.\nKamiran menjadi: ∫ 3u² du = 3(u³ / 3) + C = u³ + C\nGantikan semula u: (x² + 4)³ + C"
-      },
-      {
-        category: "Tutorial",
-        topic: "Differentiation",
-        session: "TUTORIAL 3 • ENGINEERING MATH 2",
-        marks: "5 Markah",
-        question: "Bezakan fungsi y = x² · sin(3x) terhadap x.",
-        solution: "Gunakan Petua Hasil Darab dengan u = x² dan v = sin(3x):\ndu/dx = 2x, dv/dx = 3cos(3x)\ndy/dx = x²(3cos 3x) + sin(3x)(2x)\n= 3x²cos(3x) + 2x sin(3x)"
-      },
-      {
-        category: "Test",
-        topic: "Integration",
-        session: "SESI I 2025/2026 • TEST 2",
-        marks: "6 Markah",
-        question: "Hitung nilai kamiran tentu ∫₁³ (3x² + 2x − 1) dx.",
-        solution: "Kamirkan: [x³ + x² − x]₁³\nHad atas (x = 3): (3)³ + (3)² − 3 = 27 + 9 − 3 = 33\nHad bawah (x = 1): (1)³ + (1)² − 1 = 1 + 1 − 1 = 1\nNilai kamiran = 33 − 1 = 32"
-      },
-      {
-        category: "Test",
-        topic: "Limits",
-        session: "SESI II 2024/2025 • TEST 1",
-        marks: "5 Markah",
-        question: "Nilaikan had berikut: lim (x→2) (x² − 5x + 6) / (x² − 4).",
-        solution: "Faktorkan pengangka dan penyebut:\nPengangka: (x − 2)(x − 3)\nPenyebut: (x − 2)(x + 2)\nPermudahkan (x − 2): lim (x→2) (x − 3)/(x + 2) = (2 − 3)/(2 + 2) = −1/4"
-      },
-      {
-        category: "Final",
-        topic: "Integration",
-        session: "PEPERIKSAAN AKHIR SESI II 2024/2025 • SOALAN 3(b)",
-        marks: "8 Markah",
-        question: "Sebuah lengkung mempunyai kecerunan dy/dx = 4x − 3 dan melalui titik (2, 7). Cari persamaan lengkung tersebut dan nilaikan ∫₀² y dx.",
-        solution: "Langkah 1: y = ∫ (4x − 3) dx = 2x² − 3x + C\nGanti (2, 7): 7 = 2(2)² − 3(2) + C → 7 = 8 − 6 + C → C = 5\nPersamaan lengkung: y = 2x² − 3x + 5\n\nLangkah 2: ∫₀² (2x² − 3x + 5) dx = [(2/3)x³ − (3/2)x² + 5x]₀²\n= (16/3) − 6 + 10 = 28/3 (atau 9.33)"
-      },
-      {
-        category: "Final",
-        topic: "Differential Equations",
-        session: "PEPERIKSAAN AKHIR SESI I 2025/2026 • SOALAN 4(a)",
-        marks: "7 Markah",
-        question: "Selesaikan persamaan pembezaan (1/y) dy/dx = 2x diberi y = e³ apabila x = 0.",
-        solution: "Asingkan pemboleh ubah: ∫ (1/y) dy = ∫ 2x dx\nln|y| = x² + C\nGantikan x = 0, y = e³: ln(e³) = 0 + C → C = 3\nMaka ln|y| = x² + 3 → y = e^(x² + 3)"
-      }
-    ];
-
     // -----------------------------------------------------------------------
     // APPLICATION STATE
     // -----------------------------------------------------------------------
     let currentUser = null;
     let adminsList = [];
     let gameResultsData = [];
-    let activePastQuestionCategory = 'ALL';
-    let activeStudentMenu = 'nota';
 
     let gameState = {
       currentMissionIndex: 0,
@@ -1465,6 +1263,13 @@
           else el.classList.add('hidden');
         }
       });
+
+      if (screenId === 'dashboard-hub') {
+        document.body.style.backgroundColor = '#ffffff';
+      } else {
+        document.body.style.backgroundColor = '#060d14';
+      }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1521,22 +1326,33 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
 
-      const styles = {
+      const isWhiteLanding = !document.getElementById('dashboard-hub').classList.contains('hidden');
+
+      const darkStyles = {
         info: 'bg-factory-panel border-factory-cyan text-cyan-100',
         success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100',
         warning: 'bg-amber-950/95 border-amber-400 text-amber-100',
         error: 'bg-rose-950/95 border-rose-400 text-rose-100'
       };
 
+      const lightStyles = {
+        info: 'bg-white border-sky-300 text-slate-800 shadow-lg',
+        success: 'bg-emerald-50 border-emerald-300 text-emerald-900 shadow-lg',
+        warning: 'bg-amber-50 border-amber-300 text-amber-900 shadow-lg',
+        error: 'bg-rose-50 border-rose-300 text-rose-900 shadow-lg'
+      };
+
+      const chosen = isWhiteLanding ? lightStyles : darkStyles;
+
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl text-xs font-mono leading-relaxed transition transform translate-y-0 ${styles[type] || styles.info}`;
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border text-xs font-medium leading-relaxed transition transform translate-y-0 ${chosen[type] || chosen.info}`;
       toast.textContent = message;
       container.appendChild(toast);
 
       setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 300);
-      }, 3600);
+      }, 3400);
     }
 
     function escapeHtml(str) {
@@ -1549,17 +1365,16 @@
     }
 
     // -----------------------------------------------------------------------
-    // STUDENT LOGIN (FIRE & FORGET SYNC + INSTANT ENTRY)
+    // STUDENT LOGIN (NO EMAIL REQUIRED, INSTANT ENTRY TO CLEAN LANDING PAGE)
     // -----------------------------------------------------------------------
     function handleUserLogin(e) {
       e.preventDefault();
       const name = document.getElementById('stu-name').value.trim();
       const institution = getSelectedInstitution('stu-institution', 'stu-institution-other');
       const section = document.getElementById('stu-section').value.trim();
-      const email = document.getElementById('stu-email').value.trim();
 
-      if (!name || !institution || !section || !email) {
-        showToast('Sila lengkapkan semua maklumat pendaftaran pelajar.', 'warning');
+      if (!name || !institution || !section) {
+        showToast('Sila lengkapkan semua maklumat pelajar.', 'warning');
         return;
       }
 
@@ -1568,7 +1383,7 @@
         role: 'Student',
         institution,
         section,
-        email,
+        email: '',
         isSuperAdmin: false
       };
 
@@ -1582,12 +1397,12 @@
           role: 'Student',
           institution,
           section,
-          email
+          email: ''
         })
       }).catch(err => console.error("Background sync notice:", err));
 
-      // Enter Student Hub directly without blocking alert
-      enterOperationsHub('nota');
+      // Enter Student Clean White Landing Page directly
+      enterOperationsHub(false);
     }
 
     // -----------------------------------------------------------------------
@@ -1603,7 +1418,6 @@
         return;
       }
 
-      // Check Super Admin credentials
       if (email === SUPER_ADMIN_EMAIL && password === SUPER_ADMIN_PASS) {
         currentUser = {
           name: 'Super Admin',
@@ -1619,7 +1433,6 @@
         return;
       }
 
-      // Search registered Educator/Admin accounts
       const record = adminsList.find(a => (a.email || '').toLowerCase() === email);
       if (!record) {
         showToast('Emel tiada dalam rekod. Sila lengkapkan borang pendaftaran.', 'info');
@@ -2058,12 +1871,10 @@
       const filtered = getFilteredSortedResults();
       const total = filtered.length;
 
-      // Update CSV button count
       const csvLabel = document.getElementById('csv-btn-label');
       if (csvLabel) csvLabel.textContent = `CSV (${total})`;
 
-      // KPI Calculations
-      const uniqueEmails = new Set(filtered.map(r => (r.email || r.name || '').toLowerCase()));
+      const uniqueStudents = new Set(filtered.map(r => `${(r.name || '').toLowerCase()}_${(r.section || '').toLowerCase()}`));
       const sumCorrect = filtered.reduce((acc, r) => acc + (Number(r.correctAnswers) || 0), 0);
       const sumTotalQ = filtered.reduce((acc, r) => acc + (Number(r.totalQuestions) || 5), 0);
       const avgCorrect = total > 0 ? (sumCorrect / total).toFixed(1) : '0.0';
@@ -2077,7 +1888,7 @@
       const fullScorePct = total > 0 ? Math.round((fullScores / total) * 100) : 0;
 
       document.getElementById('kpi-total-attempts').textContent = total;
-      document.getElementById('kpi-unique-students').textContent = `${uniqueEmails.size} pelajar unik direkodkan`;
+      document.getElementById('kpi-unique-students').textContent = `${uniqueStudents.size} pelajar unik direkodkan`;
       document.getElementById('kpi-avg-correct').textContent = `${avgCorrect} / 5`;
       document.getElementById('kpi-avg-accuracy').textContent = `Ketepatan keseluruhan: ${avgAccPct}%`;
       document.getElementById('kpi-avg-duration').textContent = formatSeconds(avgDurationSec);
@@ -2085,7 +1896,7 @@
       document.getElementById('kpi-full-score-rate').textContent = `${fullScorePct}%`;
       document.getElementById('kpi-full-score-count').textContent = `${fullScores} daripada ${total} percubaan`;
 
-      // Chart 1: Correct Answers Distribution (0/5 to 5/5)
+      // Chart 1: Correct Answers Distribution
       const distContainer = document.getElementById('chart-correct-dist');
       distContainer.innerHTML = '';
       for (let scoreVal = 5; scoreVal >= 0; scoreVal--) {
@@ -2165,7 +1976,7 @@
         tr.innerHTML = `
           <td class="py-3.5 px-3">
             <div class="font-bold text-white">${escapeHtml(r.name)}</div>
-            <div class="text-[11px] font-mono text-slate-400">${escapeHtml(r.section)} • ${escapeHtml(r.email)}</div>
+            <div class="text-[11px] font-mono text-slate-400">${escapeHtml(r.section)}</div>
           </td>
           <td class="py-3.5 px-3 text-slate-300 max-w-[200px] truncate" title="${escapeHtml(r.institution)}">
             ${escapeHtml(r.institution)}
@@ -2204,7 +2015,6 @@
       const headers = [
         'Masa Rekod',
         'Nama Pelajar',
-        'Emel',
         'Institusi',
         'Kelas',
         'Modul',
@@ -2220,7 +2030,6 @@
       const rows = filtered.map(r => [
         r.timestamp || '',
         r.name || '',
-        r.email || '',
         r.institution || '',
         r.section || '',
         r.module || 'Integration',
@@ -2255,9 +2064,9 @@
     }
 
     // -----------------------------------------------------------------------
-    // STUDENT LEARNING HUB (NOTA, SOALAN SESI LEPAS, LATIHAN)
+    // CLEAN WHITE STUDENT LANDING PAGE (NOTA, LATIHAN, KOLEKSI SOALAN)
     // -----------------------------------------------------------------------
-    function enterOperationsHub(defaultMenu = 'latihan') {
+    function enterOperationsHub(openLatihanImmediately = false) {
       if (!currentUser) {
         switchScreen('auth-hub');
         return;
@@ -2265,6 +2074,7 @@
 
       document.getElementById('hub-role-badge').textContent = (currentUser.role || 'STUDENT').toUpperCase();
       document.getElementById('hub-user-meta').textContent = `${currentUser.name} • ${currentUser.institution} (${currentUser.section})`;
+      document.getElementById('landing-welcome-title').textContent = `Hai, ${currentUser.name}!`;
 
       const btnBackEd = document.getElementById('btn-back-educator');
       const btnBackSa = document.getElementById('btn-back-superadmin');
@@ -2281,214 +2091,36 @@
         btnBackSa.classList.add('hidden');
       }
 
-      renderStudentNotes();
-      renderPastQuestions();
+      const latihanPanel = document.getElementById('latihan-hub-panel');
+      if (openLatihanImmediately) {
+        latihanPanel.classList.remove('hidden');
+      } else {
+        latihanPanel.classList.add('hidden');
+      }
+
       renderCareerDashboard();
-      switchStudentMenu(defaultMenu);
       switchScreen('dashboard-hub');
     }
 
-    function switchStudentMenu(menu) {
-      activeStudentMenu = menu;
-      const sections = {
-        nota: document.getElementById('student-section-nota'),
-        soalan: document.getElementById('student-section-soalan'),
-        latihan: document.getElementById('student-section-latihan')
-      };
-
-      const btnStyles = {
-        nota: {
-          active: 'p-4 rounded-2xl bg-factory-panel border-2 border-factory-cyan text-left transition flex items-center gap-3.5 shadow-[0_0_20px_rgba(0,229,255,0.18)]',
-          inactive: 'p-4 rounded-2xl bg-factory-panel/70 border border-factory-border hover:border-factory-cyan/60 text-left transition flex items-center gap-3.5'
-        },
-        soalan: {
-          active: 'p-4 rounded-2xl bg-factory-panel border-2 border-amber-400 text-left transition flex items-center gap-3.5 shadow-[0_0_20px_rgba(245,158,11,0.18)]',
-          inactive: 'p-4 rounded-2xl bg-factory-panel/70 border border-factory-border hover:border-amber-400/60 text-left transition flex items-center gap-3.5'
-        },
-        latihan: {
-          active: 'p-4 rounded-2xl bg-factory-panel border-2 border-emerald-400 text-left transition flex items-center gap-3.5 shadow-[0_0_20px_rgba(16,185,129,0.18)]',
-          inactive: 'p-4 rounded-2xl bg-factory-panel/70 border border-factory-border hover:border-emerald-400/60 text-left transition flex items-center gap-3.5'
-        }
-      };
-
-      Object.keys(sections).forEach(key => {
-        const secEl = sections[key];
-        const btnEl = document.getElementById(`stu-menu-btn-${key}`);
-        if (secEl) {
-          if (key === menu) secEl.classList.remove('hidden');
-          else secEl.classList.add('hidden');
-        }
-        if (btnEl && btnStyles[key]) {
-          btnEl.className = key === menu ? btnStyles[key].active : btnStyles[key].inactive;
-        }
-      });
+    function handleInactiveMenuClick(menuName) {
+      showToast(`Menu "${menuName}" akan diaktifkan tidak lama lagi.`, 'info');
     }
 
-    function renderStudentNotes() {
-      const grid = document.getElementById('student-notes-grid');
-      if (!grid) return;
-
-      const topicFilter = document.getElementById('nota-filter-topic')?.value || 'ALL';
-      const query = (document.getElementById('nota-search-input')?.value || '').trim().toLowerCase();
-
-      const filtered = STUDENT_NOTES_DATA.filter(note => {
-        const matchTopic = topicFilter === 'ALL' || note.topic.toLowerCase() === topicFilter.toLowerCase();
-        const matchQuery = !query ||
-          note.topic.toLowerCase().includes(query) ||
-          note.title.toLowerCase().includes(query) ||
-          note.summary.toLowerCase().includes(query) ||
-          note.formulas.some(f => f.toLowerCase().includes(query));
-        return matchTopic && matchQuery;
-      });
-
-      grid.innerHTML = '';
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full p-8 rounded-3xl bg-factory-panel border border-factory-border text-center text-xs font-mono text-slate-400">
-            Tiada nota ditemui untuk carian semasa.
-          </div>
-        `;
-        return;
+    function toggleLatihanHubPanel() {
+      const panel = document.getElementById('latihan-hub-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-
-      filtered.forEach(note => {
-        const formulasHtml = note.formulas.map(f => `
-          <div class="px-3 py-2 rounded-xl bg-factory-bg border border-factory-border text-xs font-mono text-factory-cyan">
-            ${escapeHtml(f)}
-          </div>
-        `).join('');
-
-        const card = document.createElement('div');
-        card.className = 'p-5 sm:p-6 rounded-3xl bg-factory-panel border border-factory-border flex flex-col justify-between gap-4';
-        card.innerHTML = `
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-factory-cyan/15 text-factory-cyan border border-factory-cyan/40">
-                ${escapeHtml(note.code)} • ${escapeHtml(note.topic.toUpperCase())}
-              </span>
-            </div>
-            <h3 class="font-tech font-bold text-base sm:text-lg text-white">${escapeHtml(note.title)}</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(note.summary)}</p>
-
-            <div class="space-y-1.5 pt-1">
-              <div class="text-[10px] font-mono text-slate-400 uppercase">Rumus Utama</div>
-              ${formulasHtml}
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-factory-bg/90 border border-amber-500/30 space-y-1.5">
-              <div class="text-[10px] font-mono text-amber-400 uppercase font-bold">Contoh Penyelesaian</div>
-              <div class="text-xs font-mono text-white font-semibold">${escapeHtml(note.exampleQuestion)}</div>
-              <pre class="text-[11px] font-mono text-slate-300 whitespace-pre-wrap leading-relaxed pt-1 border-t border-factory-border/60">${escapeHtml(note.exampleSteps)}</pre>
-            </div>
-          </div>
-
-          <button type="button" onclick="switchStudentMenu('latihan')" class="w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 font-tech font-bold text-xs transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-gamepad"></i>
-            <span>TERUSKAN KE LATIHAN →</span>
-          </button>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function setPastQuestionCategory(category) {
-      activePastQuestionCategory = category;
-      const categories = ['ALL', 'Quiz', 'Tutorial', 'Test', 'Final'];
-      categories.forEach(cat => {
-        const btn = document.getElementById(`pq-cat-${cat}`);
-        if (!btn) return;
-        if (cat === category) {
-          btn.className = 'px-4 py-2 rounded-xl font-tech font-bold text-xs bg-amber-500/20 text-amber-300 border border-amber-500/50 transition';
-        } else {
-          btn.className = 'px-4 py-2 rounded-xl font-tech font-bold text-xs bg-factory-bg text-slate-400 border border-factory-border hover:text-white transition';
-        }
-      });
-      renderPastQuestions();
-    }
-
-    function renderPastQuestions() {
-      const list = document.getElementById('student-past-questions-list');
-      if (!list) return;
-
-      const topicFilter = document.getElementById('soalan-filter-topic')?.value || 'ALL';
-      const query = (document.getElementById('soalan-search-input')?.value || '').trim().toLowerCase();
-
-      const filtered = PAST_QUESTIONS_DATA.filter(item => {
-        const matchCat = activePastQuestionCategory === 'ALL' || item.category.toLowerCase() === activePastQuestionCategory.toLowerCase();
-        const matchTopic = topicFilter === 'ALL' || item.topic.toLowerCase() === topicFilter.toLowerCase();
-        const matchQuery = !query ||
-          item.question.toLowerCase().includes(query) ||
-          item.session.toLowerCase().includes(query) ||
-          item.topic.toLowerCase().includes(query) ||
-          item.category.toLowerCase().includes(query);
-        return matchCat && matchTopic && matchQuery;
-      });
-
-      list.innerHTML = '';
-      if (filtered.length === 0) {
-        list.innerHTML = `
-          <div class="p-8 rounded-3xl bg-factory-panel border border-factory-border text-center text-xs font-mono text-slate-400">
-            Tiada soalan sesi lepas ditemui bagi tapisan semasa.
-          </div>
-        `;
-        return;
-      }
-
-      const catBadgeColors = {
-        Quiz: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
-        Tutorial: 'bg-teal-500/15 text-teal-300 border-teal-500/40',
-        Test: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-        Final: 'bg-rose-500/15 text-rose-300 border-rose-500/40'
-      };
-
-      filtered.forEach((item, idx) => {
-        const badgeStyle = catBadgeColors[item.category] || 'bg-amber-500/15 text-amber-300 border-amber-500/40';
-        const card = document.createElement('div');
-        card.className = 'p-5 sm:p-6 rounded-3xl bg-factory-panel border border-factory-border space-y-3.5';
-        card.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-tech font-bold border ${badgeStyle}">
-                ${escapeHtml(item.category.toUpperCase())}
-              </span>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-factory-bg border border-factory-border text-factory-cyan">
-                ${escapeHtml(item.topic)}
-              </span>
-              <span class="text-[11px] font-mono text-slate-400">${escapeHtml(item.session)}</span>
-            </div>
-            <span class="text-xs font-mono text-amber-400 font-bold">[${escapeHtml(item.marks)}]</span>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-factory-bg border border-factory-border text-sm font-mono text-white leading-relaxed">
-            ${escapeHtml(item.question)}
-          </div>
-
-          <div>
-            <button type="button" onclick="togglePastSolution(${idx})" class="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-300 font-tech font-bold text-xs transition flex items-center gap-2">
-              <i class="fa-solid fa-eye"></i>
-              <span>LIHAT / SEMBUNYI SKEMA JAWAPAN</span>
-            </button>
-            <div id="pq-sol-${idx}" class="hidden mt-3 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/40">
-              <div class="text-[10px] font-mono text-emerald-400 uppercase font-bold mb-1.5">Skema Jalan Kerja &amp; Jawapan Akhir</div>
-              <pre class="text-xs font-mono text-emerald-100 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.solution)}</pre>
-            </div>
-          </div>
-        `;
-        list.appendChild(card);
-      });
-    }
-
-    function togglePastSolution(idx) {
-      const el = document.getElementById(`pq-sol-${idx}`);
-      if (el) el.classList.toggle('hidden');
     }
 
     // -----------------------------------------------------------------------
     // PLAYER CAREER STATISTICS
     // -----------------------------------------------------------------------
     function getCareerStorageKey() {
-      const id = currentUser?.email || 'guest';
-      return `matheureka_career_${id.toLowerCase()}`;
+      const id = `${currentUser?.name || 'guest'}_${currentUser?.section || 'sec'}`;
+      return `matheureka_career_${id.toLowerCase().replace(/\s+/g, '_')}`;
     }
 
     function loadOperatorCareerData() {
@@ -2540,11 +2172,11 @@
         fastestSeconds: null
       });
       renderCareerDashboard();
-      showToast('Statistik kerjaya pemain telah ditetapkan semula.', 'info');
+      showToast('Statistik pencapaian telah ditetapkan semula.', 'info');
     }
 
     // -----------------------------------------------------------------------
-    // INTEGRATION FACTORY RESCUE GAME ENGINE
+    // INTEGRATION FACTORY RESCUE GAME ENGINE (UNCHANGED NEON EXPERIENCE)
     // -----------------------------------------------------------------------
     function playSynthTone(freq, type = 'sine', duration = 0.16) {
       try {
@@ -2686,7 +2318,6 @@
         gameState.timerInterval = null;
       }
 
-      // Speed bonus if all 5 correct
       if (gameState.correctCount === MISSION_DATA.length && gameState.secondsElapsed < 120) {
         gameState.score += 150;
       }
@@ -2699,7 +2330,6 @@
       const accuracyPct = Math.round((gameState.correctCount / totalQ) * 100);
       const durationFormatted = formatSeconds(gameState.secondsElapsed);
 
-      // Update Career Stats
       const career = loadOperatorCareerData();
       career.bestScore = Math.max(career.bestScore, gameState.score);
       career.missionsCompleted += 1;
@@ -2710,7 +2340,6 @@
       }
       saveOperatorCareerData(career);
 
-      // Record attempt for Educator/Admin Analytics & Google Sheet
       recordStudentGameAttempt({
         module: 'Integration',
         correctAnswers: gameState.correctCount,
@@ -2736,7 +2365,7 @@
       const entry = {
         timestamp,
         name: currentUser?.name || 'Guest Player',
-        email: currentUser?.email || 'guest@student.edu.my',
+        email: currentUser?.email || '',
         institution: currentUser?.institution || 'Politeknik',
         section: currentUser?.section || '-',
         module: details.module || 'Integration',
@@ -2768,7 +2397,7 @@
         clearInterval(gameState.timerInterval);
         gameState.timerInterval = null;
       }
-      enterOperationsHub('latihan');
+      enterOperationsHub(true);
     }
 
     function restartIntegrationGame() {
@@ -2778,11 +2407,11 @@
 
     function closeGameSummaryToHub() {
       document.getElementById('modal-game-complete').classList.add('hidden');
-      enterOperationsHub('latihan');
+      enterOperationsHub(true);
     }
 
     // -----------------------------------------------------------------------
-    // SCRATCHPAD CANVAS (MOUSE & TOUCH SUPPORT)
+    // SCRATCHPAD CANVAS
     // -----------------------------------------------------------------------
     function initScratchpadCanvas() {
       const canvas = document.getElementById('scratchpad-canvas');
