@@ -105,11 +105,20 @@
         </div>
 
         <div class="space-y-4">
-          <div>
-            <label for="stu-name" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-              STUDENT NAMA
-            </label>
-            <input type="text" id="stu-name" required placeholder="e.g. Ahmad Farhan" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="stu-name" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                STUDENT NAMA
+              </label>
+              <input type="text" id="stu-name" required placeholder="e.g. Ahmad Farhan" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="stu-regno" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                NO. PENDAFTARAN
+              </label>
+              <input type="text" id="stu-regno" required placeholder="e.g. 06DKM25F1014" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white uppercase placeholder-slate-500 outline-none transition" />
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -678,7 +687,7 @@
   <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
   <!-- ===================================================================== -->
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUV-LbezrZfRewUq_DkiAmm2sMpEqUC6-wF1QHND06f2cAZF7e21JgKIKZ9CyArrveQg/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzQqTeJd23kA2XPr9_09Save8BWoulAlsMDKhiz-7GKpnxD0_iGno0jS9G8zWYhQLSmjQ/exec";
     const SUPER_ADMIN_EMAIL = "superadmin@matheureka.com";
     const SUPER_ADMIN_PASS = "adminjmsk@2026";
 
@@ -765,6 +774,12 @@
     }
 
     function loadLocalStorageState() {
+      // Padam rekod sampel lama sekali sahaja apabila bertukar ke Cloud Backend baharu
+      if (!localStorage.getItem('matheureka_cloud_purged_v1')) {
+        localStorage.removeItem('matheureka_results_v1');
+        localStorage.setItem('matheureka_cloud_purged_v1', 'true');
+      }
+
       try {
         const savedAdmins = localStorage.getItem('matheureka_admins_v1');
         if (savedAdmins) adminsList = JSON.parse(savedAdmins);
@@ -774,43 +789,7 @@
 
       try {
         const savedResults = localStorage.getItem('matheureka_results_v1');
-        if (savedResults) {
-          gameResultsData = JSON.parse(savedResults);
-        } else {
-          gameResultsData = [
-            {
-              timestamp: "2026-12-09 09:30",
-              name: "Nurul Izzah",
-              email: "nurul.izzah@student.edu.my",
-              institution: "Politeknik Port Dickson (POLIPD)",
-              section: "DKM 2B",
-              module: "Integration",
-              correctAnswers: 5,
-              totalQuestions: 5,
-              accuracyPct: 100,
-              durationSeconds: 88,
-              durationFormatted: "01:28",
-              score: 1320,
-              outcome: "Selesai"
-            },
-            {
-              timestamp: "2026-12-09 10:15",
-              name: "Muhammad Danial",
-              email: "danial.m@student.edu.my",
-              institution: "Politeknik Ungku Omar (PUO)",
-              section: "DEM 2A",
-              module: "Integration",
-              correctAnswers: 4,
-              totalQuestions: 5,
-              accuracyPct: 80,
-              durationSeconds: 125,
-              durationFormatted: "02:05",
-              score: 980,
-              outcome: "Selesai"
-            }
-          ];
-          saveResultsToLocal();
-        }
+        gameResultsData = savedResults ? JSON.parse(savedResults) : [];
       } catch (e) {
         gameResultsData = [];
       }
@@ -996,16 +975,18 @@
     function handleUserLogin(e) {
       e.preventDefault();
       const name = document.getElementById('stu-name').value.trim();
+      const regNo = document.getElementById('stu-regno').value.trim().toUpperCase();
       const institution = getSelectedInstitution('stu-institution', 'stu-institution-other');
-      const section = document.getElementById('stu-section').value.trim();
+      const section = document.getElementById('stu-section').value.trim().toUpperCase();
 
-      if (!name || !institution || !section) {
-        showToast('Sila lengkapkan semua maklumat pelajar.', 'warning');
+      if (!name || !regNo || !institution || !section) {
+        showToast('Sila lengkapkan semua maklumat pelajar termasuk No. Pendaftaran.', 'warning');
         return;
       }
 
       currentUser = {
         name,
+        noPendaftaran: regNo,
         role: 'Student',
         institution,
         section,
@@ -1014,6 +995,7 @@
       };
       localStorage.removeItem('matheureka_role');
       localStorage.setItem('matheureka_student_name', name);
+      localStorage.setItem('matheureka_student_regno', regNo);
       localStorage.setItem('matheureka_student_inst', institution);
       localStorage.setItem('matheureka_student_section', section);
       saveActiveSession(currentUser, 'dashboard-hub');
@@ -1022,7 +1004,15 @@
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, role: 'Student', institution, section, email: '' })
+        body: JSON.stringify({
+          action: 'student_login',
+          name,
+          noPendaftaran: regNo,
+          role: 'Student',
+          institution,
+          section,
+          email: ''
+        })
       }).catch(err => console.error("Background sync notice:", err));
 
       enterOperationsHub();
@@ -1041,6 +1031,7 @@
       if (email === SUPER_ADMIN_EMAIL && password === SUPER_ADMIN_PASS) {
         currentUser = {
           name: 'Super Admin',
+          noPendaftaran: 'MASTER',
           role: 'Super Admin',
           institution: 'MATHEUREKA HQ',
           section: 'MASTER',
@@ -1083,6 +1074,7 @@
       const assigned = record.assignedRole || 'Educator';
       currentUser = {
         name: record.name,
+        noPendaftaran: 'STAFF',
         role: assigned,
         institution: record.institution,
         section: 'STAFF',
@@ -1384,7 +1376,7 @@
       }
 
       document.getElementById('hub-role-badge').textContent = (currentUser.role || 'STUDENT').toUpperCase();
-      document.getElementById('hub-user-meta').textContent = `${currentUser.name} • ${currentUser.institution} (${currentUser.section})`;
+      document.getElementById('hub-user-meta').textContent = `${currentUser.name}${currentUser.noPendaftaran ? ' (' + currentUser.noPendaftaran + ')' : ''} • ${currentUser.institution} (${currentUser.section})`;
       document.getElementById('landing-welcome-title').textContent = `Hai, ${currentUser.name}!`;
 
       const btnBackStaff = document.getElementById('btn-back-staff-hub');
@@ -1409,7 +1401,19 @@
       const modal = document.getElementById('modal-leaderboard');
       if (!modal) return;
       modal.classList.toggle('hidden');
-      if (!modal.classList.contains('hidden')) renderLeaderboard();
+      if (!modal.classList.contains('hidden')) {
+        renderLeaderboard();
+        fetch(`${WEB_APP_URL}?action=get_results`)
+          .then(res => res.json())
+          .then(data => {
+            if (data && data.status === 'success' && Array.isArray(data.results)) {
+              gameResultsData = data.results;
+              saveResultsToLocal();
+              renderLeaderboard();
+            }
+          })
+          .catch(() => {});
+      }
     }
 
     function renderLeaderboard() {
@@ -1421,6 +1425,11 @@
         .slice(0, 10);
 
       list.innerHTML = '';
+      if (sorted.length === 0) {
+        list.innerHTML = `<p class="text-xs font-mono text-slate-400 text-center py-6">Tiada rekod skor lagi.</p>`;
+        return;
+      }
+
       sorted.forEach((item, idx) => {
         const rankColor = idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-slate-200' : idx === 2 ? 'text-amber-600' : 'text-slate-400';
         list.innerHTML += `
@@ -1449,6 +1458,7 @@
       localStorage.removeItem('matheureka_staff_name');
       localStorage.removeItem('matheureka_staff_inst');
       localStorage.removeItem('matheureka_student_name');
+      localStorage.removeItem('matheureka_student_regno');
       localStorage.removeItem('matheureka_student_inst');
       localStorage.removeItem('matheureka_student_section');
       switchScreen('auth-hub');
