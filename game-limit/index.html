@@ -726,10 +726,14 @@
             <strong id="resTime">00:00</strong>
           </div>
           <div class="summary-item">
-            <span>Question Set Cleared</span>
-            <strong id="resSet" style="color: var(--neon-amber);">SET #01</strong>
+            <span>Score Earned</span>
+            <strong id="resSet" style="color: var(--neon-amber);">0 PTS</strong>
           </div>
         </div>
+
+        <p id="syncStatus" style="text-align: center; font-size: 0.82rem; color: var(--neon-cyan); margin-bottom: 10px; font-weight: 600;">
+          ☁️ Rekod prestasi telah dihantar ke Laporan &amp; Leaderboard MATHEUREKA.
+        </p>
 
         <div id="copyFeedback" class="feedback-banner success" style="margin-bottom: 12px; text-align: center;"></div>
 
@@ -748,55 +752,117 @@
 
   <script>
     /* =========================================================================
-       1. DATABASE OF 5 DISTINCT QUESTION SETS (35 VERIFIED LIMIT QUESTIONS)
-       - No solving methods are revealed in the prompts so students think independently.
+       2. GAME STATE VARIABLES, CLOUD REPORT SYNC & SYNTHETIC AUDIO (TONE.JS)
        ========================================================================= */
-    const QUESTION_SETS = [
-      {
-        id: 1,
-        questions: [
-          {
-            door: 1,
-            prompt: "Given $\\lim_{x \\to 2} f(x) = 5$ and $\\lim_{x \\to 2} g(x) = -3$. Find the value of $\\lim_{x \\to 2} [2f(x) - g(x)]$.",
-            answer: 13,
-            hint: "Apply basic limit laws to separate the terms and substitute the given limit values carefully."
-          },
-          {
-            door: 1,
-            prompt: "Evaluate $\\lim_{x \\to 3} (2x^2 - 4x + 1)$.",
-            answer: 7,
-            hint: "Check whether the function is continuous at $x = 3$ and evaluate the expression carefully."
-          },
-          {
-            door: 1,
-            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(7 - \\frac{4}{x^2}\\right)$.",
-            answer: 7,
-            hint: "Consider what happens to $\\frac{c}{x^n}$ as $x$ grows without bound ($x \\to \\infty$)."
-          },
-          {
-            door: 2,
-            prompt: "Evaluate $\\lim_{x \\to 4} \\frac{x^2 - 16}{x - 4}$.",
-            answer: 8,
-            hint: "Direct substitution gives an indeterminate form $\\frac{0}{0}$. Simplify the algebraic fraction first."
-          },
-          {
-            door: 2,
-            prompt: "Evaluate $\\lim_{x \\to \\infty} \\frac{6x^2 + 3x - 5}{2x^2 - 7x + 1}$.",
-            answer: 3,
-            hint: "Compare the degrees of the numerator and denominator as $x \\to \\infty$, and reduce the dominant terms."
-          },
-          {
-            door: 3,
-            prompt: "Evaluate $\\lim_{x \\to 9} \\frac{\\sqrt{x} - 3}{x - 9}$.",
-            answer: 1 / 6,
-            hint: "Direct substitution yields $\\frac{0}{0}$. Rationalize the radical expression to cancel the zero factor."
-          },
-          {
-            door: 3,
-            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 8x} - x\\right)$.",
-            answer: 4,
-            hint: "This is an indeterminate form $\\infty - \\infty$. Rewrite it as a fraction before evaluating at infinity."
-          }
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzQqTeJd23kA2XPr9_09Save8BWoulAlsMDKhiz-7GKpnxD0_iGno0jS9G8zWYhQLSmjQ/exec";
+
+    let attemptCount = 1;
+    let totalWrongCount = 0;
+    let lives = 3;
+    let currentQIndex = 0;
+    let currentSet = null;
+    let usedSetIndices = [];
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    let soundEnabled = true;
+
+    // Tarik profil penuh pelajar dari sesi log masuk utama MATHEUREKA
+    function loadCurrentUserFromSession() {
+      try {
+        const sessionUser = JSON.parse(localStorage.getItem("matheureka_session_user") || "null");
+        if (sessionUser && sessionUser.name) {
+          return {
+            name: sessionUser.name.trim(),
+            noPendaftaran: sessionUser.noPendaftaran || localStorage.getItem("matheureka_student_regno") || "-",
+            email: sessionUser.email || "",
+            institution: sessionUser.institution || localStorage.getItem("matheureka_student_inst") || "Politeknik",
+            section: sessionUser.section || localStorage.getItem("matheureka_student_section") || "-"
+          };
+        }
+      } catch (e) {}
+
+      const fallbackName =
+        localStorage.getItem("matheureka_student_name") ||
+        localStorage.getItem("matheureka_staff_name") ||
+        localStorage.getItem("studentName") ||
+        localStorage.getItem("userName") ||
+        "Matheureka Student";
+
+      return {
+        name: fallbackName.trim(),
+        noPendaftaran: localStorage.getItem("matheureka_student_regno") || "-",
+        email: "",
+        institution: localStorage.getItem("matheureka_student_inst") || localStorage.getItem("matheureka_staff_inst") || "Politeknik",
+        section: localStorage.getItem("matheureka_student_section") || "-"
+      };
+    }
+
+    let currentUser = loadCurrentUserFromSession();
+    let studentName = currentUser.name;
+
+    // Simpan rekod ke Laporan Cloud (Google Sheet) & Statistik Pelajar
+    function recordLimitGameResult(finalScore, accuracyPct, totalQuestionsCount, durationFormatted) {
+      currentUser = loadCurrentUserFromSession();
+      studentName = currentUser.name;
+
+      // 1. Kemas kini statistik pencapaian tempatan (Career Stats)
+      try {
+        const id = `${currentUser.noPendaftaran || currentUser.name || "guest"}_${currentUser.section || "sec"}`;
+        const careerKey = `matheureka_career_${id.toLowerCase().replace(/\s+/g, "_")}`;
+        const career = JSON.parse(localStorage.getItem(careerKey) || "null") || {
+          bestScore: 0,
+          missionsCompleted: 0,
+          totalCorrect: 0,
+          totalAttempted: 0,
+          fastestSeconds: null
+        };
+
+        career.bestScore = Math.max(career.bestScore, finalScore);
+        career.missionsCompleted += 1;
+        career.totalCorrect += 7;
+        career.totalAttempted += totalQuestionsCount;
+        if (career.fastestSeconds === null || secondsElapsed < career.fastestSeconds) {
+          career.fastestSeconds = secondsElapsed;
+        }
+        localStorage.setItem(careerKey, JSON.stringify(career));
+      } catch (e) {}
+
+      // 2. Sediakan rekod lengkap untuk Laporan & Leaderboard
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const entry = {
+        timestamp,
+        name: currentUser.name,
+        noPendaftaran: currentUser.noPendaftaran || "-",
+        email: currentUser.email || "",
+        institution: currentUser.institution || "Politeknik",
+        section: currentUser.section || "-",
+        module: "Limits",
+        correctAnswers: 7,
+        totalQuestions: totalQuestionsCount,
+        accuracyPct: accuracyPct,
+        durationSeconds: secondsElapsed,
+        durationFormatted: durationFormatted,
+        score: finalScore,
+        outcome: `Selesai (Attempt #${attemptCount} • SET #0${currentSet.id})`
+      };
+
+      try {
+        const existingResults = JSON.parse(localStorage.getItem("matheureka_results_v1") || "[]");
+        existingResults.unshift(entry);
+        localStorage.setItem("matheureka_results_v1", JSON.stringify(existingResults));
+      } catch (e) {}
+
+      // 3. Hantar ke Google Apps Script (Laporan Cloud)
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "record_game_result", ...entry })
+      }).catch(err => console.error("Cloud sync error:", err));
+    }
         ]
       },
       {
@@ -1157,9 +1223,22 @@
     }
 
     function startGame() {
-      studentName = getLoggedInStudentName();
+      currentUser = loadCurrentUserFromSession();
+      studentName = currentUser.name;
       attemptCount = 1;
+      totalWrongCount = 0;
       usedSetIndices = [];
+      setupAttempt();
+    }
+
+    function startNextAttempt() {
+      attemptCount++;
+      setupAttempt();
+    }
+
+    function resetFullSession() {
+      attemptCount = 1;
+      totalWrongCount = 0;
       setupAttempt();
     }
 
@@ -1326,10 +1405,19 @@
           clearInterval(timerInterval);
           playSound("win");
           triggerCardEffect("door-flash");
+
+          const totalQuestionsCount = 7 + totalWrongCount;
+          const accuracyPct = Math.round((7 / totalQuestionsCount) * 100);
+          const speedBonus = secondsElapsed < 180 ? 150 : 0;
+          const finalScore = Math.max(500, 1400 + (lives * 100) - ((attemptCount - 1) * 150) + speedBonus);
+          const durationFormatted = formatTime(secondsElapsed);
+
+          recordLimitGameResult(finalScore, accuracyPct, totalQuestionsCount, durationFormatted);
+
           document.getElementById("resName").textContent = studentName;
           document.getElementById("resAttempt").textContent = `Attempt #${attemptCount}`;
-          document.getElementById("resTime").textContent = formatTime(secondsElapsed);
-          document.getElementById("resSet").textContent = `SET #0${currentSet.id}`;
+          document.getElementById("resTime").textContent = durationFormatted;
+          document.getElementById("resSet").textContent = `${finalScore} PTS (SET #0${currentSet.id})`;
           document.getElementById("copyFeedback").style.display = "none";
           showScreen("winScreen");
         } else {
@@ -1346,6 +1434,7 @@
         }
       } else {
         lives--;
+        totalWrongCount++;
         updateLivesUI();
         playSound("wrong");
         triggerCardEffect("shake");
