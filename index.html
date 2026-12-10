@@ -39,6 +39,13 @@
       overflow-x: hidden;
     }
 
+    select,
+    select option {
+      background-color: #0d1824;
+      color: #f8fafc;
+      color-scheme: dark;
+    }
+
     .cyber-grid-bg {
       background-color: #060d14;
       background-image:
@@ -108,14 +115,14 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="stu-name" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                STUDENT NAMA
+                STUDENT NAME
               </label>
               <input type="text" id="stu-name" required placeholder="e.g. Ahmad Farhan" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
 
             <div>
               <label for="stu-regno" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                NO. PENDAFTARAN
+                REGISTRATION NO.
               </label>
               <input type="text" id="stu-regno" required placeholder="e.g. 06DKM25F1014" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white uppercase placeholder-slate-500 outline-none transition" />
             </div>
@@ -127,7 +134,7 @@
                 INSTITUTION
               </label>
               <select id="stu-institution" required onchange="toggleOtherInstitution('stu-institution', 'stu-institution-other-wrap')" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-3 text-sm text-white outline-none transition">
-                <option value="">-- Pilih Politeknik --</option>
+                <option value="">-- Select Polytechnic --</option>
               </select>
             </div>
 
@@ -135,15 +142,15 @@
               <label for="stu-section" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1.5">
                 CLASS / SECTION
               </label>
-              <input type="text" id="stu-section" required placeholder="e.g. DEM 2A" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+              <input type="text" id="stu-section" required placeholder="e.g. DEM2A" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
           </div>
 
           <div id="stu-institution-other-wrap" class="hidden">
             <label for="stu-institution-other" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400 mb-1.5">
-              NAMA INSTITUSI (SILA NYATAKAN)
+              INSTITUTION NAME (PLEASE SPECIFY)
             </label>
-            <input type="text" id="stu-institution-other" placeholder="Masukkan nama penuh institusi anda" class="w-full bg-factory-bg border border-amber-500/50 focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+            <input type="text" id="stu-institution-other" placeholder="Enter the full name of your institution" class="w-full bg-factory-bg border border-amber-500/50 focus:border-factory-cyan rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
           </div>
         </div>
 
@@ -162,7 +169,7 @@
         <form id="admin-login-view" onsubmit="handleAdminLogin(event)" class="space-y-5">
           <div>
             <h2 class="text-lg sm:text-xl font-bold text-white">Educator / Admin Access</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Log masuk menggunakan emel berdaftar dan kata laluan anda.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Sign in using your registered email and password.</p>
           </div>
 
           <div class="space-y-4">
@@ -179,12 +186,12 @@
                   PASSWORD
                 </label>
                 <button type="button" onclick="switchAdminSubView('forgot')" class="text-[11px] font-mono text-amber-400 hover:text-amber-300 underline">
-                  Lupa Kata Laluan?
+                  Forgot Password?
                 </button>
               </div>
               <div class="relative">
                 <input type="password" id="adm-login-password" required placeholder="••••••••" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl pl-4 pr-11 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
-                <button type="button" onclick="togglePasswordVisibility('adm-login-password', this)" aria-label="Lihat Kata Laluan" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-factory-cyan transition">
+                <button type="button" onclick="togglePasswordVisibility('adm-login-password', this)" aria-label="Toggle Password Visibility" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-factory-cyan transition">
                   <i class="fa-solid fa-eye"></i>
                 </button>
               </div>
@@ -193,13 +200,13 @@
 
           <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-slate-950 font-tech font-extrabold text-xs sm:text-sm tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.3)] transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-right-to-bracket"></i>
-            <span>LOG MASUK EDUCATOR / ADMIN</span>
+            <span>EDUCATOR / ADMIN LOGIN</span>
           </button>
 
           <div class="pt-3 border-t border-factory-border/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-            <span class="text-slate-400">Belum mempunyai akaun Educator/Admin?</span>
+            <span class="text-slate-400">Don't have an Educator/Admin account yet?</span>
             <button type="button" onclick="switchAdminSubView('register')" class="font-tech font-bold text-factory-cyan hover:text-cyan-300 underline">
-              Daftar Akaun Baharu →
+              Register New Account →
             </button>
           </div>
         </form>
@@ -208,8 +215,8 @@
         <form id="admin-register-view" onsubmit="handleAdminRegister(event)" class="hidden space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="text-lg sm:text-xl font-bold text-white">Pendaftaran Educator / Admin</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Gunakan emel rasmi institusi (<span class="text-factory-cyan font-mono">.edu</span>) untuk pengesahan Super Admin.</p>
+              <h2 class="text-lg sm:text-xl font-bold text-white">Educator / Admin Registration</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Use your official institutional email (<span class="text-factory-cyan font-mono">.edu</span>) for Super Admin verification.</p>
             </div>
             <button type="button" onclick="switchAdminSubView('login')" class="px-3 py-1.5 rounded-lg bg-factory-bg border border-factory-border text-xs font-mono text-slate-300 hover:text-white shrink-0">
               ← Login
@@ -219,32 +226,32 @@
           <div class="space-y-3.5">
             <div>
               <label for="adm-reg-name" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1">
-                NAMA PENUH
+                FULL NAME
               </label>
               <input type="text" id="adm-reg-name" required placeholder="e.g. Ts. Dr. Siti Aminah binti Ahmad" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
 
             <div>
               <label for="adm-reg-institution" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1">
-                INSTITUSI
+                INSTITUTION
               </label>
               <select id="adm-reg-institution" required onchange="toggleOtherInstitution('adm-reg-institution', 'adm-reg-institution-other-wrap')" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
-                <option value="">-- Pilih Politeknik --</option>
+                <option value="">-- Select Polytechnic --</option>
               </select>
             </div>
 
             <div id="adm-reg-institution-other-wrap" class="hidden">
               <label for="adm-reg-institution-other" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400 mb-1">
-                NAMA INSTITUSI (SILA NYATAKAN)
+                INSTITUTION NAME (PLEASE SPECIFY)
               </label>
-              <input type="text" id="adm-reg-institution-other" placeholder="Masukkan nama penuh institusi" class="w-full bg-factory-bg border border-amber-500/50 focus:border-factory-cyan rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+              <input type="text" id="adm-reg-institution-other" placeholder="Enter the full name of your institution" class="w-full bg-factory-bg border border-amber-500/50 focus:border-factory-cyan rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
 
             <div>
               <label for="adm-reg-email" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1">
-                OFFICIAL EMAIL (.EDU SAHAJA)
+                OFFICIAL EMAIL (.EDU ONLY)
               </label>
-              <input type="email" id="adm-reg-email" required placeholder="nama@polipd.edu.my" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+              <input type="email" id="adm-reg-email" required placeholder="name@polipd.edu.my" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -253,8 +260,8 @@
                   PASSWORD
                 </label>
                 <div class="relative">
-                  <input type="password" id="adm-reg-password" required minlength="6" placeholder="Min. 6 aksara" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
-                  <button type="button" onclick="togglePasswordVisibility('adm-reg-password', this)" aria-label="Lihat Password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-factory-cyan">
+                  <input type="password" id="adm-reg-password" required minlength="6" placeholder="Min. 6 characters" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+                  <button type="button" onclick="togglePasswordVisibility('adm-reg-password', this)" aria-label="Toggle Password Visibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-factory-cyan">
                     <i class="fa-solid fa-eye text-xs"></i>
                   </button>
                 </div>
@@ -262,11 +269,11 @@
 
               <div>
                 <label for="adm-reg-confirm" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1">
-                  SAHKAN PASSWORD
+                  CONFIRM PASSWORD
                 </label>
                 <div class="relative">
-                  <input type="password" id="adm-reg-confirm" required minlength="6" placeholder="Ulang password" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
-                  <button type="button" onclick="togglePasswordVisibility('adm-reg-confirm', this)" aria-label="Lihat Sahkan Password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-factory-cyan">
+                  <input type="password" id="adm-reg-confirm" required minlength="6" placeholder="Re-enter password" class="w-full bg-factory-bg border border-factory-border focus:border-factory-cyan rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+                  <button type="button" onclick="togglePasswordVisibility('adm-reg-confirm', this)" aria-label="Toggle Confirm Password Visibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-factory-cyan">
                     <i class="fa-solid fa-eye text-xs"></i>
                   </button>
                 </div>
@@ -276,7 +283,7 @@
 
           <button type="submit" class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-tech font-extrabold text-xs sm:text-sm tracking-wider transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-user-plus"></i>
-            <span>HANTAR PENDAFTARAN UNTUK KELULUSAN</span>
+            <span>SUBMIT REGISTRATION FOR APPROVAL</span>
           </button>
         </form>
 
@@ -284,8 +291,8 @@
         <form id="admin-forgot-view" onsubmit="handleAdminForgotPassword(event)" class="hidden space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="text-lg sm:text-xl font-bold text-white">Permohonan Reset Kata Laluan</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Masukkan emel berdaftar dan kata laluan baharu untuk disahkan oleh Super Admin.</p>
+              <h2 class="text-lg sm:text-xl font-bold text-white">Password Reset Request</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Enter your registered email and a new password for Super Admin verification.</p>
             </div>
             <button type="button" onclick="switchAdminSubView('login')" class="px-3 py-1.5 rounded-lg bg-factory-bg border border-factory-border text-xs font-mono text-slate-300 hover:text-white shrink-0">
               ← Login
@@ -295,18 +302,18 @@
           <div class="space-y-3.5">
             <div>
               <label for="adm-forgot-email" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1">
-                EMEL BERDAFTAR
+                REGISTERED EMAIL
               </label>
-              <input type="email" id="adm-forgot-email" required placeholder="nama@polipd.edu.my" class="w-full bg-factory-bg border border-factory-border focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+              <input type="email" id="adm-forgot-email" required placeholder="name@polipd.edu.my" class="w-full bg-factory-bg border border-factory-border focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
 
             <div>
               <label for="adm-forgot-newpass" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1">
-                KATA LALUAN BAHARU
+                NEW PASSWORD
               </label>
               <div class="relative">
-                <input type="password" id="adm-forgot-newpass" required minlength="6" placeholder="Min. 6 aksara" class="w-full bg-factory-bg border border-factory-border focus:border-amber-400 rounded-xl pl-4 pr-11 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
-                <button type="button" onclick="togglePasswordVisibility('adm-forgot-newpass', this)" aria-label="Lihat Kata Laluan Baharu" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-amber-400">
+                <input type="password" id="adm-forgot-newpass" required minlength="6" placeholder="Min. 6 characters" class="w-full bg-factory-bg border border-factory-border focus:border-amber-400 rounded-xl pl-4 pr-11 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+                <button type="button" onclick="togglePasswordVisibility('adm-forgot-newpass', this)" aria-label="Toggle New Password Visibility" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-amber-400">
                   <i class="fa-solid fa-eye text-xs"></i>
                 </button>
               </div>
@@ -314,11 +321,11 @@
 
             <div>
               <label for="adm-forgot-confirmpass" class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 mb-1">
-                SAHKAN KATA LALUAN BAHARU
+                CONFIRM NEW PASSWORD
               </label>
               <div class="relative">
-                <input type="password" id="adm-forgot-confirmpass" required minlength="6" placeholder="Ulang kata laluan baharu" class="w-full bg-factory-bg border border-factory-border focus:border-amber-400 rounded-xl pl-4 pr-11 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
-                <button type="button" onclick="togglePasswordVisibility('adm-forgot-confirmpass', this)" aria-label="Lihat Sahkan Kata Laluan" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-amber-400">
+                <input type="password" id="adm-forgot-confirmpass" required minlength="6" placeholder="Re-enter new password" class="w-full bg-factory-bg border border-factory-border focus:border-amber-400 rounded-xl pl-4 pr-11 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+                <button type="button" onclick="togglePasswordVisibility('adm-forgot-confirmpass', this)" aria-label="Toggle Confirm Password Visibility" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-amber-400">
                   <i class="fa-solid fa-eye text-xs"></i>
                 </button>
               </div>
@@ -327,7 +334,7 @@
 
           <button type="submit" class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-tech font-extrabold text-xs sm:text-sm tracking-wider transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-key"></i>
-            <span>HANTAR PERMOHONAN RESET KATA LALUAN</span>
+            <span>SUBMIT PASSWORD RESET REQUEST</span>
           </button>
         </form>
       </div>
@@ -348,7 +355,7 @@
             <h1 class="font-tech font-black text-xl sm:text-2xl text-white">SUPER ADMIN CONTROL CENTER</h1>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40">MASTER ACCESS</span>
           </div>
-          <p class="text-xs font-mono text-slate-400 mt-0.5">superadmin@matheureka.com • Pengesahan Akaun, Penetapan Peranan &amp; Reset Kata Laluan</p>
+          <p class="text-xs font-mono text-slate-400 mt-0.5">superadmin@matheureka.com • Account Verification, Role Assignment &amp; Password Resets</p>
         </div>
       </div>
 
@@ -359,11 +366,11 @@
         </button>
         <button type="button" onclick="openStaffLandingHub()" class="px-3.5 py-2.5 rounded-xl bg-pink-500/15 border border-pink-500/40 hover:bg-pink-500/25 text-pink-300 font-tech font-bold text-xs transition flex items-center gap-2">
           <i class="fa-solid fa-folder-open"></i>
-          <span>PORTAL STAF</span>
+          <span>STAFF PORTAL</span>
         </button>
         <button type="button" onclick="openEducatorDashboard()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 font-tech font-bold text-xs transition flex items-center gap-2">
           <i class="fa-solid fa-chart-pie"></i>
-          <span>LAPORAN &amp; ANALITIK</span>
+          <span>REPORTS &amp; ANALYTICS</span>
         </button>
         <button type="button" onclick="enterOperationsHub()" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 font-tech font-bold text-xs transition flex items-center gap-2">
           <i class="fa-solid fa-graduation-cap"></i>
@@ -379,11 +386,11 @@
     <div class="mt-6 bg-factory-panel/90 border border-factory-border rounded-3xl p-5 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
         <div>
-          <h2 class="font-tech font-bold text-base sm:text-lg text-white">Senarai Permohonan Akaun &amp; Reset Kata Laluan</h2>
-          <p class="text-xs text-slate-400">Tetapkan peranan (<span class="text-factory-cyan">Educator</span> atau <span class="text-amber-400">Admin</span>) sebelum meluluskan permohonan.</p>
+          <h2 class="font-tech font-bold text-base sm:text-lg text-white">Account &amp; Password Reset Requests</h2>
+          <p class="text-xs text-slate-400">Assign a role (<span class="text-factory-cyan">Educator</span> or <span class="text-amber-400">Admin</span>) before approving the request.</p>
         </div>
         <span id="superadmin-count-badge" class="px-3 py-1.5 rounded-xl bg-factory-bg border border-factory-border text-xs font-mono text-slate-300 self-start">
-          0 Rekod
+          0 Records
         </span>
       </div>
 
@@ -418,7 +425,7 @@
           </button>
           <button type="button" onclick="enterOperationsHub()" class="px-3.5 py-2 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-xs transition flex items-center gap-1.5">
             <i class="fa-solid fa-graduation-cap"></i>
-            <span>Paparan Student</span>
+            <span>Student View</span>
           </button>
           <button type="button" onclick="logoutSession()" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs transition flex items-center gap-1.5">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -431,19 +438,19 @@
     <!-- Main Staff Portal Container -->
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div class="max-w-2xl mb-8 sm:mb-10">
-        <p class="text-sm font-semibold text-pink-600 mb-1">Portal Pengurusan Pengajaran &amp; Penilaian</p>
+        <p class="text-sm font-semibold text-pink-600 mb-1">Teaching &amp; Assessment Management Portal</p>
         <h1 id="staff-welcome-title" class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-          Selamat Datang!
+          Welcome!
         </h1>
         <p class="text-sm sm:text-base text-slate-500 mt-2 leading-relaxed">
-          Pilih menu pengurusan di bawah untuk memuat naik bahan pengajaran, koleksi soalan past year, modul latihan &amp; games, atau menyemak laporan prestasi pelajar.
+          Select a management menu below to upload teaching materials, past year question collections, practice &amp; game modules, or review student performance reports.
         </p>
       </div>
 
       <!-- Menu Cards Grid for Educator & Admin -->
       <div id="staff-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         
-        <!-- BUTTON 1: MUAT NAIK BAHAN PENGAJARAN (Educator & Admin) -->
+        <!-- BUTTON 1: UPLOAD TEACHING MATERIALS (Educator & Admin) -->
         <a href="./bahan-pengajaran/?mode=staff" class="group relative text-left p-6 rounded-3xl bg-sky-50/90 border-2 border-sky-200 hover:border-sky-400 hover:bg-sky-100/70 shadow-xs hover:shadow-md transition flex flex-col justify-between min-h-[225px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-sky-200/90 text-sky-700 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
@@ -456,16 +463,16 @@
 
           <div class="mt-6">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-bold text-slate-900 group-hover:text-sky-700 transition-colors">Muat Naik Bahan Pengajaran</h2>
+              <h2 class="text-lg font-bold text-slate-900 group-hover:text-sky-700 transition-colors">Upload Teaching Materials</h2>
               <i class="fa-solid fa-arrow-right text-sky-600 group-hover:translate-x-1 transition"></i>
             </div>
             <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Muat naik Nota, Video Pembelajaran dan Latihan mengikut topik modul.
+              Upload Notes, Learning Videos, and Exercises organized by module topic.
             </p>
           </div>
         </a>
 
-        <!-- BUTTON 2: MUAT NAIK PAST YEAR (Educator & Admin) -->
+        <!-- BUTTON 2: UPLOAD PAST YEAR (Educator & Admin) -->
         <a href="./past-year/?mode=staff" class="group relative text-left p-6 rounded-3xl bg-emerald-50/90 border-2 border-emerald-200 hover:border-emerald-400 hover:bg-emerald-100/70 shadow-xs hover:shadow-md transition flex flex-col justify-between min-h-[225px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-emerald-200/90 text-emerald-700 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
@@ -478,55 +485,55 @@
 
           <div class="mt-6">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">Muat Naik Past Year</h2>
+              <h2 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">Upload Past Year</h2>
               <i class="fa-solid fa-arrow-right text-emerald-600 group-hover:translate-x-1 transition"></i>
             </div>
             <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Muat naik &amp; edit koleksi soalan serta skema jawapan Quiz, Tutorial, Test &amp; Final Exam.
+              Upload &amp; edit question collections and marking schemes for Quiz, Tutorial, Test &amp; Final Exam.
             </p>
           </div>
         </a>
 
-        <!-- BUTTON 3: LATIHAN (KHUSUS ADMIN SAHAJA -> ./latihan/?mode=staff) -->
+        <!-- BUTTON 3: PRACTICE (ADMIN ONLY -> ./latihan/?mode=staff) -->
         <a id="card-admin-games" href="./latihan/?mode=staff" class="hidden group relative text-left p-6 rounded-3xl bg-amber-100/85 border-2 border-amber-300 hover:border-amber-400 hover:bg-amber-100 shadow-xs hover:shadow-md transition flex flex-col justify-between min-h-[225px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-amber-300 text-amber-950 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
               <i class="fa-solid fa-gamepad"></i>
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-300 text-amber-950">
-              Admin Sahaja
+              Admin Only
             </span>
           </div>
 
           <div class="mt-6">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-bold text-slate-900 group-hover:text-amber-900 transition-colors">Latihan</h2>
+              <h2 class="text-lg font-bold text-slate-900 group-hover:text-amber-900 transition-colors">Practice</h2>
               <i class="fa-solid fa-arrow-right text-amber-800 group-hover:translate-x-1 transition"></i>
             </div>
             <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
-              Urus &amp; muat naik Latihan, Interaktif Games atau bahan tambahan mengikut topik modul secara berfasa.
+              Manage &amp; upload Practice exercises, Interactive Games, or supplementary materials by module topic in phases.
             </p>
           </div>
         </a>
 
-        <!-- BUTTON 4: ANALITIK & REKOD PELAJAR -> ./laporan/ -->
+        <!-- BUTTON 4: STUDENT ANALYTICS & RECORDS -> ./laporan/ -->
         <a href="./laporan/" class="group relative text-left p-6 rounded-3xl bg-rose-50/90 border-2 border-rose-200 hover:border-rose-400 hover:bg-rose-100/70 shadow-xs hover:shadow-md transition flex flex-col justify-between min-h-[225px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-rose-200/90 text-rose-700 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
               <i class="fa-solid fa-chart-line"></i>
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-200/80 text-rose-800">
-              Analitik
+              Analytics
             </span>
           </div>
 
           <div class="mt-6">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-bold text-slate-900 group-hover:text-rose-700 transition-colors">Analitik &amp; Rekod Pelajar</h2>
+              <h2 class="text-lg font-bold text-slate-900 group-hover:text-rose-700 transition-colors">Student Analytics &amp; Records</h2>
               <i class="fa-solid fa-arrow-right text-rose-600 group-hover:translate-x-1 transition"></i>
             </div>
             <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Semak statistik skor, tempoh menjawab, penapisan politeknik/kelas dan eksport CSV.
+              Review score statistics, completion duration, polytechnic/class filtering, and CSV export.
             </p>
           </div>
         </a>
@@ -558,19 +565,15 @@
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="btn-back-staff-hub" onclick="openStaffLandingHub()" class="hidden px-3.5 py-2 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 font-semibold text-xs transition flex items-center gap-1.5">
             <i class="fa-solid fa-chalkboard-user"></i>
-            <span>Portal Staf</span>
+            <span>Staff Portal</span>
           </button>
           <a id="btn-back-educator" href="./laporan/" class="hidden px-3.5 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition flex items-center gap-1.5">
             <i class="fa-solid fa-chart-pie"></i>
-            <span>Laporan</span>
+            <span>Reports</span>
           </a>
           <button type="button" id="btn-back-superadmin" onclick="switchScreen('superadmin-hub')" class="hidden px-3.5 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-xs transition flex items-center gap-1.5">
             <i class="fa-solid fa-crown"></i>
             <span>Super Admin</span>
-          </button>
-          <button type="button" onclick="toggleLeaderboardModal()" class="px-3.5 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-xs transition flex items-center gap-1.5">
-            <i class="fa-solid fa-trophy"></i>
-            <span>Leaderboard</span>
           </button>
           <button type="button" onclick="logoutSession()" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs transition flex items-center gap-1.5">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -584,80 +587,79 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <!-- Greeting Hero -->
       <div class="max-w-2xl mb-8 sm:mb-10">
-        <p class="text-sm font-medium text-sky-600 mb-1">Portal Pembelajaran Matematik Kejuruteraan</p>
         <h1 id="landing-welcome-title" class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-          Hai, Selamat Datang!
+          Hi, Welcome!
         </h1>
         <p class="text-sm sm:text-base text-slate-500 mt-2 leading-relaxed">
-          Pilih menu di bawah untuk memulakan sesi pembelajaran anda. Semua modul dan koleksi bahan kini boleh diakses terus mengikut kategori.
+          Select a menu below to start your learning session. All modules and resource collections are now directly accessible by category.
         </p>
       </div>
 
-      <!-- 3 Vibrant Pastel Menu Cards: Bahan Pengajaran (Biru) | Latihan (Kuning) | Koleksi Soalan Past Year (Soft Red) -->
+      <!-- 3 Vibrant Pastel Menu Cards: Learning Materials (Blue) | Arena (Yellow) | Past Year Question Bank (Soft Red) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         
-        <!-- MENU 1: BAHAN PENGAJARAN -> ./bahan-pengajaran/?mode=student -->
+        <!-- MENU 1: LEARNING MATERIALS -> ./bahan-pengajaran/?mode=student -->
         <a href="./bahan-pengajaran/?mode=student" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-sky-50/90 border border-sky-200/80 hover:bg-sky-100/70 hover:shadow-md transition flex flex-col justify-between min-h-[210px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-sky-200/80 text-sky-700 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 transition-transform">
               <i class="fa-solid fa-book-open"></i>
             </div>
             <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
-              Aktif
+              Active
             </span>
           </div>
 
           <div class="mt-6">
             <div class="flex items-center justify-between">
-              <h2 class="text-xl font-bold text-slate-800 group-hover:text-sky-700 transition-colors">Bahan Pengajaran</h2>
+              <h2 class="text-xl font-bold text-slate-800 group-hover:text-sky-700 transition-colors">Learning Materials</h2>
               <i class="fa-solid fa-arrow-right text-sky-600 group-hover:translate-x-1 transition"></i>
             </div>
             <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Rujukan nota kuliah, video pembelajaran dan latihan topikal mengikut modul.
+              Reference lecture notes, learning videos, and topical exercises by module.
             </p>
           </div>
         </a>
 
-        <!-- MENU 2: LATIHAN -> ./latihan/?mode=student -->
+        <!-- MENU 2: ARENA -> ./latihan/?mode=student -->
         <a href="./latihan/?mode=student" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-amber-100/85 hover:bg-amber-100 border-2 border-amber-300 hover:border-amber-400 transition-all duration-200 flex flex-col justify-between min-h-[210px] shadow-sm hover:shadow-md cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-amber-300/80 text-amber-900 flex items-center justify-center text-xl group-hover:scale-105 transition">
               <i class="fa-solid fa-gamepad"></i>
             </div>
             <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-300 text-amber-950">
-              Aktif
+              Active
             </span>
           </div>
 
           <div class="mt-6">
             <div class="flex items-center justify-between">
-              <h2 class="text-xl font-bold text-slate-900">Latihan</h2>
+              <h2 class="text-xl font-bold text-slate-900">Arena</h2>
               <i class="fa-solid fa-arrow-right text-amber-800 group-hover:translate-x-1 transition"></i>
             </div>
             <p class="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed">
-              Mathematical Operations Hub, latihan topikal &amp; simulasi permainan interaktif.
+              Challenge yourself, upgrade your rank from Cadet to Grandmaster in our missions, and dominate the leaderboard!
             </p>
           </div>
         </a>
 
-        <!-- MENU 3: KOLEKSI SOALAN PAST YEAR -> ./past-year/?mode=student -->
+        <!-- MENU 3: PAST YEAR QUESTION BANK -> ./past-year/?mode=student -->
         <a href="./past-year/?mode=student" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-rose-50/90 border border-rose-200/80 hover:bg-rose-100/70 hover:shadow-md transition flex flex-col justify-between min-h-[210px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-rose-200/80 text-rose-700 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 transition-transform">
               <i class="fa-solid fa-file-lines"></i>
             </div>
             <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
-              Aktif
+              Active
             </span>
           </div>
 
           <div class="mt-6">
             <div class="flex items-center justify-between">
-              <h2 class="text-xl font-bold text-slate-800 group-hover:text-rose-700 transition-colors">Koleksi Soalan Past Year</h2>
+              <h2 class="text-xl font-bold text-slate-800 group-hover:text-rose-700 transition-colors">Past Year Question Bank</h2>
               <i class="fa-solid fa-arrow-right text-rose-600 group-hover:translate-x-1 transition"></i>
             </div>
             <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Himpunan soalan Quiz, Tutorial, Test &amp; Peperiksaan Akhir sesi lepas.
+              Collection of past session Quiz, Tutorial, Test &amp; Final Exam papers.
             </p>
           </div>
         </a>
@@ -740,7 +742,12 @@
       selectIds.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.innerHTML = `<option value="">-- Pilih Politeknik --</option>`;
+        el.innerHTML = `<option value="">-- Select Polytechnic --</option>`;
+
+        const otherOpt = document.createElement('option');
+        otherOpt.value = 'OTHERS';
+        otherOpt.textContent = 'Other (Please Specify)';
+        el.appendChild(otherOpt);
 
         POLYTECHNIC_LIST.forEach(poly => {
           const opt = document.createElement('option');
@@ -748,11 +755,6 @@
           opt.textContent = poly;
           el.appendChild(opt);
         });
-
-        const otherOpt = document.createElement('option');
-        otherOpt.value = 'OTHERS';
-        otherOpt.textContent = 'Lain-lain / Others (Sila Nyatakan)';
-        el.appendChild(otherOpt);
       });
     }
 
@@ -760,8 +762,21 @@
       const sel = document.getElementById(selectId);
       const wrap = document.getElementById(wrapperId);
       if (!sel || !wrap) return;
-      if (sel.value === 'OTHERS') wrap.classList.remove('hidden');
-      else wrap.classList.add('hidden');
+      const input = wrap.querySelector('input');
+
+      if (sel.value === 'OTHERS') {
+        wrap.classList.remove('hidden');
+        if (input) {
+          input.required = true;
+          input.focus();
+        }
+      } else {
+        wrap.classList.add('hidden');
+        if (input) {
+          input.required = false;
+          input.value = '';
+        }
+      }
     }
 
     function getSelectedInstitution(selectId, otherInputId) {
@@ -774,7 +789,7 @@
     }
 
     function loadLocalStorageState() {
-      // Padam rekod sampel lama sekali sahaja apabila bertukar ke Cloud Backend baharu
+      // Clear old sample records once when switching to the new Cloud Backend
       if (!localStorage.getItem('matheureka_cloud_purged_v1')) {
         localStorage.removeItem('matheureka_results_v1');
         localStorage.setItem('matheureka_cloud_purged_v1', 'true');
@@ -980,7 +995,7 @@
       const section = document.getElementById('stu-section').value.trim().toUpperCase();
 
       if (!name || !regNo || !institution || !section) {
-        showToast('Sila lengkapkan semua maklumat pelajar termasuk No. Pendaftaran.', 'warning');
+        showToast('Please complete all student details including Registration No. and Institution.', 'warning');
         return;
       }
 
@@ -1024,7 +1039,7 @@
       const password = document.getElementById('adm-login-password').value;
 
       if (!email || !password) {
-        showToast('Sila masukkan emel dan kata laluan.', 'warning');
+        showToast('Please enter your email and password.', 'warning');
         return;
       }
 
@@ -1050,24 +1065,24 @@
 
       const record = adminsList.find(a => (a.email || '').toLowerCase() === email);
       if (!record) {
-        showToast('Emel tiada dalam rekod. Sila lengkapkan borang pendaftaran.', 'info');
+        showToast('Email not found in records. Please complete the registration form.', 'info');
         document.getElementById('adm-reg-email').value = email;
         switchAdminSubView('register');
         return;
       }
 
       if (record.password !== password) {
-        showToast('Kata laluan tidak sah. Sila cuba lagi atau mohon reset kata laluan.', 'error');
+        showToast('Invalid password. Please try again or request a password reset.', 'error');
         return;
       }
 
       if (record.status === 'Pending') {
-        showToast('Akaun anda masih menunggu kelulusan & penetapan peranan oleh Super Admin.', 'warning');
+        showToast('Your account is still awaiting approval and role assignment by Super Admin.', 'warning');
         return;
       }
 
       if (record.status === 'Rejected') {
-        showToast('Permohonan akaun anda telah ditolak oleh Super Admin.', 'error');
+        showToast('Your account application has been rejected by Super Admin.', 'error');
         return;
       }
 
@@ -1099,17 +1114,17 @@
       const confirmPass = document.getElementById('adm-reg-confirm').value;
 
       if (!name || !institution || !email || !password) {
-        showToast('Sila lengkapkan semua ruangan pendaftaran.', 'warning');
+        showToast('Please complete all registration fields.', 'warning');
         return;
       }
 
       if (!email.includes('.edu')) {
-        showToast('Pendaftaran hanya dibenarkan menggunakan emel rasmi (.edu / .edu.my).', 'error');
+        showToast('Registration is only permitted using an official institutional email (.edu / .edu.my).', 'error');
         return;
       }
 
       if (password !== confirmPass) {
-        showToast('Password dan Sahkan Password tidak sepadan.', 'error');
+        showToast('Password and Confirm Password do not match.', 'error');
         return;
       }
 
@@ -1144,7 +1159,7 @@
         })
       }).catch(err => console.error(err));
 
-      showToast('Pendaftaran berjaya dihantar! Menunggu kelulusan Super Admin.', 'success');
+      showToast('Registration submitted successfully! Awaiting Super Admin approval.', 'success');
       document.getElementById('adm-login-email').value = email;
       document.getElementById('adm-login-password').value = '';
       switchAdminSubView('login');
@@ -1157,13 +1172,13 @@
       const confirmPass = document.getElementById('adm-forgot-confirmpass').value;
 
       if (newPassword !== confirmPass) {
-        showToast('Kata laluan baharu dan pengesahan tidak sepadan.', 'error');
+        showToast('New password and confirmation do not match.', 'error');
         return;
       }
 
       const idx = adminsList.findIndex(a => (a.email || '').toLowerCase() === email);
       if (idx === -1) {
-        showToast('Emel ini tidak ditemui dalam senarai berdaftar.', 'error');
+        showToast('This email was not found in the registered list.', 'error');
         return;
       }
 
@@ -1178,7 +1193,7 @@
         body: JSON.stringify({ action: 'request_password_reset', email, newPassword })
       }).catch(err => console.error(err));
 
-      showToast('Permohonan reset kata laluan telah dihantar ke panel Super Admin.', 'success');
+      showToast('Password reset request has been sent to the Super Admin panel.', 'success');
       switchAdminSubView('login');
     }
 
@@ -1193,7 +1208,7 @@
 
       document.getElementById('staff-hub-role-badge').textContent = roleUpper;
       document.getElementById('staff-hub-user-meta').textContent = `${currentUser.name} • ${currentUser.institution}`;
-      document.getElementById('staff-welcome-title').textContent = `Selamat Datang, ${currentUser.name}!`;
+      document.getElementById('staff-welcome-title').textContent = `Welcome, ${currentUser.name}!`;
 
       const adminGamesCard = document.getElementById('card-admin-games');
       const cardsGrid = document.getElementById('staff-cards-grid');
@@ -1229,11 +1244,11 @@
             adminsList = data.admins;
             saveAdminsToLocal();
             renderSuperAdminList();
-            if (notify) showToast('Senarai Admin berjaya disegerakkan dari Google Sheet.', 'success');
+            if (notify) showToast('Admin list synced successfully from Google Sheet.', 'success');
           }
         })
         .catch(() => {
-          if (notify) showToast('Menggunakan data tempatan (Offline/CORS mode).', 'info');
+          if (notify) showToast('Using local data (Offline/CORS mode).', 'info');
         });
     }
 
@@ -1242,13 +1257,13 @@
       const countBadge = document.getElementById('superadmin-count-badge');
       if (!container) return;
 
-      if (countBadge) countBadge.textContent = `${adminsList.length} Rekod`;
+      if (countBadge) countBadge.textContent = `${adminsList.length} Records`;
       container.innerHTML = '';
 
       if (adminsList.length === 0) {
         container.innerHTML = `
           <div class="p-8 rounded-2xl bg-factory-bg border border-factory-border text-center text-xs font-mono text-slate-400">
-            Tiada permohonan pendaftaran Educator/Admin buat masa ini.
+            No Educator/Admin registration requests at the moment.
           </div>
         `;
         return;
@@ -1266,15 +1281,15 @@
           ? `
             <div class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="text-xs font-mono text-amber-200">
-                <span class="font-bold text-amber-400">PERMOHONAN RESET PASSWORD:</span>
-                Kata laluan baharu diminta (<span class="underline">${escapeHtml(item.pendingPassword || '••••••')}</span>)
+                <span class="font-bold text-amber-400">PASSWORD RESET REQUEST:</span>
+                New password requested (<span class="underline">${escapeHtml(item.pendingPassword || '••••••')}</span>)
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="handlePasswordResetDecision(${index}, true)" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-tech font-bold text-[11px]">
                   RESET PASSWORD
                 </button>
                 <button type="button" onclick="handlePasswordResetDecision(${index}, false)" class="px-3 py-1.5 rounded-lg bg-factory-bg border border-factory-border text-slate-300 font-tech font-bold text-[11px]">
-                  BATAL RESET
+                  CANCEL RESET
                 </button>
               </div>
             </div>
@@ -1292,7 +1307,7 @@
                   ${escapeHtml(item.status || 'Pending')}
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/15 text-factory-cyan border border-cyan-500/40">
-                  Peranan: ${escapeHtml(item.assignedRole || 'Educator')}
+                  Role: ${escapeHtml(item.assignedRole || 'Educator')}
                 </span>
               </div>
               <div class="text-xs font-mono text-slate-400">${escapeHtml(item.email)} • ${escapeHtml(item.institution)}</div>
@@ -1300,8 +1315,8 @@
 
             <div class="flex flex-wrap items-center gap-2">
               <select id="sa-role-select-${index}" class="bg-factory-panel border border-factory-border rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
-                <option value="Educator" ${item.assignedRole === 'Educator' ? 'selected' : ''}>Peranan: Educator</option>
-                <option value="Admin" ${item.assignedRole === 'Admin' ? 'selected' : ''}>Peranan: Admin</option>
+                <option value="Educator" ${item.assignedRole === 'Educator' ? 'selected' : ''}>Role: Educator</option>
+                <option value="Admin" ${item.assignedRole === 'Admin' ? 'selected' : ''}>Role: Admin</option>
               </select>
 
               <button type="button" onclick="updateAdminApproval(${index}, 'Approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 hover:bg-emerald-500/30 text-emerald-300 font-tech font-bold text-xs transition">
@@ -1336,7 +1351,7 @@
         body: JSON.stringify({ action: 'update_admin_status', email: item.email, assignedRole, status })
       }).catch(err => console.error(err));
 
-      showToast(`Akaun ${item.name} dikemas kini (${status} • ${assignedRole}).`, 'success');
+      showToast(`Account for ${item.name} updated (${status} • ${assignedRole}).`, 'success');
     }
 
     function handlePasswordResetDecision(index, approve) {
@@ -1363,8 +1378,8 @@
 
       showToast(
         approve
-          ? `Kata laluan baharu untuk ${item.email} telah diaktifkan.`
-          : `Permohonan reset kata laluan untuk ${item.email} dibatalkan.`,
+          ? `New password for ${item.email} has been activated.`
+          : `Password reset request for ${item.email} has been cancelled.`,
         approve ? 'success' : 'info'
       );
     }
@@ -1377,7 +1392,7 @@
 
       document.getElementById('hub-role-badge').textContent = (currentUser.role || 'STUDENT').toUpperCase();
       document.getElementById('hub-user-meta').textContent = `${currentUser.name}${currentUser.noPendaftaran ? ' (' + currentUser.noPendaftaran + ')' : ''} • ${currentUser.institution} (${currentUser.section})`;
-      document.getElementById('landing-welcome-title').textContent = `Hai, ${currentUser.name}!`;
+      document.getElementById('landing-welcome-title').textContent = `Hi, ${currentUser.name}!`;
 
       const btnBackStaff = document.getElementById('btn-back-staff-hub');
       const btnBackEd = document.getElementById('btn-back-educator');
@@ -1426,7 +1441,7 @@
 
       list.innerHTML = '';
       if (sorted.length === 0) {
-        list.innerHTML = `<p class="text-xs font-mono text-slate-400 text-center py-6">Tiada rekod skor lagi.</p>`;
+        list.innerHTML = `<p class="text-xs font-mono text-slate-400 text-center py-6">No score records yet.</p>`;
         return;
       }
 
@@ -1462,8 +1477,10 @@
       localStorage.removeItem('matheureka_student_inst');
       localStorage.removeItem('matheureka_student_section');
       switchScreen('auth-hub');
-      showToast('Anda telah berjaya log keluar.', 'info');
+      showToast('You have successfully logged out.', 'info');
     }
+
+    populatePolytechnicSelects();
 
     window.onload = function () {
       populatePolytechnicSelects();
