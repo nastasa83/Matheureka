@@ -915,13 +915,14 @@
             </div>
           </div>
 
-          <p style="font-size: 0.82rem; color: var(--neon-cyan); margin-bottom: 16px; font-weight: 600;">
-            ☁️ Rekod jumlah soalan betul &amp; masa telah disimpan ke Laporan MATHEUREKA.
-          </p>
+          <div id="failCopyFeedback" class="feedback-banner success" style="margin-bottom: 12px; text-align: center;"></div>
 
           <div class="action-row" style="justify-content: center;">
             <button type="button" class="btn-primary btn-danger" id="retryBtn" style="flex: 1;" onclick="startNextAttempt()">
               🔄 START ATTEMPT #2 / 5
+            </button>
+            <button type="button" class="btn-primary btn-secondary" style="flex: 1;" onclick="copyResultReceipt()">
+              📋 Copy Record
             </button>
             <button type="button" class="btn-primary btn-secondary" id="failFinishBtn" style="flex: 1;" onclick="finishSessionToStart()">
               ✅ Finish Session
@@ -962,9 +963,7 @@
           </div>
         </div>
 
-        <p id="syncStatus" style="text-align: center; font-size: 0.82rem; color: var(--neon-cyan); margin-bottom: 10px; font-weight: 600;">
-          ☁️ Rekod jumlah soalan betul &amp; tempoh masa telah dihantar ke Laporan MATHEUREKA.
-        </p>
+        <p id="syncStatus" style="display: none; text-align: center; font-size: 0.82rem; color: var(--neon-cyan); margin-bottom: 10px; font-weight: 600;"></p>
 
         <div id="copyFeedback" class="feedback-banner success" style="margin-bottom: 12px; text-align: center;"></div>
 
@@ -974,6 +973,9 @@
           </button>
           <button type="button" class="btn-primary btn-secondary" style="flex: 1;" onclick="copyResultReceipt()">
             📋 Copy Record
+          </button>
+          <button type="button" class="btn-primary btn-secondary" style="flex: 1;" onclick="finishSessionToStart()">
+            ✅ Finish Session
           </button>
         </div>
       </section>
@@ -1272,6 +1274,7 @@
     let currentSet = null;
     let usedSetIndices = [];
     let secondsElapsed = 0;
+    let lastRunTimeFormatted = "00:00";
     let timerInterval = null;
     let doorTransitionTimer = null;
     let pendingAfterDoorCallback = null;
@@ -1492,7 +1495,13 @@
     function finishSessionToStart() {
       clearTimeout(doorTransitionTimer);
       pauseTimer();
-      showScreen("startScreen");
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.closePopupViewer === "function") {
+          window.parent.closePopupViewer();
+          return;
+        }
+      } catch (e) {}
+      window.location.href = "../latihan/";
     }
 
     function resetFullSession() {
@@ -1712,6 +1721,7 @@
         const accuracyPct = Math.round((correctCount / totalQuestionsCount) * 100);
         const finalScore = correctCount * 200;
         const durationFormatted = formatTime(secondsElapsed);
+        lastRunTimeFormatted = durationFormatted;
 
         recordLimitGameResult(finalScore, accuracyPct, correctCount, totalQuestionsCount, durationFormatted, false);
 
@@ -1720,6 +1730,7 @@
           document.getElementById("failTime").textContent = durationFormatted;
           document.getElementById("failAttempt").textContent = `Attempt #${attemptCount} / ${MAX_ATTEMPTS}`;
           document.getElementById("failScore").textContent = `${finalScore} PTS (SET #0${currentSet.id})`;
+          document.getElementById("failCopyFeedback").style.display = "none";
 
           const retryBtn = document.getElementById("retryBtn");
           if (attemptCount < MAX_ATTEMPTS) {
@@ -1748,6 +1759,7 @@
         const speedBonus = (correctCount === totalQuestionsCount && secondsElapsed < 180) ? 150 : 0;
         const finalScore = (correctCount * 200) + (lives * 100) + speedBonus;
         const durationFormatted = formatTime(secondsElapsed);
+        lastRunTimeFormatted = durationFormatted;
 
         recordLimitGameResult(finalScore, accuracyPct, correctCount, totalQuestionsCount, durationFormatted, true);
 
@@ -1762,13 +1774,15 @@
             document.getElementById("copyFeedback").style.display = "none";
 
             const nextBtn = document.getElementById("winNextAttemptBtn");
+            const syncEl = document.getElementById("syncStatus");
             if (attemptCount < MAX_ATTEMPTS) {
               nextBtn.style.display = "inline-flex";
               nextBtn.textContent = `🔄 Next Attempt (Attempt #${attemptCount + 1}/${MAX_ATTEMPTS})`;
+              syncEl.style.display = "none";
             } else {
               nextBtn.style.display = "none";
-              document.getElementById("syncStatus").textContent =
-                "🏁 Kesemua 5 set soalan telah dicuba! Rekod telah disimpan ke Laporan MATHEUREKA.";
+              syncEl.style.display = "block";
+              syncEl.textContent = "🏁 All 5 question sets have been attempted!";
             }
             showScreen("winScreen");
           });
@@ -1811,7 +1825,7 @@
 
     // Copy completion receipt to clipboard using execCommand
     function copyResultReceipt() {
-      const timeText = document.getElementById("resTime").textContent;
+      const timeText = lastRunTimeFormatted || formatTime(secondsElapsed);
       const summaryText = `🏆 MATHEUREKA: ESCAPE ROOM LIMIT MISSION\nStudent: ${studentName}\nAttempt: #${attemptCount} / ${MAX_ATTEMPTS} (SET #0${currentSet.id})\nQuestions Solved: ${correctCount} / 7\nTime Taken: ${timeText}`;
 
       const tempInput = document.createElement("textarea");
@@ -1821,9 +1835,13 @@
       document.execCommand("copy");
       document.body.removeChild(tempInput);
 
-      const copyBanner = document.getElementById("copyFeedback");
-      copyBanner.style.display = "block";
-      copyBanner.textContent = "📋 Result receipt copied! Ready to paste and submit.";
+      ["copyFeedback", "failCopyFeedback"].forEach(id => {
+        const banner = document.getElementById(id);
+        if (banner) {
+          banner.style.display = "block";
+          banner.textContent = "📋 Record copied! Ready to paste and submit.";
+        }
+      });
     }
 
     /* =========================================================================
