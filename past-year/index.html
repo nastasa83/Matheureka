@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATHEUREKA | Koleksi Soalan Past Year</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    .tri-accent-bar {
+      background: linear-gradient(90deg, #ec4899 0%, #3b82f6 50%, #eab308 100%);
+    }
+    .card-hover {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-slate-900">
+
+  <!-- Top 3-Color Accent Line (Pink, Blue, Yellow) -->
+  <div class="h-1.5 w-full tri-accent-bar"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Back Link -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <a href="../"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-700 transition">
+          <i class="fa-solid fa-arrow-left text-blue-600"></i>
+          <span>Kembali ke Paparan Sebelum</span>
+        </a>
+
+        <div class="h-7 w-[1px] bg-slate-200 hidden sm:block"></div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl text-slate-900">
+              MATH<span class="text-blue-600">EUREKA</span>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-100 text-pink-700 border border-pink-200">
+              PAST YEAR
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500">Koleksi Soalan Past Year • Numerical Analysis</p>
+        </div>
+      </div>
+
+      <!-- Role Switcher (TERSEMBUNYI UNTUK STUDENT - Hanya muncul untuk Educator / Admin / Super Admin) -->
+      <div id="staffRoleContainer" class="hidden flex items-center gap-2">
+        <span id="assignedRoleBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+          <i class="fa-solid fa-user-shield text-amber-600"></i>
+          <span id="assignedRoleText">Peranan: Admin</span>
+        </span>
+
+        <div class="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200">
+          <button type="button" id="btnStudentMode" onclick="switchViewMode('student')"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>Student View</span>
+          </button>
+          <button type="button" id="btnStaffMode" onclick="switchViewMode('staff')"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <i class="fa-solid fa-chalkboard-user"></i>
+            <span>Educator / Admin</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-8">
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-blue-50/70 via-white to-pink-50/70 p-6 sm:p-8 shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-2xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
+            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+            <span>Engineering Mathematics Hub • Arkib Rasmi</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            Koleksi Soalan <span class="text-pink-600">Past Year</span> &amp; <span class="text-blue-600">Skema Jawapan</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Pilih kategori penilaian di bawah (<span class="font-semibold text-blue-700">Quiz</span>,
+            <span class="font-semibold text-pink-700">Test</span>,
+            <span class="font-semibold text-amber-700">Tutorial</span>,
+            <span class="font-semibold text-slate-800">Final Exam</span> atau
+            <span class="font-semibold text-blue-700">Answer</span>) untuk melihat senarai dokumen mengikut sesi akademik dan buka pratonton PDF terus di skrin.
+          </p>
+        </div>
+
+        <!-- Summary Counters -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div class="bg-white rounded-2xl border border-blue-200/80 px-4 py-3.5 text-center shadow-2xs">
+            <div id="statTotalSoalan" class="text-2xl sm:text-3xl font-extrabold text-blue-600">0</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Set Soalan</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-pink-200/80 px-4 py-3.5 text-center shadow-2xs">
+            <div id="statTotalAnswer" class="text-2xl sm:text-3xl font-extrabold text-pink-600">0</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Skema Jawapan</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-amber-200/80 px-4 py-3.5 text-center shadow-2xs">
+            <div id="statTotalSesi" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Sesi Akademik</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Educator / Admin Action Bar (Hidden by default) -->
+    <section id="staffActionBar" class="hidden rounded-3xl border-2 border-dashed border-blue-300 bg-blue-50/50 p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-600 text-white">PANEL EDUCATOR / ADMIN</span>
+            <span id="panelRoleIndicator" class="text-xs font-semibold text-slate-600">Akses Pengurusan Dokumen</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Muat naik fail PDF soalan dan skema jawapan mengikut jenis penilaian, sesi akademik &amp; politeknik, atau tambah menu kategori baharu.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="openAddCategoryModal()"
+            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-2xs">
+            <i class="fa-solid fa-folder-plus"></i>
+            <span>+ Tambah Menu</span>
+          </button>
+          <button type="button" onclick="openUploadModal()"
+            class="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-xs">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>+ Muat Naik Soalan / Jawapan</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Selection Grid -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-6 rounded-full tri-accent-bar"></span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Pilih Kategori Penilaian</h2>
+        </div>
+        <button type="button" onclick="selectCategory('ALL')"
+          class="text-xs sm:text-sm font-bold text-blue-600 hover:text-pink-600 transition">
+          Papar Semua Kategori →
+        </button>
+      </div>
+
+      <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Document List Section -->
+    <section class="bg-slate-50/70 rounded-3xl border border-slate-200/90 p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span id="activeCategoryBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 mb-1.5">
+            SEMUA KATEGORI
+          </span>
+          <h3 id="listSectionTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">
+            Senarai Dokumen Mengikut Sesi Akademik
+          </h3>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filterPoly" onchange="renderDocuments()"
+            class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[210px]">
+            <option value="ALL">Semua Politeknik</option>
+          </select>
+
+          <select id="filterSesi" onchange="renderDocuments()"
+            class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Semua Sesi</option>
+          </select>
+
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="searchInput" oninput="renderDocuments()" placeholder="Cari tajuk atau sesi..."
+              class="pl-9 pr-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-500 w-44 sm:w-52" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Cards Container -->
+      <div id="documentsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© 2026 <span class="font-bold text-slate-700">MATHEUREKA</span> • Engineering Mathematics Hub</p>
+      <p>Portal Koleksi Soalan Past Year • Numerical Analysis</p>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: PDF VIEWER POPUP -->
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-5xl h-[88vh] rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-pdf"></i>
+          </div>
+          <div>
+            <h4 id="pdfModalTitle" class="font-extrabold text-sm sm:text-base text-slate-900">Paparan Dokumen PDF</h4>
+            <p id="pdfModalSubtitle" class="text-xs text-slate-500">Sesi Akademik</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="pdfSwitchTabs" class="inline-flex p-1 rounded-xl bg-white border border-slate-200">
+            <button type="button" id="tabViewSoalan" onclick="switchPdfTab('soalan')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">
+              Soalan (PDF)
+            </button>
+            <button type="button" id="tabViewAnswer" onclick="switchPdfTab('answer')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Jawapan (PDF)
+            </button>
+          </div>
+
+          <a id="pdfExternalLink" href="#" target="_blank" rel="noopener"
+            class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-up-right-from-square"></i>
+            <span class="hidden sm:inline">Tab Baharu</span>
+          </a>
+
+          <button type="button" onclick="closePdfModal()"
+            class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body (PDF Frame) -->
+      <div class="flex-1 bg-slate-100 relative">
+        <iframe id="pdfIframe" src="" class="w-full h-full border-0" title="Pratonton PDF"></iframe>
+        <div id="pdfEmptyNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-white">
+          <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-3">
+            <i class="fa-solid fa-file-circle-exclamation"></i>
+          </div>
+          <h5 class="font-bold text-slate-900 text-base">Fail PDF Belum Dimuat Naik</h5>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1">
+            Skema jawapan atau kertas soalan bagi bahagian ini belum dimuat naik oleh Educator / Admin.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EDUCATOR / ADMIN UPLOAD & EDIT DOCUMENT -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="h-1.5 w-full tri-accent-bar"></div>
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h4 id="uploadModalHeading" class="font-extrabold text-lg text-slate-900">Muat Naik Dokumen Past Year</h4>
+          <p class="text-xs text-slate-500">Isi maklumat penilaian dan muat naik fail format PDF.</p>
+        </div>
+        <button type="button" onclick="closeUploadModal()"
+          class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="uploadForm" onsubmit="handleDocumentUpload(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Type of Assessment -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Type of Assessment <span class="text-pink-600">*</span>
+            </label>
+            <select id="inputAssessment" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- Sesi Akademik -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Sesi <span class="text-pink-600">*</span>
+              </label>
+              <button type="button" onclick="document.getElementById('inputSesi').value='Sesi I:2026/2027'"
+                class="text-[11px] font-bold text-blue-600 hover:underline">
+                Sesi I:2026/2027
+              </button>
+            </div>
+            <input type="text" id="inputSesi" required placeholder="cth: Sesi I:2026/2027"
+              pattern="^Sesi\s+(I|II|III|[1-3]):\d{4}\/\d{4}$"
+              title="Gunakan format tepat seperti Sesi I:2026/2027"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Politeknik / Institusi -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Politeknik / Institusi <span class="text-pink-600">*</span>
+          </label>
+          <select id="inputPoly" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Tajuk Tambahan -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Tajuk / Catatan Ringkas (Pilihan)
+          </label>
+          <input type="text" id="inputTitle" placeholder="cth: Quiz 1 - Root Finding & Interpolation"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <!-- Fail Soalan (PDF) -->
+        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200">
+          <label class="block text-xs font-bold text-blue-900 mb-1">
+            Fail Soalan (Format PDF) <span id="soalanReqStar" class="text-pink-600">*</span>
+          </label>
+          <input type="file" id="inputSoalanPdf" accept="application/pdf,.pdf" required
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
+          <p id="editSoalanHint" class="hidden text-[11px] text-blue-700 mt-1.5 font-medium">Biarkan kosong jika kekalkan fail PDF soalan sedia ada.</p>
+        </div>
+
+        <!-- Fail Answer (PDF) -->
+        <div class="p-3.5 rounded-2xl bg-pink-50/70 border border-pink-200">
+          <label class="block text-xs font-bold text-pink-900 mb-1">
+            Fail Answer / Skema Jawapan (Format PDF - Pilihan)
+          </label>
+          <input type="file" id="inputAnswerPdf" accept="application/pdf,.pdf"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-600 file:text-white hover:file:bg-pink-700 cursor-pointer" />
+          <p id="editAnswerHint" class="hidden text-[11px] text-pink-700 mt-1.5 font-medium">Biarkan kosong jika kekalkan fail PDF jawapan sedia ada.</p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeUploadModal()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+            Batal
+          </button>
+          <button type="submit" id="btnSubmitDoc"
+            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition shadow-xs">
+            Simpan &amp; Terbitkan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD NEW MENU CATEGORY -->
+  <div id="addCategoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="h-1.5 w-full tri-accent-bar"></div>
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h4 class="font-extrabold text-lg text-slate-900">Tambah Menu Penilaian Baharu</h4>
+        <button type="button" onclick="closeAddCategoryModal()"
+          class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAddCategory(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Nama Menu / Kategori <span class="text-pink-600">*</span>
+          </label>
+          <input type="text" id="newCatName" required placeholder="cth: LAB TEST atau ASSIGNMENT"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Keterangan Ringkas <span class="text-pink-600">*</span>
+          </label>
+          <input type="text" id="newCatDesc" required placeholder="cth: Penilaian amali pengaturcaraan berangka."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Tema Warna Kad
+          </label>
+          <select id="newCatColor"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800">
+            <option value="blue">Biru (Blue)</option>
+            <option value="pink">Merah Jambu (Pink)</option>
+            <option value="amber">Kuning (Yellow)</option>
+          </select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddCategoryModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm">Batal</button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs sm:text-sm">Tambah Menu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const POLYS = [
+      "Umum / Semua Politeknik",
+      "Politeknik Ungku Omar (PUO)", "Politeknik Sultan Haji Ahmad Shah (POLISAS)",
+      "Politeknik Sultan Abdul Halim Muadzam Shah (POLIMAS)", "Politeknik Kota Bharu (PKB)",
+      "Politeknik Kuching Sarawak (PKS)", "Politeknik Port Dickson (POLIPD)",
+      "Politeknik Kota Kinabalu (PKK)", "Politeknik Sultan Salahuddin Abdul Aziz Shah (PSA)",
+      "Politeknik Ibrahim Sultan (PIS)", "Politeknik Seberang Perai (PSP)",
+      "Politeknik Melaka (PMK)", "Politeknik Kuala Terengganu (PKT)",
+      "Politeknik Sultan Mizan Zainal Abidin (PSMZA)", "Politeknik Merlimau (PMM)",
+      "Politeknik Sultan Azlan Shah (PSAS)", "Politeknik Tuanku Sultanah Bahiyah (PTSB)",
+      "Politeknik Sultan Idris Shah (PSIS)", "Politeknik Tuanku Syed Sirajuddin (PTSS)",
+      "Politeknik Muadzam Shah (PMS)", "Politeknik Mukah Sarawak (PMU)",
+      "Politeknik Balik Pulau (PBU)", "Politeknik Jeli (PJK)", "Politeknik Nilai (PNS)",
+      "Politeknik Banting (PBS)", "Politeknik Mersing (PMJ)", "Politeknik Hulu Terengganu (PHT)",
+      "Politeknik Sandakan (PSS)", "Politeknik Metro Kuala Lumpur (PMKL)",
+      "Politeknik Metro Kuantan (PMKU)", "Politeknik Metro Johor Bahru (PMJB)",
+      "Politeknik Metro Betong (PMBS)", "Politeknik Metro Tasek Gelugor (PMTG)",
+      "Politeknik Tun Syed Nasir Syed Ismail (PTSN)", "Politeknik Besut (PBT)",
+      "Politeknik Bagan Datuk (PBD)", "Politeknik Tawau (PTS)"
+    ];
+
+    // =========================================================================
+    // 1. SEMAKAN PERANAN & MOD HALAMAN (STUDENT VS EDUCATOR / ADMIN)
+    // =========================================================================
+    function getAuthorizedStaffRole() {
+      const rawRole = (
+        localStorage.getItem('matheureka_role') ||
+        sessionStorage.getItem('matheureka_role') ||
+        ''
+      ).toLowerCase().trim();
+
+      if (rawRole === 'educator') return 'Educator';
+      if (rawRole === 'admin') return 'Admin';
+      if (rawRole === 'superadmin' || rawRole === 'super admin') return 'Super Admin';
+      return null;
+    }
+
+    const staffRole = getAuthorizedStaffRole();
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedMode = urlParams.get('mode');
+    let currentViewMode = 'student';
+    let editingDocId = null;
+
+    function populatePolyDropdowns() {
+      const inputPoly = document.getElementById('inputPoly');
+      const filterPoly = document.getElementById('filterPoly');
+      const staffInst = localStorage.getItem('matheureka_staff_inst') || '';
+
+      inputPoly.innerHTML = '';
+      filterPoly.innerHTML = '<option value="ALL">Semua Politeknik</option>';
+
+      POLYS.forEach(p => {
+        const opt1 = document.createElement('option');
+        opt1.value = p;
+        opt1.textContent = p;
+        if (p === staffInst) opt1.selected = true;
+        inputPoly.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = p;
+        opt2.textContent = p;
+        filterPoly.appendChild(opt2);
+      });
+    }
+
+    function initRoleAccess() {
+      const staffContainer = document.getElementById('staffRoleContainer');
+      const roleText = document.getElementById('assignedRoleText');
+      const panelRoleIndicator = document.getElementById('panelRoleIndicator');
+
+      if (staffRole) {
+        staffContainer.classList.remove('hidden');
+        roleText.textContent = `Peranan: ${staffRole}`;
+        panelRoleIndicator.textContent = `Log masuk sebagai ${staffRole} • Akses Pengurusan Dokumen`;
+
+        if (requestedMode === 'staff') {
+          switchViewMode('staff');
+        } else {
+          switchViewMode('student');
+        }
+      } else {
+        staffContainer.classList.add('hidden');
+        switchViewMode('student');
+      }
+    }
+
+    function switchViewMode(mode) {
+      if (mode === 'staff' && !staffRole) return;
+      currentViewMode = mode;
+
+      const btnStudent = document.getElementById('btnStudentMode');
+      const btnStaff = document.getElementById('btnStaffMode');
+      const staffBar = document.getElementById('staffActionBar');
+
+      if (mode === 'staff') {
+        btnStaff.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-pink-600 text-white shadow-xs';
+        btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        staffBar.classList.remove('hidden');
+      } else {
+        btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs';
+        btnStaff.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        staffBar.classList.add('hidden');
+      }
+      renderDocuments();
+    }
+
+    // =========================================================================
+    // 2. KATEGORI PENILAIAN & DATA DOKUMEN
+    // =========================================================================
+    const DEFAULT_CATEGORIES = [
+      { id: 'Quiz', name: 'QUIZ', desc: 'Kuiz pendek penilaian berterusan mengikut bab.', icon: 'fa-bolt', color: 'blue' },
+      { id: 'Test', name: 'TEST', desc: 'Ujian pertengahan semester (Mid-Term Test).', icon: 'fa-file-pen', color: 'pink' },
+      { id: 'Tutorial', name: 'TUTORIAL', desc: 'Set latihan tutorial mingguan & perbincangan.', icon: 'fa-chalkboard', color: 'amber' },
+      { id: 'Final Exam', name: 'FINAL EXAM', desc: 'Kertas peperiksaan akhir semester terdahulu.', icon: 'fa-graduation-cap', color: 'blue-pink' },
+      { id: 'Answer', name: 'ANSWER', desc: 'Himpunan semua skema jawapan rasmi (PDF).', icon: 'fa-circle-check', color: 'amber-blue' }
+    ];
+
+    let categories = JSON.parse(localStorage.getItem('matheureka_py_categories')) || DEFAULT_CATEGORIES;
+    let documentsData = JSON.parse(localStorage.getItem('matheureka_py_docs')) || [];
+    let selectedCategory = 'ALL';
+    let activePdfDoc = null;
+
+    function saveToLocal() {
+      localStorage.setItem('matheureka_py_categories', JSON.stringify(categories));
+      localStorage.setItem('matheureka_py_docs', JSON.stringify(documentsData));
+    }
+
+    // =========================================================================
+    // 3. PAPARAN KAD KATEGORI & STATISTIK
+    // =========================================================================
+    function getCategoryCardStyles(color, isSelected) {
+      const ring = isSelected ? 'ring-2 ring-offset-2 ring-slate-900' : '';
+      if (color === 'pink') {
+        return {
+          card: `bg-pink-50/70 border-pink-200 hover:bg-pink-50 ${ring}`,
+          iconBox: 'bg-pink-600 text-white',
+          badge: 'bg-white text-pink-700 border-pink-200'
+        };
+      }
+      if (color === 'amber') {
+        return {
+          card: `bg-amber-50/80 border-amber-200 hover:bg-amber-50 ${ring}`,
+          iconBox: 'bg-amber-400 text-slate-900',
+          badge: 'bg-white text-amber-800 border-amber-200'
+        };
+      }
+      if (color === 'blue-pink') {
+        return {
+          card: `bg-gradient-to-br from-blue-50/80 to-pink-50/80 border-pink-200 ${ring}`,
+          iconBox: 'bg-gradient-to-br from-blue-600 to-pink-600 text-white',
+          badge: 'bg-white text-slate-800 border-slate-200'
+        };
+      }
+      if (color === 'amber-blue') {
+        return {
+          card: `bg-gradient-to-br from-amber-50/80 to-blue-50/80 border-blue-200 ${ring}`,
+          iconBox: 'bg-gradient-to-br from-amber-400 to-blue-600 text-white',
+          badge: 'bg-white text-blue-800 border-blue-200'
+        };
+      }
+      return {
+        card: `bg-blue-50/70 border-blue-200 hover:bg-blue-50 ${ring}`,
+        iconBox: 'bg-blue-600 text-white',
+        badge: 'bg-white text-blue-700 border-blue-200'
+      };
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categoryGrid');
+      const selectAssessment = document.getElementById('inputAssessment');
+      grid.innerHTML = '';
+      selectAssessment.innerHTML = '';
+
+      categories.forEach(cat => {
+        const count = cat.id === 'Answer'
+          ? documentsData.filter(d => d.answerUrl).length
+          : documentsData.filter(d => d.assessment.toLowerCase() === cat.id.toLowerCase()).length;
+
+        const isSelected = selectedCategory.toLowerCase() === cat.id.toLowerCase();
+        const styles = getCategoryCardStyles(cat.color, isSelected);
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => selectCategory(cat.id);
+        card.className = `card-hover text-left p-5 rounded-3xl border ${styles.card} flex flex-col justify-between min-h-[168px]`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded-2xl ${styles.iconBox} flex items-center justify-center text-lg shadow-2xs">
+              <i class="fa-solid ${cat.icon}"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${styles.badge}">
+              ${count} Fail
+            </span>
+          </div>
+          <div class="mt-4">
+            <h3 class="font-extrabold text-base text-slate-900 tracking-tight">${cat.name}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${cat.desc}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        if (cat.id !== 'Answer') {
+          const opt = document.createElement('option');
+          opt.value = cat.id;
+          opt.textContent = cat.id;
+          selectAssessment.appendChild(opt);
+        }
+      });
+
+      const totalSoalan = documentsData.length;
+      const totalAnswer = documentsData.filter(d => d.answerUrl).length;
+      const uniqueSesi = new Set(documentsData.map(d => d.sesi)).size;
+
+      document.getElementById('statTotalSoalan').textContent = totalSoalan;
+      document.getElementById('statTotalAnswer').textContent = totalAnswer;
+      document.getElementById('statTotalSesi').textContent = uniqueSesi;
+    }
+
+    function updateSesiFilterOptions() {
+      const filterSesi = document.getElementById('filterSesi');
+      const currentVal = filterSesi.value;
+      const sessions = [...new Set(documentsData.map(d => d.sesi))];
+
+      filterSesi.innerHTML = '<option value="ALL">Semua Sesi</option>';
+      sessions.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        filterSesi.appendChild(opt);
+      });
+      if (sessions.includes(currentVal)) filterSesi.value = currentVal;
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      const badge = document.getElementById('activeCategoryBadge');
+      const title = document.getElementById('listSectionTitle');
+
+      if (catId === 'ALL') {
+        badge.textContent = 'SEMUA KATEGORI';
+        title.textContent = 'Senarai Semua Dokumen Mengikut Sesi Akademik';
+      } else if (catId === 'Answer') {
+        badge.textContent = 'KATEGORI: ANSWER (SKEMA JAWAPAN)';
+        title.textContent = 'Himpunan Skema Jawapan Rasmi (PDF)';
+      } else {
+        badge.textContent = `KATEGORI: ${catId.toUpperCase()}`;
+        title.textContent = `Senarai Dokumen ${catId} Mengikut Sesi`;
+      }
+
+      renderCategories();
+      renderDocuments();
+    }
+
+    // =========================================================================
+    // 4. PAPARAN SENARAI DOKUMEN
+    // =========================================================================
+    function renderDocuments() {
+      const container = document.getElementById('documentsContainer');
+      const polyFilter = document.getElementById('filterPoly').value;
+      const sesiFilter = document.getElementById('filterSesi').value;
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      let filtered = documentsData.filter(doc => {
+        if (selectedCategory === 'Answer') {
+          if (!doc.answerUrl) return false;
+        } else if (selectedCategory !== 'ALL') {
+          if (doc.assessment.toLowerCase() !== selectedCategory.toLowerCase()) return false;
+        }
+
+        if (polyFilter !== 'ALL' && (doc.poly || '') !== polyFilter) return false;
+        if (sesiFilter !== 'ALL' && doc.sesi !== sesiFilter) return false;
+
+        if (search) {
+          const hay = `${doc.assessment} ${doc.sesi} ${doc.poly || ''} ${doc.title || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3">
+              <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <h4 class="font-extrabold text-slate-800 text-base">Belum Ada Dokumen Dimuat Naik</h4>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1">
+              Tiada fail soalan atau jawapan direkodkan buat masa ini. Sila tunggu Educator / Admin memuat naik dokumen bagi sesi akademik.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(doc => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4';
+
+        const staffControls = (currentViewMode === 'staff' && staffRole)
+          ? `<div class="flex items-center gap-1.5 shrink-0">
+               <button type="button" onclick="openEditModal('${doc.id}')" title="Edit Rekod"
+                 class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition flex items-center gap-1">
+                 <i class="fa-solid fa-pen-to-square"></i>
+                 <span>Edit</span>
+               </button>
+               <button type="button" onclick="deleteDocument('${doc.id}')" title="Padam Rekod"
+                 class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition">
+                 <i class="fa-solid fa-trash"></i>
+               </button>
+             </div>`
+          : '';
+
+        const answerBtn = doc.answerUrl
+          ? `<button type="button" onclick="openPdfModal('${doc.id}', 'answer')"
+               class="flex-1 px-3.5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+               <i class="fa-solid fa-check-double"></i>
+               <span>Lihat Jawapan (PDF)</span>
+             </button>`
+          : `<span class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-400 font-semibold text-xs text-center">
+               Jawapan Belum Ada
+             </span>`;
+
+        const polyBadge = doc.poly
+          ? `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-pink-50 text-pink-700 border border-pink-200">${doc.poly}</span>`
+          : '';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-blue-100 text-blue-700">
+                  ${doc.assessment.toUpperCase()}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800">
+                  ${doc.sesi}
+                </span>
+                ${polyBadge}
+              </div>
+              <h4 class="font-extrabold text-base text-slate-900 pt-1">
+                ${doc.title || `${doc.assessment} (${doc.sesi})`}
+              </h4>
+              <p class="text-xs text-slate-500">Dimuat naik oleh ${doc.uploadedBy || 'Educator / Admin'}</p>
+            </div>
+            ${staffControls}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="openPdfModal('${doc.id}', 'soalan')"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>Lihat Soalan (PDF)</span>
+            </button>
+            ${answerBtn}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 5. POPUP PDF VIEWER
+    // =========================================================================
+    function openPdfModal(docId, type) {
+      activePdfDoc = documentsData.find(d => d.id === docId);
+      if (!activePdfDoc) return;
+
+      document.getElementById('pdfModalTitle').textContent = activePdfDoc.title || `${activePdfDoc.assessment} • ${activePdfDoc.sesi}`;
+      document.getElementById('pdfModalSubtitle').textContent = `${activePdfDoc.assessment} • ${activePdfDoc.sesi}${activePdfDoc.poly ? ' • ' + activePdfDoc.poly : ''}`;
+      document.getElementById('pdfModal').classList.remove('hidden');
+
+      switchPdfTab(type);
+    }
+
+    function switchPdfTab(type) {
+      if (!activePdfDoc) return;
+
+      const tabSoalan = document.getElementById('tabViewSoalan');
+      const tabAnswer = document.getElementById('tabViewAnswer');
+      const iframe = document.getElementById('pdfIframe');
+      const emptyNotice = document.getElementById('pdfEmptyNotice');
+      const extLink = document.getElementById('pdfExternalLink');
+
+      if (type === 'soalan') {
+        tabSoalan.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        tabAnswer.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        tabAnswer.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white transition';
+        tabSoalan.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+
+      const targetUrl = type === 'soalan' ? activePdfDoc.soalanUrl : activePdfDoc.answerUrl;
+
+      if (targetUrl) {
+        emptyNotice.classList.add('hidden');
+        iframe.src = targetUrl;
+        extLink.href = targetUrl;
+        extLink.classList.remove('hidden');
+      } else {
+        iframe.src = '';
+        emptyNotice.classList.remove('hidden');
+        extLink.classList.add('hidden');
+      }
+    }
+
+    function closePdfModal() {
+      document.getElementById('pdfModal').classList.add('hidden');
+      document.getElementById('pdfIframe').src = '';
+    }
+
+    // =========================================================================
+    // 6. MUAT NAIK, EDIT & PENGURUSAN DOKUMEN (EDUCATOR / ADMIN)
+    // =========================================================================
+    function openUploadModal() {
+      editingDocId = null;
+      document.getElementById('uploadForm').reset();
+      document.getElementById('uploadModalHeading').textContent = 'Muat Naik Dokumen Past Year';
+      document.getElementById('btnSubmitDoc').textContent = 'Simpan & Terbitkan';
+      document.getElementById('inputSoalanPdf').required = true;
+      document.getElementById('soalanReqStar').classList.remove('hidden');
+      document.getElementById('editSoalanHint').classList.add('hidden');
+      document.getElementById('editAnswerHint').classList.add('hidden');
+      document.getElementById('uploadModal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const doc = documentsData.find(d => d.id === id);
+      if (!doc) return;
+
+      editingDocId = id;
+      document.getElementById('uploadModalHeading').textContent = 'Edit Dokumen Past Year';
+      document.getElementById('btnSubmitDoc').textContent = 'Simpan Perubahan';
+
+      document.getElementById('inputAssessment').value = doc.assessment;
+      document.getElementById('inputSesi').value = doc.sesi;
+      document.getElementById('inputPoly').value = doc.poly || POLYS[0];
+      document.getElementById('inputTitle').value = doc.title || '';
+
+      document.getElementById('inputSoalanPdf').required = false;
+      document.getElementById('soalanReqStar').classList.add('hidden');
+      document.getElementById('editSoalanHint').classList.remove('hidden');
+      document.getElementById('editAnswerHint').classList.remove('hidden');
+
+      document.getElementById('uploadModal').classList.remove('hidden');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.add('hidden');
+      document.getElementById('uploadForm').reset();
+      editingDocId = null;
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleDocumentUpload(e) {
+      e.preventDefault();
+      const assessment = document.getElementById('inputAssessment').value;
+      const sesi = document.getElementById('inputSesi').value.trim();
+      const poly = document.getElementById('inputPoly').value;
+      const titleInput = document.getElementById('inputTitle').value.trim();
+      const soalanFile = document.getElementById('inputSoalanPdf').files[0];
+      const answerFile = document.getElementById('inputAnswerPdf').files[0];
+
+      const existing = editingDocId ? documentsData.find(d => d.id === editingDocId) : null;
+      if (!existing && !soalanFile) return;
+
+      const soalanUrl = soalanFile ? await readFileAsDataURL(soalanFile) : (existing?.soalanUrl || '');
+      const answerUrl = answerFile ? await readFileAsDataURL(answerFile) : (existing?.answerUrl || '');
+
+      const docObj = {
+        id: existing ? existing.id : 'doc_' + Date.now(),
+        assessment,
+        sesi,
+        poly,
+        title: titleInput || `${assessment} (${sesi})`,
+        soalanUrl,
+        answerUrl,
+        uploadedBy: localStorage.getItem('matheureka_staff_name') || staffRole || 'Educator / Admin'
+      };
+
+      if (existing) {
+        const idx = documentsData.findIndex(d => d.id === existing.id);
+        if (idx !== -1) documentsData[idx] = docObj;
+      } else {
+        documentsData.unshift(docObj);
+      }
+
+      try {
+        saveToLocal();
+      } catch (err) {
+        alert('Saiz fail PDF terlalu besar untuk storan pelayar. Sila gunakan fail PDF di bawah 4MB.');
+        return;
+      }
+
+      updateSesiFilterOptions();
+      renderCategories();
+      renderDocuments();
+      closeUploadModal();
+    }
+
+    function deleteDocument(id) {
+      if (!confirm('Padam dokumen ini daripada senarai?')) return;
+      documentsData = documentsData.filter(d => d.id !== id);
+      saveToLocal();
+      updateSesiFilterOptions();
+      renderCategories();
+      renderDocuments();
+    }
+
+    function openAddCategoryModal() {
+      document.getElementById('addCategoryModal').classList.remove('hidden');
+    }
+
+    function closeAddCategoryModal() {
+      document.getElementById('addCategoryModal').classList.add('hidden');
+    }
+
+    function handleAddCategory(e) {
+      e.preventDefault();
+      const nameRaw = document.getElementById('newCatName').value.trim();
+      const desc = document.getElementById('newCatDesc').value.trim();
+      const color = document.getElementById('newCatColor').value;
+
+      if (!nameRaw) return;
+      categories.push({
+        id: nameRaw,
+        name: nameRaw.toUpperCase(),
+        desc,
+        icon: 'fa-file-lines',
+        color
+      });
+
+      saveToLocal();
+      renderCategories();
+      closeAddCategoryModal();
+      e.target.reset();
+    }
+
+    // Initialize Page
+    populatePolyDropdowns();
+    initRoleAccess();
+    updateSesiFilterOptions();
+    renderCategories();
+    renderDocuments();
+  </script>
+</body>
+</html>
