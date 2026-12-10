@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATHEUREKA | Koleksi Soalan Past Year</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brandPink: '#EC4899',
+            brandBlue: '#2563EB',
+            brandYellow: '#EAB308',
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+            'card-hover': '0 12px 28px -6px rgba(37, 99, 235, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Subtle decorative pastel blobs on crisp white background */
+    .bg-pastel-mesh {
+      background-color: #FFFFFF;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.06) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.07) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(250, 204, 21, 0.08) 0px, transparent 50%);
+    }
+
+    .category-card {
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .category-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Custom clean scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8FAFC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-pastel-mesh selection:bg-pink-100 selection:text-pink-700">
+
+  <!-- ===================================================================== -->
+  <!-- TOP TRICOLOR ACCENT BAR (PINK • BLUE • YELLOW)                        -->
+  <!-- ===================================================================== -->
+  <div class="h-1.5 w-full bg-gradient-to-r from-[#EC4899] via-[#2563EB] to-[#FACC15]"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Back Link -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <a href="../"
+           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-blue-700 text-xs sm:text-sm font-semibold transition">
+          <i class="fa-solid fa-arrow-left text-blue-600"></i>
+          <span>Kembali ke Portal Utama</span>
+        </a>
+
+        <div class="h-7 w-[1px] bg-slate-200 hidden sm:block"></div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl text-slate-900">
+              MATH<span class="text-blue-600">EUREKA</span>
+            </span>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-600 border border-pink-200">
+              Past Year
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
+            Koleksi Soalan Past Year • Numerical Analysis
+          </p>
+        </div>
+      </div>
+
+      <!-- Role Switcher & Admin Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Role Switcher Pill -->
+        <div class="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-1 text-xs">
+          <button id="btnRoleStudent" onclick="setUserRole('student')"
+                  class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>Student View</span>
+          </button>
+          <button id="btnRoleAdmin" onclick="setUserRole('admin')"
+                  class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Admin / Super Admin</span>
+          </button>
+        </div>
+
+        <!-- Admin Toolbar Buttons -->
+        <div id="adminControls" class="hidden flex flex-wrap items-center gap-2">
+          <button onclick="openGithubGuideModal()"
+                  class="px-3.5 py-2 rounded-xl bg-yellow-50 hover:bg-yellow-100 border border-yellow-300 text-yellow-800 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-brands fa-github text-slate-800"></i>
+            <span>Lihat Kod & Panduan GitHub</span>
+          </button>
+
+          <button onclick="openUploadModal()"
+                  class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>+ Muat Naik Dokumen</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Hero Banner (Crisp White & Soft Pastel Card) -->
+    <section class="bg-[#F8FAFC] border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-soft relative overflow-hidden">
+      <!-- Decorative Corner Accents -->
+      <div class="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-pink-100/70 via-blue-50/50 to-transparent rounded-bl-full pointer-events-none"></div>
+      <div class="absolute bottom-0 left-0 w-36 h-36 bg-gradient-to-tr from-yellow-100/70 to-transparent rounded-tr-full pointer-events-none"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+            <span>Engineering Mathematics Hub • Arkib Rasmi</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Koleksi Soalan <span class="text-pink-600">Past Year</span> & <span class="text-blue-600">Skema Jawapan</span>
+          </h1>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Pilih kategori penilaian di bawah (<span class="font-semibold text-blue-600">Quiz</span>, <span class="font-semibold text-pink-600">Test</span>, <span class="font-semibold text-yellow-700">Tutorial</span>, <span class="font-semibold text-slate-800">Final Exam</span> atau <span class="font-semibold text-blue-700">Answer</span>) untuk melihat senarai dokumen mengikut sesi akademik dan buka pratonton PDF terus di skrin.
+          </p>
+        </div>
+
+        <!-- Summary Metric Pills -->
+        <div class="grid grid-cols-3 gap-3 shrink-0">
+          <div class="bg-white border border-blue-200 rounded-2xl px-4 py-3.5 text-center shadow-sm">
+            <div id="statTotalSets" class="text-2xl font-extrabold text-blue-600">0</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Set Soalan</div>
+          </div>
+          <div class="bg-white border border-pink-200 rounded-2xl px-4 py-3.5 text-center shadow-sm">
+            <div id="statTotalAnswers" class="text-2xl font-extrabold text-pink-600">0</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Skema Jawapan</div>
+          </div>
+          <div class="bg-white border border-yellow-300 rounded-2xl px-4 py-3.5 text-center shadow-sm">
+            <div id="statTotalSessions" class="text-2xl font-extrabold text-yellow-600">0</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Sesi Akademik</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: DYNAMIC CATEGORY MENU CARDS                              -->
+    <!-- =================================================================== -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-6 rounded-full bg-gradient-to-b from-pink-500 via-blue-600 to-yellow-400"></span>
+          <span>Pilih Kategori Penilaian</span>
+        </h2>
+        <button onclick="selectCategory('ALL')"
+                class="text-xs font-bold text-blue-600 hover:text-pink-600 transition">
+          Papar Semua Kategori →
+        </button>
+      </div>
+
+      <!-- Category Cards Grid -->
+      <div id="categoryCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: ASSESSMENT LIST & SESSION FILTER                         -->
+    <!-- =================================================================== -->
+    <section id="listSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-soft space-y-6">
+      
+      <!-- Header & Filters -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="selectedCategoryBadge"
+                  class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold uppercase tracking-wider">
+              SEMUA KATEGORI
+            </span>
+            <h3 id="selectedCategoryTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Senarai Dokumen Past Year
+            </h3>
+          </div>
+          <p id="selectedCategoryDesc" class="text-xs sm:text-sm text-slate-500 mt-1">
+            Klik butang "Lihat Soalan (PDF)" atau "Lihat Jawapan (PDF)" untuk paparan penuh.
+          </p>
+        </div>
+
+        <!-- Dropdown Sesi & Search Input -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="relative">
+            <i class="fa-solid fa-calendar-check absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-500 text-xs"></i>
+            <select id="filterSesi" onchange="renderDocumentsList()"
+                    aria-label="Tapis Mengikut Sesi"
+                    class="w-full sm:w-56 pl-9 pr-8 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 focus:border-blue-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-slate-700">
+              <option value="ALL">Semua Sesi</option>
+            </select>
+          </div>
+
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-500 text-xs"></i>
+            <input id="searchInput" type="text" oninput="renderDocumentsList()"
+                   placeholder="Cari sesi, bab atau tajuk..."
+                   class="w-full sm:w-64 pl-9 pr-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 focus:border-pink-500 focus:bg-white focus:outline-none text-xs sm:text-sm text-slate-700 placeholder-slate-400" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Quick Filter Pills -->
+      <div id="quickCategoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Document Cards Container -->
+      <div id="documentsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-12 text-center space-y-3 bg-[#F8FAFC] rounded-2xl border border-dashed border-slate-300">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-yellow-100 text-yellow-600 flex items-center justify-center text-2xl">
+          <i class="fa-regular fa-folder-open"></i>
+        </div>
+        <h4 class="text-base font-bold text-slate-800">Tiada dokumen ditemui</h4>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+          Belum ada fail PDF bagi pilihan kategori atau sesi ini. Anda boleh menukar tapisan atau beralih ke mod <strong>Admin / Super Admin</strong> untuk memuat naik dokumen baharu.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-slate-200 bg-[#F8FAFC] py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p class="font-semibold text-slate-600">
+        MATHEUREKA • Engineering Mathematics Hub (Numerical Analysis)
+      </p>
+      <p>
+        Modul Koleksi Soalan Past Year • <span class="text-pink-600 font-semibold">Pink</span> • <span class="text-blue-600 font-semibold">Blue</span> • <span class="text-yellow-600 font-semibold">Yellow</span> Edition
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CLEAN WHITE PDF POPUP VIEWER                                 -->
+  <!-- ===================================================================== -->
+  <div id="pdfViewerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-5xl h-[90vh] rounded-3xl flex flex-col overflow-hidden border border-slate-200 shadow-2xl">
+      
+      <!-- Top Color Strip -->
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#EC4899] via-[#2563EB] to-[#FACC15]"></div>
+
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-6 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-600">
+            <i class="fa-solid fa-file-pdf text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="modalDocAssessment" class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                QUIZ
+              </span>
+              <span id="modalDocSesi" class="text-xs font-bold text-pink-600">
+                Sesi I:2026/2027
+              </span>
+            </div>
+            <h3 id="modalDocTitle" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 line-clamp-1">
+              Tajuk Dokumen
+            </h3>
+          </div>
+        </div>
+
+        <!-- Quick Switch Pill: Paparan Soalan vs Paparan Jawapan -->
+        <div class="flex items-center gap-2">
+          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="tabViewQuestion" onclick="switchPdfTab('question')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-lines"></i>
+              <span>Paparan Soalan</span>
+            </button>
+            <button id="tabViewAnswer" onclick="switchPdfTab('answer')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Paparan Jawapan</span>
+            </button>
+          </div>
+
+          <button onclick="closePdfModal()"
+                  class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-pink-100 hover:text-pink-600 border border-slate-200 text-slate-600 flex items-center justify-center transition font-bold"
+                  title="Tutup (ESC)">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- PDF Iframe Area -->
+      <div class="flex-1 bg-slate-100 relative">
+        <iframe id="pdfIframe" src="" class="w-full h-full border-0" title="Paparan Dokumen PDF"></iframe>
+
+        <!-- Notice if Answer PDF not uploaded yet -->
+        <div id="pdfNotAvailableOverlay" class="hidden absolute inset-0 bg-white flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <div class="w-16 h-16 rounded-2xl bg-yellow-100 border border-yellow-300 flex items-center justify-center text-yellow-600 text-2xl">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <h4 class="text-lg font-extrabold text-slate-900">Skema Jawapan Belum Dimuat Naik</h4>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md">
+            Pentadbir belum memuat naik fail PDF bagi skema jawapan (Answer) untuk penilaian ini. Sila semak semula kemudian.
+          </p>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 sm:px-6 py-3 bg-[#F8FAFC] border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="modalFileNameDisplay" class="text-slate-600 font-medium truncate max-w-xs sm:max-w-md">
+          Fail: dokumen.pdf
+        </span>
+        <div class="flex items-center gap-2">
+          <a id="btnOpenNewTab" href="#" target="_blank" rel="noopener noreferrer"
+             class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 text-blue-700 font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-up-right-from-square"></i>
+            <span>Tab Baharu</span>
+          </a>
+          <a id="btnDownloadPdf" href="#" download="Matheureka_Dokumen.pdf"
+             class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-download"></i>
+            <span>Muat Turun PDF</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADMIN / SUPER ADMIN UPLOAD DOCUMENT FORM                     -->
+  <!-- ===================================================================== -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#EC4899] via-[#2563EB] to-[#FACC15]"></div>
+
+      <div class="px-6 py-4 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Muat Naik Soalan & Jawapan</h3>
+            <p class="text-xs text-slate-500">Panel Admin / Super Admin • Format PDF Sahaja</p>
+          </div>
+        </div>
+        <button onclick="closeUploadModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form id="uploadForm" onsubmit="handleUploadSubmit(event)" class="p-6 space-y-4">
+        <!-- Particular 1: Assessment -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+            1. Assessment <span class="text-pink-600">*</span>
+          </label>
+          <select id="inputAssessment" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-300 focus:border-blue-600 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Particular 2: Sesi (Format: Sesi x:yyyy/yyyy) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              2. Sesi <span class="text-pink-600">*</span>
+            </label>
+            <!-- Quick-fill chips -->
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="fillSesiChip('Sesi I:2026/2027')"
+                      class="px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[11px] font-bold text-blue-700 transition">
+                Sesi I:2026/2027
+              </button>
+              <button type="button" onclick="fillSesiChip('Sesi II:2026/2027')"
+                      class="px-2 py-0.5 rounded-md bg-pink-50 hover:bg-pink-100 border border-pink-200 text-[11px] font-bold text-pink-700 transition">
+                Sesi II:2026/2027
+              </button>
+            </div>
+          </div>
+          <input id="inputSesi" type="text" required
+                 placeholder="Sesi I:2026/2027"
+                 oninput="validateSesiFormat(this.value)"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-300 focus:border-blue-600 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800 placeholder-slate-400" />
+          <div id="sesiValidationMsg" class="mt-1.5 text-[11px] text-slate-500 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-info text-blue-600"></i>
+            <span>Format wajib: <strong>Sesi x:yyyy/yyyy</strong> (cth: <code>Sesi I:2026/2027</code>)</span>
+          </div>
+        </div>
+
+        <!-- Particular 3: Tajuk / Set (Pilihan) -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+            3. Tajuk / Set <span class="text-slate-400 font-normal">(Pilihan)</span>
+          </label>
+          <input id="inputTopic" type="text"
+                 placeholder="cth: Set A - Bab 1 & 2 (Nonlinear Equations)"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-300 focus:border-blue-600 focus:bg-white focus:outline-none text-sm text-slate-800 placeholder-slate-400" />
+        </div>
+
+        <!-- Particular 4: Fail Assessment / Soalan (PDF) -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+            4. Fail Assessment / Soalan (Format PDF) <span class="text-pink-600">*</span>
+          </label>
+          <label for="fileQuestion" id="dropZoneQuestion"
+                 class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-blue-300 hover:border-blue-500 bg-blue-50/40 cursor-pointer transition">
+            <i class="fa-solid fa-file-pdf text-2xl text-blue-600 mb-1"></i>
+            <span id="fileQuestionLabel" class="text-xs font-bold text-slate-700 text-center">
+              Klik atau seret fail PDF Soalan ke sini
+            </span>
+            <span class="text-[11px] text-slate-500 mt-0.5">Format diterima: .pdf sahaja</span>
+            <input id="fileQuestion" type="file" accept="application/pdf,.pdf" class="hidden"
+                   onchange="updateFileLabel(this, 'fileQuestionLabel')" />
+          </label>
+        </div>
+
+        <!-- Particular 5: Fail Answer / Skema Jawapan (PDF) -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+            5. Fail Answer / Skema Jawapan (Format PDF) <span class="text-slate-400 font-normal">(Pilihan / Muat naik kemudian)</span>
+          </label>
+          <label for="fileAnswer" id="dropZoneAnswer"
+                 class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-yellow-400 hover:border-yellow-500 bg-yellow-50/50 cursor-pointer transition">
+            <i class="fa-solid fa-file-circle-check text-2xl text-yellow-600 mb-1"></i>
+            <span id="fileAnswerLabel" class="text-xs font-bold text-slate-700 text-center">
+              Klik atau seret fail PDF Answer (Jawapan) ke sini
+            </span>
+            <span class="text-[11px] text-slate-500 mt-0.5">Format diterima: .pdf sahaja</span>
+            <input id="fileAnswer" type="file" accept="application/pdf,.pdf" class="hidden"
+                   onchange="updateFileLabel(this, 'fileAnswerLabel')" />
+          </label>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-200">
+          <button type="button" onclick="closeUploadModal()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            Batal
+          </button>
+          <button type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-blue-600 hover:from-pink-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-check"></i>
+            <span>Simpan & Terbitkan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: ADD CUSTOM MENU CATEGORY (ADMIN / SUPER ADMIN)               -->
+  <!-- ===================================================================== -->
+  <div id="addCategoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#EC4899] via-[#2563EB] to-[#FACC15]"></div>
+      <div class="px-6 py-4 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-folder-plus text-pink-600"></i>
+          <span>Tambah Menu Kategori Baharu</span>
+        </h3>
+        <button onclick="closeAddCategoryModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+      </div>
+
+      <form onsubmit="handleAddCategorySubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+            Nama Menu Kategori <span class="text-pink-600">*</span>
+          </label>
+          <input id="newCategoryName" type="text" required
+                 placeholder="cth: MIDTERM atau LAB TEST"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-300 focus:border-pink-500 focus:bg-white focus:outline-none text-sm font-bold text-slate-900 uppercase" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+            Warna Tema Kad <span class="text-pink-600">*</span>
+          </label>
+          <select id="newCategoryTheme"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800">
+            <option value="blue">Biru (Blue Accent)</option>
+            <option value="pink">Merah Jambu (Pink Accent)</option>
+            <option value="yellow">Kuning (Yellow Accent)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+            Penerangan Ringkas <span class="text-pink-600">*</span>
+          </label>
+          <input id="newCategoryDesc" type="text" required
+                 placeholder="cth: Ujian amali pengaturcaraan berangka"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none text-sm text-slate-800" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddCategoryModal()"
+                  class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+            Batal
+          </button>
+          <button type="submit"
+                  class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs shadow-sm">
+            + Tambah Menu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: GITHUB & GOOGLE APPS SCRIPT BACKEND GUIDE                    -->
+  <!-- ===================================================================== -->
+  <div id="githubGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-white w-full max-w-3xl rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#EC4899] via-[#2563EB] to-[#FACC15]"></div>
+      <div class="px-6 py-4 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-brands fa-github text-xl text-slate-900"></i>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Panduan Integrasi GitHub & Google Drive PDF</h3>
+            <p class="text-xs text-slate-500">Cara simpan PDF secara kekal untuk semua pelajar di GitHub Pages</p>
+          </div>
+        </div>
+        <button onclick="closeGithubGuideModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-xs sm:text-sm text-slate-700">
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-1.5">
+          <h4 class="font-extrabold text-blue-900">Langkah 1: Muat Naik Fail ke Repositori GitHub</h4>
+          <p class="text-xs text-blue-800 leading-relaxed">
+            Simpan kod halaman ini sebagai <code class="px-1.5 py-0.5 bg-white rounded border border-blue-200 font-mono">past-year.html</code> dalam repositori <code class="px-1.5 py-0.5 bg-white rounded border border-blue-200 font-mono">nastasa83/Matheureka</code> (bersebelahan <code class="font-mono">index.html</code>). Kemudian pautkan butang <strong>Koleksi Soalan Past Year</strong> di <code class="font-mono">index.html</code> ke <code class="font-mono">past-year.html</code>.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-yellow-50 border border-yellow-300 space-y-1.5">
+          <h4 class="font-extrabold text-yellow-900">Langkah 2: Google Apps Script untuk Simpanan Kekal PDF (Google Drive + Sheets)</h4>
+          <p class="text-xs text-yellow-900 leading-relaxed">
+            Oleh kerana GitHub Pages adalah hos statik, gunakan kod Google Apps Script di bawah (Deploy sebagai <strong>Web App → Anyone</strong>) supaya setiap PDF yang dimuat naik Admin disimpan automatik ke Google Drive & direkodkan dalam Google Sheet.
+          </p>
+        </div>
+
+        <div class="relative">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-extrabold text-slate-700">Kod Google Apps Script (Code.gs):</span>
+            <button onclick="copyAppsScriptCode()"
+                    class="px-3 py-1 rounded-lg bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i>
+              <span>Salin Kod</span>
+            </button>
+          </div>
+          <pre id="appsScriptSnippet" class="p-4 rounded-2xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto leading-relaxed">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var folder = DriveApp.getFolderById("MASUKKAN_FOLDER_ID_GOOGLE_DRIVE");
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("PastYear");
+
+  function savePdf(base64Data, fileName) {
+    if (!base64Data) return "";
+    var decoded = Utilities.base64Decode(base64Data.split(",")[1]);
+    var blob = Utilities.newBlob(decoded, "application/pdf", fileName);
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return "https://drive.google.com/file/d/" + file.getId() + "/preview";
+  }
+
+  var qUrl = savePdf(data.questionBase64, data.assessment + "_" + data.sesi + "_SOALAN.pdf");
+  var aUrl = savePdf(data.answerBase64, data.assessment + "_" + data.sesi + "_ANSWER.pdf");
+
+  sheet.appendRow([new Date(), data.assessment, data.sesi, data.topic, qUrl, aUrl]);
+  return ContentService.createTextOutput(JSON.stringify({ status: "success", qUrl: qUrl, aUrl: aUrl }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-[#F8FAFC] border-t border-slate-200 flex justify-end">
+        <button onclick="closeGithubGuideModal()"
+                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+          Tutup Panduan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION                                                    -->
+  <!-- ===================================================================== -->
+  <div id="toastNotification"
+       class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-2xl bg-white border-2 border-blue-500 text-slate-900 shadow-xl text-xs sm:text-sm font-bold">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-blue-600 text-base"></i>
+    <span id="toastMessage">Berjaya disimpan!</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. REAL CLIENT-SIDE MINIMAL PDF 1.4 GENERATOR (FOR SAMPLE PREVIEW ITEMS)
+    // =========================================================================
+    function createSamplePdfBlobUrl(title, subtitle, bodyLines) {
+      const escapePdfText = (str) =>
+        str.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+
+      let textCommands = `BT /F1 16 Tf 50 765 Td (${escapePdfText(title)}) Tj ET\n`;
+      textCommands += `BT /F1 11 Tf 50 742 Td (${escapePdfText(subtitle)}) Tj ET\n`;
+      textCommands += `50 728 m 545 728 l S\n`;
+
+      let y = 700;
+      bodyLines.forEach((line) => {
+        textCommands += `BT /F1 11 Tf 50 ${y} Td (${escapePdfText(line)}) Tj ET\n`;
+        y -= 20;
+      });
+
+      const objects = [
+        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+        `4 0 obj\n<< /Length ${textCommands.length} >>\nstream\n${textCommands}endstream\nendobj\n`,
+        "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
+      ];
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      objects.forEach((obj) => {
+        offsets.push(pdf.length);
+        pdf += obj;
+      });
+
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += "0000000000 65535 f \n";
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      const blob = new Blob([pdf], { type: "application/pdf" });
+      return URL.createObjectURL(blob);
+    }
+
+    // =========================================================================
+    // 2. CATEGORIES & SAMPLE DATA STATE
+    // =========================================================================
+    const DEFAULT_CATEGORIES = [
+      {
+        id: "QUIZ",
+        name: "QUIZ",
+        icon: "fa-bolt",
+        theme: "blue",
+        desc: "Kuiz pendek penilaian berterusan mengikut bab."
+      },
+      {
+        id: "TEST",
+        name: "TEST",
+        icon: "fa-file-signature",
+        theme: "pink",
+        desc: "Ujian pertengahan semester (Mid-Term Test)."
+      },
+      {
+        id: "TUTORIAL",
+        name: "TUTORIAL",
+        icon: "fa-chalkboard-user",
+        theme: "yellow",
+        desc: "Set latihan tutorial mingguan & perbincangan."
+      },
+      {
+        id: "FINAL EXAM",
+        name: "FINAL EXAM",
+        icon: "fa-graduation-cap",
+        theme: "dual-blue-pink",
+        desc: "Kertas peperiksaan akhir semester terdahulu."
+      },
+      {
+        id: "ANSWER",
+        name: "ANSWER",
+        icon: "fa-circle-check",
+        theme: "dual-yellow-blue",
+        desc: "Himpunan semua skema jawapan rasmi (PDF)."
+      }
+    ];
+
+    let categories = JSON.parse(localStorage.getItem("matheureka_white_categories")) || DEFAULT_CATEGORIES;
+    let activeCategory = "ALL";
+    let currentRole = "student";
+    let currentViewerDoc = null;
+    let currentViewerTab = "question";
+
+    // Pre-loaded sample records with real generated PDF blobs
+    const SAMPLE_DOCS = [
+      {
+        id: "doc-101",
+        assessment: "QUIZ",
+        sesi: "Sesi I:2026/2027",
+        topic: "Set A - Bab 1: Root Finding (Bisection & Newton-Raphson Method)",
+        questionFileName: "Quiz1_NumericalAnalysis_Sesi_I_2026_2027.pdf",
+        questionUrl: createSamplePdfBlobUrl(
+          "MATHEUREKA - QUIZ 1 (NUMERICAL ANALYSIS)",
+          "Sesi I:2026/2027 | Masa: 45 Minit | Markah Penuh: 20",
+          [
+            "Soalan 1 (10 Markah):",
+            "Gunakan Kaedah Bisection untuk mencari punca bagi f(x) = x^3 - 4x - 9 = 0",
+            "pada selang [2, 3] sehingga 4 lelaran (4 tempat perpuluhan).",
+            "",
+            "Soalan 2 (10 Markah):",
+            "Terbitkan formula Newton-Raphson dan anggarkan punca bagi e^(-x) - x = 0",
+            "bermula dengan tekaan awal x0 = 0.5 sehingga ralat |e_a| < 0.1%."
+          ]
+        ),
+        answerFileName: "Answer_Quiz1_Sesi_I_2026_2027.pdf",
+        answerUrl: createSamplePdfBlobUrl(
+          "SKEMA JAWAPAN - QUIZ 1 (NUMERICAL ANALYSIS)",
+          "Sesi I:2026/2027 | Penyelesaian Rasmi",
+          [
+            "Penyelesaian Soalan 1 (Kaedah Bisection):",
+            "f(2) = -9 (< 0), f(3) = +6 (> 0)",
+            "Lelaran 1: x1 = 2.5, f(2.5) = -3.375 -> Selang baharu [2.5, 3.0]",
+            "Lelaran 2: x2 = 2.75, f(2.75) = +0.7969 -> Selang baharu [2.5, 2.75]",
+            "Lelaran 3: x3 = 2.625, f(2.625) = -1.4121 -> Selang baharu [2.625, 2.75]",
+            "Lelaran 4: x4 = 2.6875 (Anggaran punca selepas 4 lelaran)."
+          ]
+        ),
+        uploadDate: "12 Okt 2026"
+      },
+      {
+        id: "doc-102",
+        assessment: "TEST",
+        sesi: "Sesi I:2026/2027",
+        topic: "Ujian Pertengahan Semester (Bab 1 hingga Bab 3)",
+        questionFileName: "Test_NumericalAnalysis_Sesi_I_2026_2027.pdf",
+        questionUrl: createSamplePdfBlobUrl(
+          "MATHEUREKA - MID-TERM TEST (NUMERICAL ANALYSIS)",
+          "Sesi I:2026/2027 | Masa: 1 Jam 30 Minit | Markah: 50",
+          [
+            "ARAHAN: Jawab SEMUA soalan. Tunjukkan langkah pengiraan dalam 4 titik perpuluhan.",
+            "",
+            "Soalan 1 (15 Markah): Kaedah Secant & Analisis Ralat Pemotongan.",
+            "Soalan 2 (20 Markah): Kaedah Lelaran Gauss-Seidel & Syarat Dominan Pepenjuru.",
+            "Soalan 3 (15 Markah): Interpolasi Polinomial Lagrange."
+          ]
+        ),
+        answerFileName: "Answer_Test_Sesi_I_2026_2027.pdf",
+        answerUrl: createSamplePdfBlobUrl(
+          "SKEMA JAWAPAN - MID-TERM TEST",
+          "Sesi I:2026/2027 | Jawapan Rasmi",
+          [
+            "Soalan 1: Punca hampiran x3 = 1.3247 (ralat relatif = 0.04%).",
+            "Soalan 2: Matriks disusun semula supaya dominan pepenjuru; x=2.0001, y=-1.0000.",
+            "Soalan 3: P2(2.5) = 3.8750."
+          ]
+        ),
+        uploadDate: "05 Nov 2026"
+      },
+      {
+        id: "doc-103",
+        assessment: "TUTORIAL",
+        sesi: "Sesi II:2025/2026",
+        topic: "Tutorial 4: Sistem Persamaan Linear (Gauss Elimination & LU Decomposition)",
+        questionFileName: "Tutorial4_Sesi_II_2025_2026.pdf",
+        questionUrl: createSamplePdfBlobUrl(
+          "MATHEUREKA - TUTORIAL 4 (LINEAR SYSTEMS)",
+          "Sesi II:2025/2026 | Latihan Pengukuhan",
+          [
+            "1. Selesaikan sistem persamaan linear menggunakan Penghapusan Gauss",
+            "   dengan pemangsian separa (Partial Pivoting):",
+            "   2x + 3y - z = 5",
+            "   4x + 4y - 3z = 3",
+            "  -2x + 3y - z = 1",
+            "",
+            "2. Faktorkan matriks A kepada bentuk A = LU (Kaedah Doolittle)."
+          ]
+        ),
+        answerFileName: "Answer_Tutorial4_Sesi_II_2025_2026.pdf",
+        answerUrl: createSamplePdfBlobUrl(
+          "SKEMA JAWAPAN - TUTORIAL 4",
+          "Sesi II:2025/2026 | Penyelesaian Tutorial",
+          [
+            "Jawapan 1: x = 1, y = 2, z = 3.",
+            "Jawapan 2: Matriks L dan U diperoleh melalui penghapusan ke hadapan."
+          ]
+        ),
+        uploadDate: "18 Apr 2026"
+      },
+      {
+        id: "doc-104",
+        assessment: "FINAL EXAM",
+        sesi: "Sesi I:2025/2026",
+        topic: "Peperiksaan Akhir Semester (Numerical Integration & ODEs)",
+        questionFileName: "FinalExam_Sesi_I_2025_2026.pdf",
+        questionUrl: createSamplePdfBlobUrl(
+          "MATHEUREKA - FINAL EXAMINATION",
+          "Sesi I:2025/2026 | Masa: 2 Jam 30 Minit | Markah: 100",
+          [
+            "BAHAGIAN A (40 Markah) - Jawab semua soalan.",
+            "Soalan 1: Pengamiran Berangka (Trapezoidal Rule & Simpson's 1/3 Rule).",
+            "Soalan 2: Penyelesaian Berangka Persamaan Pembezaan Biasa (Euler & RK4).",
+            "",
+            "BAHAGIAN B (60 Markah) - Pilih TIGA (3) soalan sahaja."
+          ]
+        ),
+        answerFileName: "",
+        answerUrl: "",
+        uploadDate: "14 Jan 2026"
+      }
+    ];
+
+    // Load saved metadata from localStorage if available, otherwise use SAMPLE_DOCS
+    let documentsData = [...SAMPLE_DOCS];
+
+    // =========================================================================
+    // 3. ROLE MANAGEMENT (SYNCABLE WITH INDEX.HTML LOCALSTORAGE)
+    // =========================================================================
+    function initRoleFromMainPortal() {
+      const savedRole = localStorage.getItem("matheureka_role") || localStorage.getItem("userRole");
+      if (savedRole && savedRole.toLowerCase().includes("admin")) {
+        setUserRole("admin");
+      } else {
+        setUserRole("student");
+      }
+    }
+
+    function setUserRole(role) {
+      currentRole = role;
+      const btnStudent = document.getElementById("btnRoleStudent");
+      const btnAdmin = document.getElementById("btnRoleAdmin");
+      const adminControls = document.getElementById("adminControls");
+
+      if (role === "admin") {
+        btnAdmin.className = "px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 bg-pink-600 text-white shadow-sm";
+        btnStudent.className = "px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+        adminControls.classList.remove("hidden");
+        adminControls.classList.add("flex");
+      } else {
+        btnStudent.className = "px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm";
+        btnAdmin.className = "px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+        adminControls.classList.add("hidden");
+        adminControls.classList.remove("flex");
+      }
+
+      renderCategoryCards();
+      renderDocumentsList();
+    }
+
+    // =========================================================================
+    // 4. THEME HELPER FOR PINK, BLUE & YELLOW CARDS
+    // =========================================================================
+    function getThemeStyles(theme) {
+      switch (theme) {
+        case "pink":
+          return {
+            cardBg: "bg-[#FDF2F8]",
+            border: "border-pink-200 hover:border-pink-400",
+            activeRing: "ring-2 ring-pink-500 border-pink-500 bg-pink-50",
+            iconWrap: "bg-pink-600 text-white",
+            badge: "bg-pink-100 text-pink-700 border-pink-200",
+            countText: "text-pink-600"
+          };
+        case "yellow":
+          return {
+            cardBg: "bg-[#FEFCE8]",
+            border: "border-yellow-300 hover:border-yellow-500",
+            activeRing: "ring-2 ring-yellow-500 border-yellow-500 bg-yellow-50",
+            iconWrap: "bg-yellow-400 text-slate-900",
+            badge: "bg-yellow-100 text-yellow-800 border-yellow-300",
+            countText: "text-yellow-700"
+          };
+        case "dual-blue-pink":
+          return {
+            cardBg: "bg-gradient-to-br from-[#EFF6FF] to-[#FDF2F8]",
+            border: "border-blue-200 hover:border-pink-400",
+            activeRing: "ring-2 ring-pink-500 border-pink-500",
+            iconWrap: "bg-gradient-to-r from-blue-600 to-pink-600 text-white",
+            badge: "bg-pink-100 text-pink-700 border-pink-200",
+            countText: "text-blue-700"
+          };
+        case "dual-yellow-blue":
+          return {
+            cardBg: "bg-gradient-to-br from-[#FEFCE8] to-[#EFF6FF]",
+            border: "border-yellow-300 hover:border-blue-400",
+            activeRing: "ring-2 ring-blue-600 border-blue-600",
+            iconWrap: "bg-gradient-to-r from-yellow-400 to-blue-600 text-white",
+            badge: "bg-yellow-100 text-yellow-800 border-yellow-300",
+            countText: "text-blue-700"
+          };
+        case "blue":
+        default:
+          return {
+            cardBg: "bg-[#EFF6FF]",
+            border: "border-blue-200 hover:border-blue-400",
+            activeRing: "ring-2 ring-blue-600 border-blue-600 bg-blue-50",
+            iconWrap: "bg-blue-600 text-white",
+            badge: "bg-blue-100 text-blue-700 border-blue-200",
+            countText: "text-blue-600"
+          };
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDER CATEGORIES, STATS & DOCUMENT LIST
+    // =========================================================================
+    function getCategoryCount(catId) {
+      if (catId === "ALL") return documentsData.length;
+      if (catId === "ANSWER") return documentsData.filter((d) => Boolean(d.answerUrl)).length;
+      return documentsData.filter((d) => d.assessment.toUpperCase() === catId.toUpperCase()).length;
+    }
+
+    function updateStats() {
+      document.getElementById("statTotalSets").textContent = documentsData.length;
+      document.getElementById("statTotalAnswers").textContent = documentsData.filter((d) => Boolean(d.answerUrl)).length;
+      const uniqueSessions = new Set(documentsData.map((d) => d.sesi.trim()));
+      document.getElementById("statTotalSessions").textContent = uniqueSessions.size;
+    }
+
+    function populateSesiFilterDropdown() {
+      const select = document.getElementById("filterSesi");
+      const currentVal = select.value;
+      const sessions = [...new Set(documentsData.map((d) => d.sesi.trim()))];
+
+      select.innerHTML = `<option value="ALL">Semua Sesi</option>`;
+      sessions.forEach((sesi) => {
+        const opt = document.createElement("option");
+        opt.value = sesi;
+        opt.textContent = sesi;
+        select.appendChild(opt);
+      });
+
+      if (sessions.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderCategoryCards() {
+      const grid = document.getElementById("categoryCardsGrid");
+      const tabs = document.getElementById("quickCategoryTabs");
+      const formSelect = document.getElementById("inputAssessment");
+
+      grid.innerHTML = "";
+      tabs.innerHTML = "";
+      formSelect.innerHTML = "";
+
+      // Quick Pill: SEMUA
+      const allTab = document.createElement("button");
+      allTab.onclick = () => selectCategory("ALL");
+      allTab.className = `px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition border ${
+        activeCategory === "ALL"
+          ? "bg-slate-900 text-white border-slate-900"
+          : "bg-[#F8FAFC] text-slate-600 border-slate-200 hover:border-blue-400"
+      }`;
+      allTab.textContent = `SEMUA (${documentsData.length})`;
+      tabs.appendChild(allTab);
+
+      categories.forEach((cat) => {
+        const count = getCategoryCount(cat.id);
+        const isActive = activeCategory === cat.id;
+        const st = getThemeStyles(cat.theme);
+
+        // 1. Category Card
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => selectCategory(cat.id);
+        card.className = `category-card text-left p-5 rounded-2xl border shadow-soft flex flex-col justify-between gap-4 ${st.cardBg} ${
+          isActive ? st.activeRing : st.border
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between w-full">
+            <div class="w-11 h-11 rounded-2xl ${st.iconWrap} flex items-center justify-center text-lg shadow-sm">
+              <i class="fa-solid ${cat.icon || 'fa-folder-open'}"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-extrabold ${st.countText}">
+              ${count} Fail
+            </span>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 tracking-tight">${cat.name}</h3>
+            <p class="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">${cat.desc}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        // 2. Quick Horizontal Tab
+        const tab = document.createElement("button");
+        tab.onclick = () => selectCategory(cat.id);
+        tab.className = `px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition border ${
+          isActive
+            ? "bg-blue-600 text-white border-blue-600"
+            : "bg-[#F8FAFC] text-slate-600 border-slate-200 hover:border-pink-400"
+        }`;
+        tab.textContent = `${cat.name} (${count})`;
+        tabs.appendChild(tab);
+
+        // 3. Populate Upload Form Dropdown (exclude ANSWER since Answer has its own PDF field)
+        if (cat.id !== "ANSWER") {
+          const opt = document.createElement("option");
+          opt.value = cat.name;
+          opt.textContent = cat.name;
+          formSelect.appendChild(opt);
+        }
+      });
+
+      // If in Admin / Super Admin View, append "+ Tambah Menu Kategori" card
+      if (currentRole === "admin") {
+        const addCard = document.createElement("button");
+        addCard.type = "button";
+        addCard.onclick = openAddCategoryModal;
+        addCard.className =
+          "category-card text-left p-5 rounded-2xl border-2 border-dashed border-pink-300 hover:border-pink-500 bg-white hover:bg-pink-50/40 flex flex-col items-center justify-center text-center gap-2 min-h-[145px]";
+        addCard.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-plus"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-pink-600">+ Tambah Menu Kategori</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Cth: MIDTERM, LAB TEST</p>
+          </div>
+        `;
+        grid.appendChild(addCard);
+      }
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      const badge = document.getElementById("selectedCategoryBadge");
+      const title = document.getElementById("selectedCategoryTitle");
+      const desc = document.getElementById("selectedCategoryDesc");
+
+      if (catId === "ALL") {
+        badge.textContent = "SEMUA KATEGORI";
+        badge.className = "px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold uppercase tracking-wider";
+        title.textContent = "Senarai Semua Dokumen Past Year";
+        desc.textContent = "Memaparkan semua set soalan dan skema jawapan yang telah dimuat naik.";
+      } else if (catId === "ANSWER") {
+        badge.textContent = "ANSWER (SKEMA JAWAPAN)";
+        badge.className = "px-3 py-1 rounded-full bg-yellow-100 border border-yellow-300 text-yellow-800 text-xs font-extrabold uppercase tracking-wider";
+        title.textContent = "Himpunan Skema Jawapan Rasmi (PDF)";
+        desc.textContent = "Menapis semua penilaian yang mempunyai fail PDF skema jawapan.";
+      } else {
+        const catObj = categories.find((c) => c.id === catId);
+        badge.textContent = catId;
+        badge.className = "px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-pink-700 text-xs font-extrabold uppercase tracking-wider";
+        title.textContent = `Koleksi ${catId}`;
+        desc.textContent = catObj ? catObj.desc : "Senarai dokumen bagi kategori terpilih.";
+      }
+
+      renderCategoryCards();
+      renderDocumentsList();
+    }
+
+    function renderDocumentsList() {
+      const container = document.getElementById("documentsListContainer");
+      const emptyState = document.getElementById("emptyState");
+      const selectedSesi = document.getElementById("filterSesi").value;
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = documentsData.filter((doc) => {
+        // Category filter
+        if (activeCategory === "ANSWER") {
+          if (!doc.answerUrl) return false;
+        } else if (activeCategory !== "ALL") {
+          if (doc.assessment.toUpperCase() !== activeCategory.toUpperCase()) return false;
+        }
+
+        // Sesi filter
+        if (selectedSesi !== "ALL" && doc.sesi !== selectedSesi) {
+          return false;
+        }
+
+        // Search keyword filter
+        if (keyword) {
+          const hay = `${doc.assessment} ${doc.sesi} ${doc.topic} ${doc.questionFileName}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+
+        return true;
+      });
+
+      container.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      filtered.forEach((doc) => {
+        const catObj = categories.find((c) => c.name.toUpperCase() === doc.assessment.toUpperCase());
+        const st = getThemeStyles(catObj ? catObj.theme : "blue");
+
+        const card = document.createElement("div");
+        card.className =
+          "bg-[#F8FAFC] hover:bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-5 shadow-sm hover:shadow-card-hover transition flex flex-col justify-between gap-4";
+
+        const deleteBtnHtml =
+          currentRole === "admin"
+            ? `<button onclick="deleteDocument('${doc.id}')"
+                       class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold transition flex items-center gap-1.5"
+                       title="Padam Rekod">
+                 <i class="fa-solid fa-trash-can"></i>
+                 <span>Padam</span>
+               </button>`
+            : "";
+
+        const answerBtnHtml = doc.answerUrl
+          ? `<button onclick="openPdfModal('${doc.id}', 'answer')"
+                     class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-900 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-sm">
+               <i class="fa-solid fa-circle-check text-blue-700"></i>
+               <span>Lihat Jawapan (PDF)</span>
+             </button>`
+          : `<span class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-semibold">
+               Jawapan belum tersedia
+             </span>`;
+
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold uppercase ${st.badge}">
+                  ${doc.assessment}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold">
+                  <i class="fa-regular fa-calendar text-pink-500 mr-1"></i>${doc.sesi}
+                </span>
+              </div>
+              <span class="text-[11px] text-slate-400 font-medium">${doc.uploadDate || "Baharu"}</span>
+            </div>
+
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+              ${doc.topic || `${doc.assessment} (${doc.sesi})`}
+            </h4>
+
+            <p class="text-xs text-slate-500 truncate">
+              <i class="fa-regular fa-file-pdf text-pink-500 mr-1"></i>${doc.questionFileName}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <button onclick="openPdfModal('${doc.id}', 'question')"
+                      class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Lihat Soalan (PDF)</span>
+              </button>
+              ${answerBtnHtml}
+            </div>
+            ${deleteBtnHtml}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 6. PDF POPUP VIEWER LOGIC
+    // =========================================================================
+    function openPdfModal(docId, tab = "question") {
+      const doc = documentsData.find((d) => d.id === docId);
+      if (!doc) return;
+
+      currentViewerDoc = doc;
+      document.getElementById("modalDocAssessment").textContent = doc.assessment;
+      document.getElementById("modalDocSesi").textContent = doc.sesi;
+      document.getElementById("modalDocTitle").textContent = doc.topic || `${doc.assessment} - ${doc.sesi}`;
+
+      const modal = document.getElementById("pdfViewerModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      switchPdfTab(tab);
+    }
+
+    function switchPdfTab(tab) {
+      if (!currentViewerDoc) return;
+      currentViewerTab = tab;
+
+      const btnQ = document.getElementById("tabViewQuestion");
+      const btnA = document.getElementById("tabViewAnswer");
+      const iframe = document.getElementById("pdfIframe");
+      const overlay = document.getElementById("pdfNotAvailableOverlay");
+      const fileNameDisplay = document.getElementById("modalFileNameDisplay");
+      const btnNewTab = document.getElementById("btnOpenNewTab");
+      const btnDownload = document.getElementById("btnDownloadPdf");
+
+      if (tab === "question") {
+        btnQ.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm";
+        btnA.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+
+        overlay.classList.add("hidden");
+        iframe.src = currentViewerDoc.questionUrl;
+        fileNameDisplay.textContent = `Fail Soalan: ${currentViewerDoc.questionFileName}`;
+        btnNewTab.href = currentViewerDoc.questionUrl;
+        btnDownload.href = currentViewerDoc.questionUrl;
+        btnDownload.download = currentViewerDoc.questionFileName || "Soalan.pdf";
+      } else {
+        btnA.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-yellow-400 text-slate-900 shadow-sm";
+        btnQ.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+
+        if (currentViewerDoc.answerUrl) {
+          overlay.classList.add("hidden");
+          iframe.src = currentViewerDoc.answerUrl;
+          fileNameDisplay.textContent = `Fail Jawapan: ${currentViewerDoc.answerFileName}`;
+          btnNewTab.href = currentViewerDoc.answerUrl;
+          btnDownload.href = currentViewerDoc.answerUrl;
+          btnDownload.download = currentViewerDoc.answerFileName || "Answer.pdf";
+        } else {
+          iframe.src = "";
+          overlay.classList.remove("hidden");
+          fileNameDisplay.textContent = "Skema jawapan belum dimuat naik";
+          btnNewTab.href = "#";
+          btnDownload.href = "#";
+        }
+      }
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById("pdfViewerModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("pdfIframe").src = "";
+    }
+
+    // =========================================================================
+    // 7. ADMIN UPLOAD FORM & VALIDATION
+    // =========================================================================
+    function openUploadModal() {
+      document.getElementById("uploadForm").reset();
+      document.getElementById("fileQuestionLabel").textContent = "Klik atau seret fail PDF Soalan ke sini";
+      document.getElementById("fileAnswerLabel").textContent = "Klik atau seret fail PDF Answer (Jawapan) ke sini";
+      document.getElementById("sesiValidationMsg").innerHTML = `
+        <i class="fa-solid fa-circle-info text-blue-600"></i>
+        <span>Format wajib: <strong>Sesi x:yyyy/yyyy</strong> (cth: <code>Sesi I:2026/2027</code>)</span>
+      `;
+
+      const modal = document.getElementById("uploadModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeUploadModal() {
+      const modal = document.getElementById("uploadModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function fillSesiChip(val) {
+      const input = document.getElementById("inputSesi");
+      input.value = val;
+      validateSesiFormat(val);
+    }
+
+    function validateSesiFormat(val) {
+      const regex = /^Sesi\s+[IVX0-9]+:\d{4}\/\d{4}$/i;
+      const msgEl = document.getElementById("sesiValidationMsg");
+      const trimmed = val.trim();
+
+      if (!trimmed) {
+        msgEl.innerHTML = `<i class="fa-solid fa-circle-info text-blue-600"></i><span>Format wajib: <strong>Sesi x:yyyy/yyyy</strong> (cth: <code>Sesi I:2026/2027</code>)</span>`;
+        return false;
+      }
+
+      if (regex.test(trimmed)) {
+        msgEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span class="text-emerald-700 font-bold">Format Sesi sah! (${trimmed})</span>`;
+        return true;
+      } else {
+        msgEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-pink-600"></i><span class="text-pink-600 font-semibold">Format tidak tepat. Gunakan format <strong>Sesi x:yyyy/yyyy</strong> (cth: Sesi I:2026/2027)</span>`;
+        return false;
+      }
+    }
+
+    function updateFileLabel(input, labelId) {
+      const label = document.getElementById(labelId);
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+          showToast("Sila pilih fail format PDF (.pdf) sahaja.", "pink");
+          input.value = "";
+          return;
+        }
+        label.innerHTML = `<span class="text-blue-700 font-extrabold">${file.name}</span> (${(file.size / 1024).toFixed(1)} KB)`;
+      }
+    }
+
+    function handleUploadSubmit(e) {
+      e.preventDefault();
+
+      const assessment = document.getElementById("inputAssessment").value;
+      const sesi = document.getElementById("inputSesi").value.trim();
+      const topic = document.getElementById("inputTopic").value.trim();
+      const qInput = document.getElementById("fileQuestion");
+      const aInput = document.getElementById("fileAnswer");
+
+      if (!validateSesiFormat(sesi)) {
+        showToast("Sila masukkan Sesi mengikut format: Sesi I:2026/2027", "pink");
+        return;
+      }
+
+      if (!qInput.files || !qInput.files[0]) {
+        showToast("Sila muat naik Fail Assessment / Soalan (PDF).", "pink");
+        return;
+      }
+
+      const qFile = qInput.files[0];
+      const qUrl = URL.createObjectURL(qFile);
+
+      let aFileName = "";
+      let aUrl = "";
+      if (aInput.files && aInput.files[0]) {
+        aFileName = aInput.files[0].name;
+        aUrl = URL.createObjectURL(aInput.files[0]);
+      }
+
+      const todayStr = new Date().toLocaleDateString("ms-MY", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+
+      const newRecord = {
+        id: "doc-" + Date.now(),
+        assessment: assessment,
+        sesi: sesi,
+        topic: topic || `${assessment} - ${sesi}`,
+        questionFileName: qFile.name,
+        questionUrl: qUrl,
+        answerFileName: aFileName,
+        answerUrl: aUrl,
+        uploadDate: todayStr
+      };
+
+      documentsData.unshift(newRecord);
+
+      updateStats();
+      populateSesiFilterDropdown();
+      renderCategoryCards();
+      renderDocumentsList();
+      closeUploadModal();
+
+      showToast(`Dokumen ${assessment} (${sesi}) berjaya diterbitkan!`, "blue");
+    }
+
+    function deleteDocument(docId) {
+      documentsData = documentsData.filter((d) => d.id !== docId);
+      updateStats();
+      populateSesiFilterDropdown();
+      renderCategoryCards();
+      renderDocumentsList();
+      showToast("Rekod dokumen telah dipadam.", "pink");
+    }
+
+    // =========================================================================
+    // 8. ADD CUSTOM CATEGORY MODAL
+    // =========================================================================
+    function openAddCategoryModal() {
+      document.getElementById("newCategoryName").value = "";
+      document.getElementById("newCategoryDesc").value = "";
+      const modal = document.getElementById("addCategoryModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeAddCategoryModal() {
+      const modal = document.getElementById("addCategoryModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handleAddCategorySubmit(e) {
+      e.preventDefault();
+      const rawName = document.getElementById("newCategoryName").value.trim().toUpperCase();
+      const theme = document.getElementById("newCategoryTheme").value;
+      const desc = document.getElementById("newCategoryDesc").value.trim();
+
+      if (!rawName) return;
+
+      const exists = categories.some((c) => c.id.toUpperCase() === rawName);
+      if (exists) {
+        showToast("Nama kategori tersebut sudah wujud!", "pink");
+        return;
+      }
+
+      categories.push({
+        id: rawName,
+        name: rawName,
+        icon: "fa-folder-open",
+        theme: theme,
+        desc: desc
+      });
+
+      localStorage.setItem("matheureka_white_categories", JSON.stringify(categories));
+      renderCategoryCards();
+      closeAddCategoryModal();
+      showToast(`Menu baharu "${rawName}" berjaya ditambah!`, "blue");
+    }
+
+    // =========================================================================
+    // 9. GITHUB & APPS SCRIPT GUIDE MODAL
+    // =========================================================================
+    function openGithubGuideModal() {
+      const modal = document.getElementById("githubGuideModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeGithubGuideModal() {
+      const modal = document.getElementById("githubGuideModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyAppsScriptCode() {
+      const codeText = document.getElementById("appsScriptSnippet").innerText;
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = codeText;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempTextArea);
+      showToast("Kod Google Apps Script berjaya disalin!", "blue");
+    }
+
+    // =========================================================================
+    // 10. TOAST NOTIFICATION & KEYBOARD SHORTCUTS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, accent = "blue") {
+      const toast = document.getElementById("toastNotification");
+      const icon = document.getElementById("toastIcon");
+      const msg = document.getElementById("toastMessage");
+
+      msg.textContent = message;
+      if (accent === "pink") {
+        toast.className =
+          "fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border-2 border-pink-500 text-slate-900 shadow-xl text-xs sm:text-sm font-bold";
+        icon.className = "fa-solid fa-circle-exclamation text-pink-600 text-base";
+      } else {
+        toast.className =
+          "fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border-2 border-blue-600 text-slate-900 shadow-xl text-xs sm:text-sm font-bold";
+        icon.className = "fa-solid fa-circle-check text-blue-600 text-base";
+      }
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 3500);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closePdfModal();
+        closeUploadModal();
+        closeAddCategoryModal();
+        closeGithubGuideModal();
+      }
+    });
+
+    // =========================================================================
+    // INITIALIZE ON PAGE LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      updateStats();
+      populateSesiFilterDropdown();
+      initRoleFromMainPortal();
+    });
+  </script>
+</body>
+</html>
