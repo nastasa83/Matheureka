@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matheureka // Escape Room: Misi Limit</title>
+  <title>Matheureka // Escape Room: Limit Mission</title>
 
   <!-- Google Fonts: Tipografi Gen-Z Neon yang jelas & mudah dibaca -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -466,22 +466,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .briefing-list {
-      list-style: none;
-      margin: 18px 0 22px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .briefing-list li {
-      background: rgba(255, 255, 255, 0.04);
-      border-left: 3px solid var(--neon-cyan);
-      padding: 11px 14px;
-      border-radius: 0 10px 10px 0;
-      font-size: 0.93rem;
-      color: #e2e8f0;
-    }
-
     .system-warning-box {
       margin: 18px 0 22px;
       padding: 14px 16px;
@@ -510,18 +494,6 @@
         box-shadow: 0 0 4px rgba(239, 68, 68, 0.1);
         color: #fca5a5;
       }
-    }
-
-    .name-input-wrap {
-      margin-bottom: 20px;
-    }
-
-    .name-input-wrap label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 8px;
     }
 
     .summary-grid {
@@ -752,117 +724,54 @@
 
   <script>
     /* =========================================================================
-       2. GAME STATE VARIABLES, CLOUD REPORT SYNC & SYNTHETIC AUDIO (TONE.JS)
+       1. 5 RANDOMIZED QUESTION SETS (35 VERIFIED QUESTIONS)
        ========================================================================= */
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzQqTeJd23kA2XPr9_09Save8BWoulAlsMDKhiz-7GKpnxD0_iGno0jS9G8zWYhQLSmjQ/exec";
-
-    let attemptCount = 1;
-    let totalWrongCount = 0;
-    let lives = 3;
-    let currentQIndex = 0;
-    let currentSet = null;
-    let usedSetIndices = [];
-    let secondsElapsed = 0;
-    let timerInterval = null;
-    let soundEnabled = true;
-
-    // Tarik profil penuh pelajar dari sesi log masuk utama MATHEUREKA
-    function loadCurrentUserFromSession() {
-      try {
-        const sessionUser = JSON.parse(localStorage.getItem("matheureka_session_user") || "null");
-        if (sessionUser && sessionUser.name) {
-          return {
-            name: sessionUser.name.trim(),
-            noPendaftaran: sessionUser.noPendaftaran || localStorage.getItem("matheureka_student_regno") || "-",
-            email: sessionUser.email || "",
-            institution: sessionUser.institution || localStorage.getItem("matheureka_student_inst") || "Politeknik",
-            section: sessionUser.section || localStorage.getItem("matheureka_student_section") || "-"
-          };
-        }
-      } catch (e) {}
-
-      const fallbackName =
-        localStorage.getItem("matheureka_student_name") ||
-        localStorage.getItem("matheureka_staff_name") ||
-        localStorage.getItem("studentName") ||
-        localStorage.getItem("userName") ||
-        "Matheureka Student";
-
-      return {
-        name: fallbackName.trim(),
-        noPendaftaran: localStorage.getItem("matheureka_student_regno") || "-",
-        email: "",
-        institution: localStorage.getItem("matheureka_student_inst") || localStorage.getItem("matheureka_staff_inst") || "Politeknik",
-        section: localStorage.getItem("matheureka_student_section") || "-"
-      };
-    }
-
-    let currentUser = loadCurrentUserFromSession();
-    let studentName = currentUser.name;
-
-    // Simpan rekod ke Laporan Cloud (Google Sheet) & Statistik Pelajar
-    function recordLimitGameResult(finalScore, accuracyPct, totalQuestionsCount, durationFormatted) {
-      currentUser = loadCurrentUserFromSession();
-      studentName = currentUser.name;
-
-      // 1. Kemas kini statistik pencapaian tempatan (Career Stats)
-      try {
-        const id = `${currentUser.noPendaftaran || currentUser.name || "guest"}_${currentUser.section || "sec"}`;
-        const careerKey = `matheureka_career_${id.toLowerCase().replace(/\s+/g, "_")}`;
-        const career = JSON.parse(localStorage.getItem(careerKey) || "null") || {
-          bestScore: 0,
-          missionsCompleted: 0,
-          totalCorrect: 0,
-          totalAttempted: 0,
-          fastestSeconds: null
-        };
-
-        career.bestScore = Math.max(career.bestScore, finalScore);
-        career.missionsCompleted += 1;
-        career.totalCorrect += 7;
-        career.totalAttempted += totalQuestionsCount;
-        if (career.fastestSeconds === null || secondsElapsed < career.fastestSeconds) {
-          career.fastestSeconds = secondsElapsed;
-        }
-        localStorage.setItem(careerKey, JSON.stringify(career));
-      } catch (e) {}
-
-      // 2. Sediakan rekod lengkap untuk Laporan & Leaderboard
-      const now = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-      const entry = {
-        timestamp,
-        name: currentUser.name,
-        noPendaftaran: currentUser.noPendaftaran || "-",
-        email: currentUser.email || "",
-        institution: currentUser.institution || "Politeknik",
-        section: currentUser.section || "-",
-        module: "Limits",
-        correctAnswers: 7,
-        totalQuestions: totalQuestionsCount,
-        accuracyPct: accuracyPct,
-        durationSeconds: secondsElapsed,
-        durationFormatted: durationFormatted,
-        score: finalScore,
-        outcome: `Selesai (Attempt #${attemptCount} • SET #0${currentSet.id})`
-      };
-
-      try {
-        const existingResults = JSON.parse(localStorage.getItem("matheureka_results_v1") || "[]");
-        existingResults.unshift(entry);
-        localStorage.setItem("matheureka_results_v1", JSON.stringify(existingResults));
-      } catch (e) {}
-
-      // 3. Hantar ke Google Apps Script (Laporan Cloud)
-      fetch(WEB_APP_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "record_game_result", ...entry })
-      }).catch(err => console.error("Cloud sync error:", err));
-    }
+    const QUESTION_SETS = [
+      {
+        id: 1,
+        questions: [
+          {
+            door: 1,
+            prompt: "Given $\\lim_{x \\to 2} f(x) = 5$ and $\\lim_{x \\to 2} g(x) = -3$. Find the value of $\\lim_{x \\to 2} [2f(x) - g(x)]$.",
+            answer: 13,
+            hint: "Apply the linearity laws of limits: $2\\lim_{x \\to 2} f(x) - \\lim_{x \\to 2} g(x)$."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to 3} (2x^2 - 4x + 1)$.",
+            answer: 7,
+            hint: "Since this is a polynomial function, check what happens when $x = 3$ is evaluated directly."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(7 - \\frac{4}{x^2}\\right)$.",
+            answer: 7,
+            hint: "Consider what happens to $\\frac{4}{x^2}$ as $x$ grows infinitely large."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to 4} \\frac{x^2 - 16}{x - 4}$.",
+            answer: 8,
+            hint: "Direct substitution gives $\\frac{0}{0}$. Rewrite the numerator to simplify the fraction first."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\frac{6x^2 + 3x - 5}{2x^2 - 7x + 1}$.",
+            answer: 3,
+            hint: "Compare the dominant powers of $x$ in the numerator and denominator as $x \\to \\infty$."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to 9} \\frac{\\sqrt{x} - 3}{x - 9}$.",
+            answer: 1 / 6,
+            hint: "Direct substitution gives $\\frac{0}{0}$ with a radical term. Rationalize the expression to cancel $(x - 9)$."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 8x} - x\\right)$.",
+            answer: 4,
+            hint: "This is an $\\infty - \\infty$ form. Rewrite it as a fraction before taking the limit at infinity."
+          }
         ]
       },
       {
@@ -1056,9 +965,12 @@
     ];
 
     /* =========================================================================
-       2. GAME STATE VARIABLES & SYNTHETIC AUDIO (TONE.JS)
+       2. GAME STATE VARIABLES, CLOUD REPORT SYNC & SYNTHETIC AUDIO (TONE.JS)
        ========================================================================= */
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzQqTeJd23kA2XPr9_09Save8BWoulAlsMDKhiz-7GKpnxD0_iGno0jS9G8zWYhQLSmjQ/exec";
+
     let attemptCount = 1;
+    let totalWrongCount = 0;
     let lives = 3;
     let currentQIndex = 0;
     let currentSet = null;
@@ -1067,23 +979,103 @@
     let timerInterval = null;
     let soundEnabled = true;
 
-    // Automatically retrieve logged-in student name from main landing page storage if available
-    function getLoggedInStudentName() {
+    // Tarik profil penuh pelajar dari sesi log masuk utama MATHEUREKA
+    function loadCurrentUserFromSession() {
       try {
-        const storedName =
-          localStorage.getItem("studentName") ||
-          localStorage.getItem("userName") ||
-          localStorage.getItem("namaPelajar") ||
-          localStorage.getItem("matheureka_user") ||
-          sessionStorage.getItem("studentName") ||
-          sessionStorage.getItem("userName");
-        return storedName && storedName.trim() ? storedName.trim() : "Matheureka Student";
-      } catch (e) {
-        return "Matheureka Student";
-      }
+        const sessionUser = JSON.parse(localStorage.getItem("matheureka_session_user") || "null");
+        if (sessionUser && sessionUser.name) {
+          return {
+            name: sessionUser.name.trim(),
+            noPendaftaran: sessionUser.noPendaftaran || localStorage.getItem("matheureka_student_regno") || "-",
+            email: sessionUser.email || "",
+            institution: sessionUser.institution || localStorage.getItem("matheureka_student_inst") || "Politeknik",
+            section: sessionUser.section || localStorage.getItem("matheureka_student_section") || "-"
+          };
+        }
+      } catch (e) {}
+
+      const fallbackName =
+        localStorage.getItem("matheureka_student_name") ||
+        localStorage.getItem("matheureka_staff_name") ||
+        localStorage.getItem("studentName") ||
+        localStorage.getItem("userName") ||
+        "Matheureka Student";
+
+      return {
+        name: fallbackName.trim(),
+        noPendaftaran: localStorage.getItem("matheureka_student_regno") || "-",
+        email: "",
+        institution: localStorage.getItem("matheureka_student_inst") || localStorage.getItem("matheureka_staff_inst") || "Politeknik",
+        section: localStorage.getItem("matheureka_student_section") || "-"
+      };
     }
 
-    let studentName = getLoggedInStudentName();
+    let currentUser = loadCurrentUserFromSession();
+    let studentName = currentUser.name;
+
+    // Simpan rekod ke Laporan Cloud (Google Sheet) & Statistik Pelajar
+    function recordLimitGameResult(finalScore, accuracyPct, totalQuestionsCount, durationFormatted) {
+      currentUser = loadCurrentUserFromSession();
+      studentName = currentUser.name;
+
+      // 1. Kemas kini statistik pencapaian tempatan (Career Stats)
+      try {
+        const id = `${currentUser.noPendaftaran || currentUser.name || "guest"}_${currentUser.section || "sec"}`;
+        const careerKey = `matheureka_career_${id.toLowerCase().replace(/\s+/g, "_")}`;
+        const career = JSON.parse(localStorage.getItem(careerKey) || "null") || {
+          bestScore: 0,
+          missionsCompleted: 0,
+          totalCorrect: 0,
+          totalAttempted: 0,
+          fastestSeconds: null
+        };
+
+        career.bestScore = Math.max(career.bestScore, finalScore);
+        career.missionsCompleted += 1;
+        career.totalCorrect += 7;
+        career.totalAttempted += totalQuestionsCount;
+        if (career.fastestSeconds === null || secondsElapsed < career.fastestSeconds) {
+          career.fastestSeconds = secondsElapsed;
+        }
+        localStorage.setItem(careerKey, JSON.stringify(career));
+      } catch (e) {}
+
+      // 2. Sediakan rekod lengkap untuk Laporan & Leaderboard
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const entry = {
+        timestamp,
+        name: currentUser.name,
+        noPendaftaran: currentUser.noPendaftaran || "-",
+        email: currentUser.email || "",
+        institution: currentUser.institution || "Politeknik",
+        section: currentUser.section || "-",
+        module: "Limits",
+        correctAnswers: 7,
+        totalQuestions: totalQuestionsCount,
+        accuracyPct: accuracyPct,
+        durationSeconds: secondsElapsed,
+        durationFormatted: durationFormatted,
+        score: finalScore,
+        outcome: `Selesai (Attempt #${attemptCount} • SET #0${currentSet.id})`
+      };
+
+      try {
+        const existingResults = JSON.parse(localStorage.getItem("matheureka_results_v1") || "[]");
+        existingResults.unshift(entry);
+        localStorage.setItem("matheureka_results_v1", JSON.stringify(existingResults));
+      } catch (e) {}
+
+      // 3. Hantar ke Google Apps Script (Laporan Cloud)
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "record_game_result", ...entry })
+      }).catch(err => console.error("Cloud sync error:", err));
+    }
 
     // Bunyi sintetik menggunakan Tone.js (selamat daripada ralat sekatan browser)
     function playSound(type) {
@@ -1242,16 +1234,6 @@
       setupAttempt();
     }
 
-    function startNextAttempt() {
-      attemptCount++;
-      setupAttempt();
-    }
-
-    function resetFullSession() {
-      attemptCount = 1;
-      setupAttempt();
-    }
-
     function setupAttempt() {
       lives = 3;
       currentQIndex = 0;
@@ -1313,7 +1295,6 @@
       const q = currentSet.questions[currentQIndex];
       updateDoorsUI(q.door);
 
-      // Generic security badge without spoiling the method or subtopic
       document.getElementById("skillTag").textContent = `DOOR 0${q.door} • SECURITY CODE ${currentQIndex + 1}/7`;
       const qBox = document.getElementById("questionText");
       qBox.innerHTML = `<div>${q.prompt}</div>`;
@@ -1340,12 +1321,10 @@
       const cleaned = raw.trim().toLowerCase().replace(/\s+/g, "");
       if (!cleaned) return NaN;
 
-      // Support positive infinity
       if (cleaned === "inf" || cleaned === "+inf" || cleaned === "infinity" || cleaned === "+infinity" || cleaned === "∞" || cleaned === "+∞") {
         return Infinity;
       }
 
-      // Support negative infinity
       if (cleaned === "-inf" || cleaned === "-infinity" || cleaned === "-∞") {
         return -Infinity;
       }
