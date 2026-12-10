@@ -166,7 +166,7 @@
           <!-- Summary Counters -->
           <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
             <div class="bg-white rounded-2xl border border-amber-200/80 px-4 py-3.5 text-center shadow-2xs">
-              <div id="statTotalGames" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</div>
+              <div id="statTotalGames" class="text-2xl sm:text-3xl font-extrabold text-amber-500">2</div>
               <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Interactive Games</div>
             </div>
             <div class="bg-white rounded-2xl border border-blue-200/80 px-4 py-3.5 text-center shadow-2xs">
@@ -174,7 +174,7 @@
               <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Practice Sets</div>
             </div>
             <div class="bg-white rounded-2xl border border-pink-200/80 px-4 py-3.5 text-center shadow-2xs">
-              <div id="statActiveTopics" class="text-2xl sm:text-3xl font-extrabold text-pink-600">0</div>
+              <div id="statActiveTopics" class="text-2xl sm:text-3xl font-extrabold text-pink-600">2</div>
               <div class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">Active Topics</div>
             </div>
           </div>
@@ -287,7 +287,56 @@
         </div>
 
         <div id="topicsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          <!-- Rendered dynamically with embedded game/module launch buttons -->
+          <!-- Default initial cards rendered immediately, then hydrated dynamically -->
+          <div class="card-hover text-left p-6 rounded-3xl bg-gradient-to-br from-sky-50 via-amber-50/60 to-pink-50/50 border-2 border-sky-300 shadow-2xs flex flex-col justify-between min-h-[210px]">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl bg-sky-200/80 text-sky-700 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-infinity"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Active (1)</span>
+              </div>
+              <div class="mt-4">
+                <h3 class="font-extrabold text-lg text-slate-900">Limits</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">Test your mastery of limits &amp; infinity in an interactive escape challenge.</p>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-sky-200/70 space-y-2">
+              <a href="../game-limit/index.html" onclick="launchSmartGameLink(event, this)"
+                 class="w-full py-2.5 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold tracking-wide shadow-xs transition flex items-center justify-between gap-2 group">
+                <span class="flex items-center gap-2 truncate">
+                  <i class="fa-solid fa-play opacity-85 shrink-0"></i>
+                  <span class="truncate">ESCAPE ROOM - LIMIT MISSION</span>
+                </span>
+                <i class="fa-solid fa-arrow-right opacity-85 group-hover:translate-x-0.5 transition-transform shrink-0"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="card-hover text-left p-6 rounded-3xl bg-gradient-to-br from-sky-50 via-amber-50/60 to-pink-50/50 border-2 border-sky-300 shadow-2xs flex flex-col justify-between min-h-[210px]">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl bg-sky-200/80 text-sky-700 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-industry"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Active (1)</span>
+              </div>
+              <div class="mt-4">
+                <h3 class="font-extrabold text-lg text-slate-900">Integration</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">Restore the factory reactor by solving definite &amp; indefinite integrals.</p>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-sky-200/70 space-y-2">
+              <button type="button" onclick="startIntegrationGame()"
+                 class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold tracking-wide shadow-xs transition flex items-center justify-between gap-2 group">
+                <span class="flex items-center gap-2 truncate">
+                  <i class="fa-solid fa-play opacity-85 shrink-0"></i>
+                  <span class="truncate">INTEGRATION FACTORY RESCUE</span>
+                </span>
+                <i class="fa-solid fa-arrow-right opacity-85 group-hover:translate-x-0.5 transition-transform shrink-0"></i>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -679,6 +728,18 @@
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzQqTeJd23kA2XPr9_09Save8BWoulAlsMDKhiz-7GKpnxD0_iGno0jS9G8zWYhQLSmjQ/exec";
 
+    // Safe JSON storage helper so corrupted localStorage never stops rendering
+    function safeGetStorageJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed !== null && parsed !== undefined ? parsed : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
     if (!localStorage.getItem('matheureka_cloud_purged_v1')) {
       localStorage.removeItem('matheureka_results_v1');
       localStorage.setItem('matheureka_cloud_purged_v1', 'true');
@@ -702,18 +763,16 @@
     let pendingDeleteId = null;
 
     function loadCurrentUserFromSession() {
-      try {
-        const sessionUser = JSON.parse(localStorage.getItem('matheureka_session_user') || 'null');
-        if (sessionUser && sessionUser.name) {
-          return {
-            name: sessionUser.name,
-            noPendaftaran: sessionUser.noPendaftaran || localStorage.getItem('matheureka_student_regno') || '-',
-            role: (sessionUser.role || 'STUDENT').toUpperCase(),
-            institution: sessionUser.institution || 'Polytechnic',
-            section: sessionUser.section || '-'
-          };
-        }
-      } catch (e) {}
+      const sessionUser = safeGetStorageJSON('matheureka_session_user', null);
+      if (sessionUser && sessionUser.name) {
+        return {
+          name: sessionUser.name,
+          noPendaftaran: sessionUser.noPendaftaran || localStorage.getItem('matheureka_student_regno') || '-',
+          role: (sessionUser.role || 'STUDENT').toUpperCase(),
+          institution: sessionUser.institution || 'Polytechnic',
+          section: sessionUser.section || '-'
+        };
+      }
 
       return {
         name: localStorage.getItem('matheureka_student_name') || localStorage.getItem('matheureka_staff_name') || 'MATHEUREKA Student',
@@ -743,8 +802,16 @@
       { id: 'Latihan', name: 'Practice Sets', color: 'blue' }
     ];
 
-    // Exact path matching your GitHub repository folder: /Matheureka/game-limit/index.html
-    const DEFAULT_ESCAPE_ROOM_URL = '../game-limit/index.html';
+    // Resolves cleanly to /Matheureka/game-limit/index.html on GitHub Pages
+    // whether the URL has a trailing slash (/latihan/) or not (/latihan)
+    function getResolvedEscapeRoomUrl() {
+      const path = window.location.pathname || '';
+      const repoMatch = path.match(/^(.*\/Matheureka)\//i) || path.match(/^(.*\/Matheureka)$/i);
+      if (repoMatch) {
+        return `${repoMatch[1]}/game-limit/index.html`;
+      }
+      return '../game-limit/index.html';
+    }
 
     const DEFAULT_ITEMS = [
       {
@@ -773,45 +840,52 @@
       }
     ];
 
-    let itemTypes = JSON.parse(localStorage.getItem('matheureka_latihan_types')) || DEFAULT_ITEM_TYPES;
-    let latihanItems = JSON.parse(localStorage.getItem('matheureka_latihan_items')) || DEFAULT_ITEMS;
+    let storedTypes = safeGetStorageJSON('matheureka_latihan_types', null);
+    let itemTypes = (Array.isArray(storedTypes) && storedTypes.length > 0) ? storedTypes : DEFAULT_ITEM_TYPES;
+
+    let storedItems = safeGetStorageJSON('matheureka_latihan_items', null);
+    let latihanItems = (Array.isArray(storedItems) && storedItems.length > 0) ? storedItems : DEFAULT_ITEMS;
 
     function normalizeEscapeRoomPath(rawUrl) {
-      const cleanUrl = (rawUrl || '').trim();
+      const cleanUrl = String(rawUrl || '').trim();
       const legacyPaths = [
         'games-limit/index.html',
         '../games-limit/index.html',
         '/Matheureka/games-limit/index.html',
-        'game-limit/index.html'
+        'game-limit/index.html',
+        '../game-limit/index.html',
+        '/Matheureka/game-limit/index.html'
       ];
       if (!cleanUrl || legacyPaths.includes(cleanUrl)) {
-        return DEFAULT_ESCAPE_ROOM_URL;
+        return getResolvedEscapeRoomUrl();
       }
       return cleanUrl;
     }
 
-    // Ensure ESCAPE ROOM - LIMIT MISSION always uses the exact path ../game-limit/index.html
-    const limitIdx = latihanItems.findIndex(i => i.id === 'builtin_limit_escape');
+    // Ensure ESCAPE ROOM - LIMIT MISSION always uses the exact path to game-limit/index.html
+    const limitIdx = latihanItems.findIndex(i => i && i.id === 'builtin_limit_escape');
     if (limitIdx === -1) {
       latihanItems.unshift(DEFAULT_ITEMS[0]);
-      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
     } else {
       latihanItems[limitIdx].tajuk = 'ESCAPE ROOM - LIMIT MISSION';
+      latihanItems[limitIdx].status = 'Aktif';
       latihanItems[limitIdx].targetUrl = normalizeEscapeRoomPath(latihanItems[limitIdx].targetUrl);
       latihanItems[limitIdx].desc = 'Solve 7 security limit codes across 3 locked doors before running out of 3 lives!';
-      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
     }
 
     // Ensure INTEGRATION FACTORY RESCUE is present & English-titled
-    const intIdx = latihanItems.findIndex(i => i.id === 'builtin_integration_rescue');
+    const intIdx = latihanItems.findIndex(i => i && i.id === 'builtin_integration_rescue');
     if (intIdx === -1) {
       latihanItems.push(DEFAULT_ITEMS[1]);
-      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
     } else {
       latihanItems[intIdx].tajuk = 'INTEGRATION FACTORY RESCUE';
+      latihanItems[intIdx].status = 'Aktif';
       latihanItems[intIdx].desc = 'Rescue the factory reactor across 5 stages of integration challenges with live scratchpad.';
-      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
     }
+
+    try {
+      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
+    } catch (e) {}
 
     function navigateToGameUrl(rawUrl) {
       const targetUrl = normalizeEscapeRoomPath(rawUrl);
@@ -820,13 +894,14 @@
 
     function launchSmartGameLink(event, anchorEl) {
       event.preventDefault();
-      const targetHref = anchorEl.getAttribute('href') || DEFAULT_ESCAPE_ROOM_URL;
+      const targetHref = anchorEl ? anchorEl.getAttribute('href') : '';
       navigateToGameUrl(targetHref);
     }
 
     function getCombinedItems() {
-      const fromBahan = (JSON.parse(localStorage.getItem('matheureka_materials_v1')) || [])
-        .filter(m => m.jenis === 'Latihan')
+      const rawMaterials = safeGetStorageJSON('matheureka_materials_v1', []);
+      const fromBahan = (Array.isArray(rawMaterials) ? rawMaterials : [])
+        .filter(m => m && m.jenis === 'Latihan')
         .map(m => ({
           id: m.id,
           topik: m.topik || 'Algebra',
@@ -853,16 +928,19 @@
     // 3. ROLE INITIALIZATION & MODE SWITCHING
     // =========================================================================
     function initRoleAccess() {
-      document.getElementById('hub-user-meta').textContent = `${currentUser.name}${currentUser.noPendaftaran && currentUser.noPendaftaran !== '-' ? ' (' + currentUser.noPendaftaran + ')' : ''} • ${currentUser.institution}`;
+      const metaEl = document.getElementById('hub-user-meta');
+      if (metaEl) {
+        metaEl.textContent = `${currentUser.name}${currentUser.noPendaftaran && currentUser.noPendaftaran !== '-' ? ' (' + currentUser.noPendaftaran + ')' : ''} • ${currentUser.institution}`;
+      }
 
       const adminContainer = document.getElementById('adminRoleContainer');
       const roleText = document.getElementById('assignedRoleText');
       const panelIndicator = document.getElementById('panelRoleIndicator');
 
       if (adminRole) {
-        adminContainer.classList.remove('hidden');
-        roleText.textContent = `Role: ${adminRole}`;
-        panelIndicator.textContent = `Logged in as ${adminRole} • Full Games & Practice Control`;
+        if (adminContainer) adminContainer.classList.remove('hidden');
+        if (roleText) roleText.textContent = `Role: ${adminRole}`;
+        if (panelIndicator) panelIndicator.textContent = `Logged in as ${adminRole} • Full Games & Practice Control`;
 
         if (requestedMode === 'staff' || requestedMode === 'admin') {
           switchViewMode('admin');
@@ -870,7 +948,7 @@
           switchViewMode('student');
         }
       } else {
-        adminContainer.classList.add('hidden');
+        if (adminContainer) adminContainer.classList.add('hidden');
         switchViewMode('student');
       }
     }
@@ -884,13 +962,13 @@
       const adminBar = document.getElementById('adminActionBar');
 
       if (mode === 'admin') {
-        btnAdmin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-pink-600 text-white shadow-xs';
-        btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-        adminBar.classList.remove('hidden');
+        if (btnAdmin) btnAdmin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-pink-600 text-white shadow-xs';
+        if (btnStudent) btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        if (adminBar) adminBar.classList.remove('hidden');
       } else {
-        btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs';
-        btnAdmin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-        adminBar.classList.add('hidden');
+        if (btnStudent) btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs';
+        if (btnAdmin) btnAdmin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        if (adminBar) adminBar.classList.add('hidden');
       }
       renderAll();
     }
@@ -913,17 +991,19 @@
 
     function renderTopicsGrid() {
       const grid = document.getElementById('topicsGrid');
+      if (!grid) return;
+
       const allItems = getCombinedItems();
       grid.innerHTML = '';
 
       TOPICS_META.forEach(topic => {
         const visibleItems = allItems.filter(i => {
-          if (i.topik !== topic.id) return false;
+          if (!i || i.topik !== topic.id) return false;
           if (currentViewMode !== 'admin' && i.status !== 'Aktif') return false;
           return true;
         });
 
-        const activeCount = allItems.filter(i => i.topik === topic.id && i.status === 'Aktif').length;
+        const activeCount = allItems.filter(i => i && i.topik === topic.id && i.status === 'Aktif').length;
         const card = document.createElement('div');
 
         if (visibleItems.length > 0) {
@@ -961,7 +1041,7 @@
             const iconClass = isGame ? 'fa-play' : 'fa-file-pdf';
             const titleText = escapeHtml(item.tajuk).toUpperCase();
 
-            // Direct link for ESCAPE ROOM - LIMIT MISSION -> ../game-limit/index.html
+            // Direct link for ESCAPE ROOM - LIMIT MISSION -> game-limit/index.html
             if (item.id === 'builtin_limit_escape') {
               const resolvedUrl = normalizeEscapeRoomPath(item.targetUrl);
 
@@ -1051,13 +1131,16 @@
         grid.appendChild(card);
       });
 
-      const activeGamesCount = allItems.filter(i => i.jenis === 'Interaktif Games' && i.status === 'Aktif').length;
-      const activeLatihanCount = allItems.filter(i => i.jenis !== 'Interaktif Games' && i.status === 'Aktif').length;
-      const activeTopicsCount = new Set(allItems.filter(i => i.status === 'Aktif').map(i => i.topik)).size;
+      const activeGamesCount = allItems.filter(i => i && i.jenis === 'Interaktif Games' && i.status === 'Aktif').length;
+      const activeLatihanCount = allItems.filter(i => i && i.jenis !== 'Interaktif Games' && i.status === 'Aktif').length;
+      const activeTopicsCount = new Set(allItems.filter(i => i && i.status === 'Aktif').map(i => i.topik)).size;
 
-      document.getElementById('statTotalGames').textContent = activeGamesCount;
-      document.getElementById('statTotalLatihan').textContent = activeLatihanCount;
-      document.getElementById('statActiveTopics').textContent = activeTopicsCount;
+      const elGames = document.getElementById('statTotalGames');
+      const elLatihan = document.getElementById('statTotalLatihan');
+      const elTopics = document.getElementById('statActiveTopics');
+      if (elGames) elGames.textContent = activeGamesCount;
+      if (elLatihan) elLatihan.textContent = activeLatihanCount;
+      if (elTopics) elTopics.textContent = activeTopicsCount;
     }
 
     function renderAll() {
@@ -1069,7 +1152,7 @@
     // 5. ITEM LAUNCHER (BUILT-IN INTEGRATION GAME OR POPUP VIEW)
     // =========================================================================
     function launchLatihanItem(id) {
-      const item = getCombinedItems().find(i => i.id === id);
+      const item = getCombinedItems().find(i => i && i.id === id);
       if (!item) return;
 
       if (item.contentMode === 'builtin_integration') {
@@ -1110,7 +1193,8 @@
     }
 
     function syncExternalGameResults() {
-      gameResultsData = JSON.parse(localStorage.getItem('matheureka_results_v1') || '[]');
+      const latest = safeGetStorageJSON('matheureka_results_v1', []);
+      gameResultsData = Array.isArray(latest) ? latest : [];
       renderCareerDashboard();
     }
 
@@ -1158,7 +1242,7 @@
 
     function openEditModal(id) {
       if (!adminRole) return;
-      const item = latihanItems.find(i => i.id === id);
+      const item = latihanItems.find(i => i && i.id === id);
       if (!item) return;
 
       editingItemId = id;
@@ -1214,7 +1298,7 @@
       const desc = document.getElementById('inputDesc').value.trim();
       const status = document.getElementById('inputStatus').value;
 
-      const existing = editingItemId ? latihanItems.find(i => i.id === editingItemId) : null;
+      const existing = editingItemId ? latihanItems.find(i => i && i.id === editingItemId) : null;
       const isBuiltin = existing?.contentMode === 'builtin_integration';
       const contentMode = isBuiltin ? 'builtin_integration' : document.getElementById('inputContentMode').value;
 
@@ -1242,7 +1326,7 @@
       };
 
       if (existing) {
-        const idx = latihanItems.findIndex(i => i.id === existing.id);
+        const idx = latihanItems.findIndex(i => i && i.id === existing.id);
         if (idx !== -1) latihanItems[idx] = itemObj;
       } else {
         latihanItems.unshift(itemObj);
@@ -1266,7 +1350,7 @@
       document.getElementById('customConfirmModal').classList.remove('hidden');
       document.getElementById('btnConfirmDeleteAction').onclick = () => {
         if (pendingDeleteId) {
-          latihanItems = latihanItems.filter(i => i.id !== pendingDeleteId);
+          latihanItems = latihanItems.filter(i => i && i.id !== pendingDeleteId);
           saveLatihanStorage();
           renderAll();
           showToast('Item deleted from topic card.', 'info');
@@ -1378,7 +1462,8 @@
       }
     ];
 
-    let gameResultsData = JSON.parse(localStorage.getItem('matheureka_results_v1') || '[]');
+    let rawGameResults = safeGetStorageJSON('matheureka_results_v1', []);
+    let gameResultsData = Array.isArray(rawGameResults) ? rawGameResults : [];
     let gameState = {
       currentMissionIndex: 0,
       score: 0,
@@ -1435,10 +1520,8 @@
     }
 
     function loadOperatorCareerData() {
-      try {
-        const raw = localStorage.getItem(getCareerStorageKey());
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
+      const parsed = safeGetStorageJSON(getCareerStorageKey(), null);
+      if (parsed && typeof parsed === 'object') return parsed;
       return {
         bestScore: 0,
         bestScoreMission: '-',
@@ -1941,12 +2024,21 @@
     }
 
     // Bootstrap
+    function bootstrapHub() {
+      try {
+        initRoleAccess();
+      } catch (e) { console.error(e); }
+      try {
+        renderCareerDashboard();
+      } catch (e) { console.error(e); }
+      try {
+        renderAll();
+      } catch (e) { console.error(e); }
+    }
+
     window.addEventListener('focus', syncExternalGameResults);
-    window.onload = function () {
-      initRoleAccess();
-      renderCareerDashboard();
-      renderAll();
-    };
+    document.addEventListener('DOMContentLoaded', bootstrapHub);
+    window.onload = bootstrapHub;
   </script>
 </body>
 </html>
