@@ -1,1 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matheureka // Escape Room: Misi Limit</title>
 
+  <!-- Google Fonts: Tipografi Gen-Z Neon yang jelas & mudah dibaca -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- KaTeX untuk paparan simbol matematik (limit, infiniti, punca kuasa) yang kemas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tone.js untuk kesan bunyi sintetik interaktif tanpa pautan audio luar -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & PEMBOLEHUBAH TEMA NEON CYBER-VAULT
+       ========================================================================= */
+    :root {
+      --bg-dark: #050711;
+      --card-bg: rgba(13, 18, 36, 0.82);
+      --neon-cyan: #00f5d4;
+      --neon-pink: #ff2a85;
+      --neon-purple: #8b5cf6;
+      --neon-green: #10b981;
+      --neon-amber: #f59e0b;
+      --neon-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-glow: rgba(0, 245, 212, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* =========================================================================
+       2. KANVAS ANIMASI LATAR BELAKANG INTERAKTIF
+       ========================================================================= */
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      z-index: -1;
+      opacity: 0.4;
+      pointer-events: none;
+      animation: floatOrb 11s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--neon-purple);
+      top: -90px;
+      left: -90px;
+    }
+
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: var(--neon-cyan);
+      bottom: -90px;
+      right: -90px;
+      animation-delay: -5.5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, 35px) scale(1.15); }
+    }
+
+    /* =========================================================================
+       3. KONTAINER UTAMA & HEADER
+       ========================================================================= */
+    .container {
+      width: 100%;
+      max-width: 800px;
+      z-index: 1;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--neon-cyan);
+      background: rgba(0, 245, 212, 0.1);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .sound-toggle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sound-toggle:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .brand-title {
+      font-size: clamp(1.65rem, 4.2vw, 2.35rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    /* =========================================================================
+       4. KAD UTAMA (GLASSMORPHISM) & ANIMASI MAKLUM BALAS
+       ========================================================================= */
+    .vault-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glow);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), inset 0 0 28px rgba(0, 245, 212, 0.06);
+      transition: transform 0.25s ease, border-color 0.3s ease;
+    }
+
+    .shake {
+      animation: shakeAnim 0.45s cubic-bezier(.36,.07,.19,.97) both;
+      border-color: var(--neon-red) !important;
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.5) !important;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-3px, 0, 0); }
+      20%, 80% { transform: translate3d(5px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+      40%, 60% { transform: translate3d(7px, 0, 0); }
+    }
+
+    .door-flash {
+      animation: unlockPulse 0.75s ease;
+    }
+
+    @keyframes unlockPulse {
+      0% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); border-color: var(--neon-green); }
+      50% { box-shadow: 0 0 48px rgba(16, 185, 129, 0.7); border-color: var(--neon-green); }
+      100% { box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65); }
+    }
+
+    /* =========================================================================
+       5. HUD STATUS & PENUNJUK 3 PINTU KESELAMATAN
+       ========================================================================= */
+    .hud-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .hud-box {
+      background: rgba(5, 7, 17, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .hud-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .hud-value.attempt { color: var(--neon-pink); }
+    .hud-value.timer { color: var(--neon-cyan); }
+    .hud-value.set-id { color: var(--neon-amber); }
+
+    .doors-tracker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .door-step {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .door-step.active {
+      background: rgba(0, 245, 212, 0.09);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.2);
+    }
+
+    .door-step.unlocked {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: var(--neon-green);
+    }
+
+    .door-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .door-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .door-dots {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .dot {
+      height: 6px;
+      flex: 1;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      transition: background 0.3s ease;
+    }
+
+    .dot.done { background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); }
+    .dot.current { background: var(--neon-cyan); animation: pulseDot 1.2s infinite; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* =========================================================================
+       6. KOTAK SOALAN, INPUT JAWAPAN & BUTANG
+       ========================================================================= */
+    .skill-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ddd6fe;
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      padding: 5px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .question-box {
+      background: rgba(5, 7, 17, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 22px;
+      font-size: 1.12rem;
+      line-height: 1.75;
+      margin-bottom: 20px;
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+    }
+
+    .katex { font-size: 1.2em; }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .code-input {
+      flex: 1;
+      background: rgba(5, 7, 17, 0.92);
+      border: 2px solid rgba(0, 245, 212, 0.4);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .code-input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 22px rgba(0, 245, 212, 0.28);
+    }
+
+    .code-input::placeholder {
+      color: rgba(148, 163, 184, 0.45);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-cyan), #00bbf9);
+      color: #040711;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 24px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 245, 212, 0.42);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--neon-pink), #f43f5e);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 8px 25px rgba(255, 42, 133, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: none;
+    }
+
+    .btn-symbol {
+      background: rgba(139, 92, 246, 0.22);
+      color: var(--neon-cyan);
+      border: 2px solid rgba(139, 92, 246, 0.5);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      padding: 12px 18px;
+    }
+
+    .btn-symbol:hover {
+      background: rgba(139, 92, 246, 0.38);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.45);
+    }
+
+    .helper-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .feedback-banner {
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+      line-height: 1.55;
+    }
+
+    .feedback-banner.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .feedback-banner.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* =========================================================================
+       7. SKRIN PENGENALAN, RESET & TAMAT MISI
+       ========================================================================= */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.35s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .briefing-list {
+      list-style: none;
+      margin: 18px 0 22px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .briefing-list li {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--neon-cyan);
+      padding: 11px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.93rem;
+      color: #e2e8f0;
+    }
+
+    .system-warning-box {
+      margin: 18px 0 22px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid var(--neon-red);
+      color: #fecaca;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: warningBlink 1.1s ease-in-out infinite;
+    }
+
+    @keyframes warningBlink {
+      0%, 100% {
+        background: rgba(239, 68, 68, 0.22);
+        border-color: #ef4444;
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.55);
+        color: #ffffff;
+      }
+      50% {
+        background: rgba(239, 68, 68, 0.06);
+        border-color: rgba(239, 68, 68, 0.35);
+        box-shadow: 0 0 4px rgba(239, 68, 68, 0.1);
+        color: #fca5a5;
+      }
+    }
+
+    .name-input-wrap {
+      margin-bottom: 20px;
+    }
+
+    .name-input-wrap label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .summary-item {
+      background: rgba(5, 7, 17, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .summary-item strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.12rem;
+      color: var(--neon-cyan);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .hud-bar { grid-template-columns: repeat(2, 1fr); }
+      .doors-tracker { grid-template-columns: 1fr; }
+      .input-group { flex-direction: column; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .vault-card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Kanvas HTML5 untuk animasi grid neon & simbol matematik interaktif -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div class="container">
+    <header class="brand-header">
+      <div class="top-controls">
+        <span class="brand-pill">MATHEUREKA // CYBER LAB</span>
+        <button class="sound-toggle" id="soundToggleBtn" onclick="toggleSound()">🔊 SOUND: ON</button>
+      </div>
+      <h1 class="brand-title">ESCAPE ROOM: LIMIT MISSION</h1>
+    </header>
+
+    <main class="vault-card" id="vaultCard">
+
+      <!-- =====================================================================
+           SCREEN 1: MISSION BRIEFING
+           ===================================================================== -->
+      <section id="startScreen" class="screen active">
+        <h2 style="font-size: 1.35rem; margin-bottom: 8px;">🔒 You Are Trapped Inside the Calculus Lab!</h2>
+        <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem;">
+          The central security system has sealed all <strong>3 Security Doors</strong>. Solve 7 limit security codes across 3 clearance levels to unlock the exit and escape.
+        </p>
+
+        <div class="system-warning-box">
+          <span style="font-size: 1.25rem;">🚨</span>
+          <span>SYSTEM WARNING: You have <strong>3 Lives</strong> per attempt.</span>
+        </div>
+
+        <button class="btn-primary" style="width: 100%; font-size: 1.05rem;" onclick="startGame()">
+          🚀 START MISSION (ATTEMPT #1)
+        </button>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 2: MAIN GAMEPLAY (3 SECURITY DOORS)
+           ===================================================================== -->
+      <section id="gameScreen" class="screen">
+        <!-- Status HUD -->
+        <div class="hud-bar">
+          <div class="hud-box">
+            <div class="hud-label">Attempt Record</div>
+            <div class="hud-value attempt" id="hudAttempt">ATTEMPT #1</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label">Shield / Lives</div>
+            <div class="hud-value" id="hudLives">❤️❤️❤️</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label">Elapsed Time</div>
+            <div class="hud-value timer" id="hudTimer">00:00</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label">Mission Set</div>
+            <div class="hud-value set-id" id="hudSetId">SET #01</div>
+          </div>
+        </div>
+
+        <!-- 3 Doors Progress Tracker -->
+        <div class="doors-tracker">
+          <div class="door-step" id="doorCard1">
+            <div class="door-header">
+              <span>DOOR 01</span>
+              <span id="doorStatus1">ACTIVE</span>
+            </div>
+            <div class="door-name">Clearance Level 1</div>
+            <div class="door-dots">
+              <div class="dot" id="dot0"></div>
+              <div class="dot" id="dot1"></div>
+              <div class="dot" id="dot2"></div>
+            </div>
+          </div>
+
+          <div class="door-step" id="doorCard2">
+            <div class="door-header">
+              <span>DOOR 02</span>
+              <span id="doorStatus2">LOCKED</span>
+            </div>
+            <div class="door-name">Clearance Level 2</div>
+            <div class="door-dots">
+              <div class="dot" id="dot3"></div>
+              <div class="dot" id="dot4"></div>
+            </div>
+          </div>
+
+          <div class="door-step" id="doorCard3">
+            <div class="door-header">
+              <span>DOOR 03</span>
+              <span id="doorStatus3">LOCKED</span>
+            </div>
+            <div class="door-name">Clearance Level 3</div>
+            <div class="door-dots">
+              <div class="dot" id="dot5"></div>
+              <div class="dot" id="dot6"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Display -->
+        <div class="skill-badge" id="skillTag">DOOR 01 • SECURITY CODE 1/7</div>
+        <div class="question-box" id="questionText">Loading security code...</div>
+
+        <!-- Answer Input Box -->
+        <div class="input-group">
+          <input type="text" id="answerInput" class="code-input" placeholder="Enter value (e.g. 8, 1/6, inf, -inf)" autocomplete="off" />
+          <button type="button" class="btn-primary btn-symbol" title="Insert Infinity Symbol" onclick="insertInfinity()">∞</button>
+          <button type="button" class="btn-primary" onclick="checkAnswer()">UNLOCK 🔓</button>
+        </div>
+        <div class="helper-text">💡 Tip: Enter an integer (e.g. <code>-8</code>), fraction (e.g. <code>1/4</code>), or infinity (<code>inf</code> / <code>-inf</code> / <code>∞</code>). Press <strong>Enter</strong> to submit.</div>
+
+        <div id="feedbackBanner" class="feedback-banner"></div>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 3: OUT OF LIVES (SYSTEM RESET TO NEXT ATTEMPT)
+           ===================================================================== -->
+      <section id="failScreen" class="screen">
+        <div style="text-align: center; padding: 10px 0;">
+          <div style="font-size: 3.2rem; margin-bottom: 10px;">🚨</div>
+          <h2 style="font-size: 1.5rem; color: var(--neon-red); margin-bottom: 10px;">SECURITY SYSTEM LOCKDOWN!</h2>
+          <p style="color: var(--text-muted); line-height: 1.65; max-width: 540px; margin: 0 auto 22px;">
+            All 3 lives have been depleted. For lab security, all doors have been re-sealed and the system has generated a <strong>new question set</strong> for your next attempt.
+          </p>
+          <button class="btn-primary btn-danger" id="retryBtn" onclick="startNextAttempt()">
+            🔄 START ATTEMPT #2
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 4: MISSION ACCOMPLISHED (VICTORY)
+           ===================================================================== -->
+      <section id="winScreen" class="screen">
+        <div style="text-align: center;">
+          <div style="font-size: 3.2rem; margin-bottom: 8px;">🏆</div>
+          <h2 style="font-size: 1.6rem; color: var(--neon-green); margin-bottom: 6px;">MISSION ACCOMPLISHED! MAIN EXIT UNLOCKED!</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">
+            Congratulations! You have successfully bypassed all 3 security layers of the Matheureka Calculus Lab.
+          </p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span>Agent / Student</span>
+            <strong id="resName" style="font-family: 'Plus Jakarta Sans', sans-serif; color: #fff;">Matheureka Student</strong>
+          </div>
+          <div class="summary-item">
+            <span>Successful Attempt</span>
+            <strong id="resAttempt" style="color: var(--neon-pink);">Attempt #1</strong>
+          </div>
+          <div class="summary-item">
+            <span>Completion Time</span>
+            <strong id="resTime">00:00</strong>
+          </div>
+          <div class="summary-item">
+            <span>Question Set Cleared</span>
+            <strong id="resSet" style="color: var(--neon-amber);">SET #01</strong>
+          </div>
+        </div>
+
+        <div id="copyFeedback" class="feedback-banner success" style="margin-bottom: 12px; text-align: center;"></div>
+
+        <div class="action-row">
+          <button class="btn-primary" style="flex: 1;" onclick="copyResultReceipt()">
+            📋 Copy Completion Record
+          </button>
+          <button class="btn-primary btn-secondary" style="flex: 1;" onclick="resetFullSession()">
+            🔁 Play Again
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DATABASE OF 5 DISTINCT QUESTION SETS (35 VERIFIED LIMIT QUESTIONS)
+       - No solving methods are revealed in the prompts so students think independently.
+       ========================================================================= */
+    const QUESTION_SETS = [
+      {
+        id: 1,
+        questions: [
+          {
+            door: 1,
+            prompt: "Given $\\lim_{x \\to 2} f(x) = 5$ and $\\lim_{x \\to 2} g(x) = -3$. Find the value of $\\lim_{x \\to 2} [2f(x) - g(x)]$.",
+            answer: 13,
+            hint: "Apply basic limit laws to separate the terms and substitute the given limit values carefully."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to 3} (2x^2 - 4x + 1)$.",
+            answer: 7,
+            hint: "Check whether the function is continuous at $x = 3$ and evaluate the expression carefully."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(7 - \\frac{4}{x^2}\\right)$.",
+            answer: 7,
+            hint: "Consider what happens to $\\frac{c}{x^n}$ as $x$ grows without bound ($x \\to \\infty$)."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to 4} \\frac{x^2 - 16}{x - 4}$.",
+            answer: 8,
+            hint: "Direct substitution gives an indeterminate form $\\frac{0}{0}$. Simplify the algebraic fraction first."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\frac{6x^2 + 3x - 5}{2x^2 - 7x + 1}$.",
+            answer: 3,
+            hint: "Compare the degrees of the numerator and denominator as $x \\to \\infty$, and reduce the dominant terms."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to 9} \\frac{\\sqrt{x} - 3}{x - 9}$.",
+            answer: 1 / 6,
+            hint: "Direct substitution yields $\\frac{0}{0}$. Rationalize the radical expression to cancel the zero factor."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 8x} - x\\right)$.",
+            answer: 4,
+            hint: "This is an indeterminate form $\\infty - \\infty$. Rewrite it as a fraction before evaluating at infinity."
+          }
+        ]
+      },
+      {
+        id: 2,
+        questions: [
+          {
+            door: 1,
+            prompt: "Given $\\lim_{x \\to 4} f(x) = 6$ and $\\lim_{x \\to 4} g(x) = 2$. Find the value of $\\lim_{x \\to 4} \\frac{3f(x)}{g(x) + 1}$.",
+            answer: 6,
+            hint: "Apply the quotient and constant multiple limit laws, ensuring the denominator is non-zero."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to -2} (x^3 + 5x + 10)$.",
+            answer: -8,
+            hint: "Watch the negative signs carefully when raising $-2$ to an odd power."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\frac{9}{x} + 5\\right)$.",
+            answer: 5,
+            hint: "Analyze the behavior of $\\frac{9}{x}$ as $x$ approaches infinity."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to 2} \\frac{x^2 + 3x - 10}{x - 2}$.",
+            answer: 7,
+            hint: "Substituting $x = 2$ gives $\\frac{0}{0}$. Express the numerator in simpler algebraic form to remove the common factor."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\frac{10x^3 - 4x}{2x^3 + 9x^2 - 1}$.",
+            answer: 5,
+            hint: "Focus on the highest-power terms in both numerator and denominator as $x \\to \\infty$."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to 0} \\frac{\\sqrt{x + 4} - 2}{x}$.",
+            answer: 1 / 4,
+            hint: "Substituting $x = 0$ produces $\\frac{0}{0}$. Eliminate the square root in the numerator first."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 12x} - x\\right)$.",
+            answer: 6,
+            hint: "Convert the $\\infty - \\infty$ expression into a rational form first, then evaluate as $x \\to \\infty$."
+          }
+        ]
+      },
+      {
+        id: 3,
+        questions: [
+          {
+            door: 1,
+            prompt: "Given $\\lim_{x \\to 1} f(x) = 4$ and $\\lim_{x \\to 1} g(x) = 3$. Find the value of $\\lim_{x \\to 1} [f(x) \\cdot g(x) - 5]$.",
+            answer: 7,
+            hint: "Use the product and difference laws of limits to evaluate."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to 5} \\frac{3x + 1}{x - 1}$.",
+            answer: 4,
+            hint: "Check if the denominator is zero at $x = 5$. If not, evaluate directly."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(12 - \\frac{7}{x^3}\\right)$.",
+            answer: 12,
+            hint: "As $x \\to \\infty$, any term of the form $\\frac{c}{x^3}$ approaches $0$."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to 5} \\frac{x^2 - 25}{x - 5}$.",
+            answer: 10,
+            hint: "Direct substitution results in $\\frac{0}{0}$. Rewrite the numerator to cancel out $(x - 5)$."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\frac{8x^2 - 5x + 2}{4x^2 + 3}$.",
+            answer: 2,
+            hint: "Simplify the rational expression for very large values of $x$."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to 16} \\frac{\\sqrt{x} - 4}{x - 16}$.",
+            answer: 1 / 8,
+            hint: "To resolve $\\frac{0}{0}$ involving a radical, rationalize the expression and simplify."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 10x} - x\\right)$.",
+            answer: 5,
+            hint: "Resolve the $\\infty - \\infty$ indeterminate form by rewriting with a radical denominator."
+          }
+        ]
+      },
+      {
+        id: 4,
+        questions: [
+          {
+            door: 1,
+            prompt: "Given $\\lim_{x \\to 3} f(x) = -2$ and $\\lim_{x \\to 3} g(x) = 7$. Find the value of $\\lim_{x \\to 3} [g(x) - 4f(x)]$.",
+            answer: 15,
+            hint: "Be careful with double negatives when substituting $\\lim_{x \\to 3} f(x) = -2$."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to 1} (4x^3 - 2x^2 + 7)$.",
+            answer: 9,
+            hint: "Evaluate the polynomial cleanly at $x = 1$."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\frac{15}{x + 2} + 3\\right)$.",
+            answer: 3,
+            hint: "As $x$ becomes infinitely large, the fraction $\\frac{15}{x + 2}$ shrinks toward $0$."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to 3} \\frac{x^2 - 5x + 6}{x - 3}$.",
+            answer: 1,
+            hint: "Since $x = 3$ gives $\\frac{0}{0}$, simplify the quadratic numerator to cancel the zero factor."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\frac{9x^2 + 2x}{3x^2 - 8x + 4}$.",
+            answer: 3,
+            hint: "Look at the leading terms of the numerator and denominator as $x \\to \\infty$."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to 0} \\frac{\\sqrt{x + 36} - 6}{x}$.",
+            answer: 1 / 12,
+            hint: "Eliminate the radical in the $\\frac{0}{0}$ form before substituting $x = 0$."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 14x} - x\\right)$.",
+            answer: 7,
+            hint: "Rewrite the difference of radicals into a fraction to evaluate the limit at infinity."
+          }
+        ]
+      },
+      {
+        id: 5,
+        questions: [
+          {
+            door: 1,
+            prompt: "Given $\\lim_{x \\to 0} f(x) = 8$ and $\\lim_{x \\to 0} g(x) = -1$. Find the value of $\\lim_{x \\to 0} [f(x) + 3g(x)]^2$.",
+            answer: 25,
+            hint: "Evaluate the expression inside the brackets first using limit laws, then square the result."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to 4} (x^2 - 3x + 5)$.",
+            answer: 9,
+            hint: "Substitute $x = 4$ and double-check your arithmetic."
+          },
+          {
+            door: 1,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(10 - \\frac{6}{x^2 + 1}\\right)$.",
+            answer: 10,
+            hint: "Determine the limiting value of $\\frac{6}{x^2 + 1}$ as $x \\to \\infty$."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to 6} \\frac{x^2 - 36}{x - 6}$.",
+            answer: 12,
+            hint: "Direct substitution gives $\\frac{0}{0}$. Simplify the algebraic expression before taking the limit."
+          },
+          {
+            door: 2,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\frac{12x^3 + 5x^2}{3x^3 - 2x + 9}$.",
+            answer: 4,
+            hint: "Divide numerator and denominator by the dominant power of $x$ to evaluate at infinity."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to 25} \\frac{\\sqrt{x} - 5}{x - 25}$.",
+            answer: 1 / 10,
+            hint: "Remove the $\\frac{0}{0}$ indeterminate form by rationalizing the numerator."
+          },
+          {
+            door: 3,
+            prompt: "Evaluate $\\lim_{x \\to \\infty} \\left(\\sqrt{x^2 + 16x} - x\\right)$.",
+            answer: 8,
+            hint: "Transform the $\\infty - \\infty$ form into a single fraction and simplify for large $x$."
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. GAME STATE VARIABLES & SYNTHETIC AUDIO (TONE.JS)
+       ========================================================================= */
+    let attemptCount = 1;
+    let lives = 3;
+    let currentQIndex = 0;
+    let currentSet = null;
+    let usedSetIndices = [];
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    let soundEnabled = true;
+
+    // Automatically retrieve logged-in student name from main landing page storage if available
+    function getLoggedInStudentName() {
+      try {
+        const storedName =
+          localStorage.getItem("studentName") ||
+          localStorage.getItem("userName") ||
+          localStorage.getItem("namaPelajar") ||
+          localStorage.getItem("matheureka_user") ||
+          sessionStorage.getItem("studentName") ||
+          sessionStorage.getItem("userName");
+        return storedName && storedName.trim() ? storedName.trim() : "Matheureka Student";
+      } catch (e) {
+        return "Matheureka Student";
+      }
+    }
+
+    let studentName = getLoggedInStudentName();
+
+    // Bunyi sintetik menggunakan Tone.js (selamat daripada ralat sekatan browser)
+    function playSound(type) {
+      if (!soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (Tone.context.state !== "running") {
+          Tone.start();
+        }
+        const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+        synth.volume.value = -10;
+
+        if (type === "correct") {
+          synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+        } else if (type === "door") {
+          synth.triggerAttackRelease(["C5", "E5", "G5", "B5"], "8n");
+        } else if (type === "wrong") {
+          synth.triggerAttackRelease(["F3", "E3"], "8n");
+        } else if (type === "win") {
+          const now = Tone.now();
+          synth.triggerAttackRelease("C5", "8n", now);
+          synth.triggerAttackRelease("E5", "8n", now + 0.12);
+          synth.triggerAttackRelease("G5", "8n", now + 0.24);
+          synth.triggerAttackRelease("C6", "4n", now + 0.36);
+        }
+      } catch (e) {
+        // Abaikan jika browser menyekat audio
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊 SOUND: ON" : "🔇 SOUND: OFF";
+    }
+
+    /* =========================================================================
+       3. HTML5 CANVAS ANIMATION (NEON GRID + FLOATING MATH SYMBOLS)
+       ========================================================================= */
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let gridOffset = 0;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initCanvasParticles() {
+      const symbols = ["lim", "x → ∞", "0/0", "√x", "f(x)", "x → a", "∞", "1/x → 0", "Δx"];
+      particles = [];
+      const count = Math.min(26, Math.floor(window.innerWidth / 45));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          speedY: 0.35 + Math.random() * 0.65,
+          speedX: (Math.random() - 0.5) * 0.3,
+          text: symbols[i % symbols.length],
+          size: 13 + Math.floor(Math.random() * 10),
+          alpha: 0.08 + Math.random() * 0.14
+        });
+      }
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Lukis grid neon bergerak
+      const gridSize = 46;
+      gridOffset = (gridOffset + 0.35) % gridSize;
+      ctx.strokeStyle = "rgba(0, 245, 212, 0.055)";
+      ctx.lineWidth = 1;
+
+      for (let x = gridOffset; x < canvas.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = gridOffset; y < canvas.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // Lukis simbol matematik terapung
+      particles.forEach(p => {
+        ctx.font = `700 ${p.size}px 'JetBrains Mono', monospace`;
+        ctx.fillStyle = `rgba(0, 245, 212, ${p.alpha})`;
+        ctx.fillText(p.text, p.x, p.y);
+
+        p.y -= p.speedY;
+        p.x += p.speedX;
+
+        if (p.y < -30) {
+          p.y = canvas.height + 30;
+          p.x = Math.random() * canvas.width;
+        }
+      });
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    /* =========================================================================
+       4. LOGIK PERMAINAN, CUBAAN KE-N & SEMAKAN JAWAPAN
+       ========================================================================= */
+    function pickRandomSet() {
+      if (usedSetIndices.length >= QUESTION_SETS.length) {
+        usedSetIndices = [];
+      }
+      const available = QUESTION_SETS.map((_, idx) => idx).filter(idx => !usedSetIndices.includes(idx));
+      const chosenIdx = available[Math.floor(Math.random() * available.length)];
+      usedSetIndices.push(chosenIdx);
+      return QUESTION_SETS[chosenIdx];
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      secondsElapsed = 0;
+      document.getElementById("hudTimer").textContent = "00:00";
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        document.getElementById("hudTimer").textContent = formatTime(secondsElapsed);
+      }, 1000);
+    }
+
+    function startGame() {
+      studentName = getLoggedInStudentName();
+      attemptCount = 1;
+      usedSetIndices = [];
+      setupAttempt();
+    }
+
+    function startNextAttempt() {
+      attemptCount++;
+      setupAttempt();
+    }
+
+    function resetFullSession() {
+      attemptCount = 1;
+      setupAttempt();
+    }
+
+    function setupAttempt() {
+      lives = 3;
+      currentQIndex = 0;
+      currentSet = pickRandomSet();
+
+      document.getElementById("hudAttempt").textContent = `ATTEMPT #${attemptCount}`;
+      document.getElementById("hudSetId").textContent = `SET #0${currentSet.id}`;
+      updateLivesUI();
+      hideFeedback();
+      showScreen("gameScreen");
+      startTimer();
+      renderQuestion();
+    }
+
+    function updateLivesUI() {
+      const hearts = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+      document.getElementById("hudLives").textContent = hearts;
+    }
+
+    function updateDoorsUI(currentDoor) {
+      for (let d = 1; d <= 3; d++) {
+        const card = document.getElementById(`doorCard${d}`);
+        const status = document.getElementById(`doorStatus${d}`);
+        card.classList.remove("active", "unlocked");
+
+        if (d < currentDoor) {
+          card.classList.add("unlocked");
+          status.textContent = "UNLOCKED ✓";
+        } else if (d === currentDoor) {
+          card.classList.add("active");
+          status.textContent = "ACTIVE";
+        } else {
+          status.textContent = "LOCKED";
+        }
+      }
+
+      for (let i = 0; i < 7; i++) {
+        const dot = document.getElementById(`dot${i}`);
+        dot.classList.remove("done", "current");
+        if (i < currentQIndex) dot.classList.add("done");
+        else if (i === currentQIndex) dot.classList.add("current");
+      }
+    }
+
+    function renderMathSafe(element) {
+      if (window.renderMathInElement) {
+        renderMathInElement(element, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ]
+        });
+      } else {
+        setTimeout(() => renderMathSafe(element), 150);
+      }
+    }
+
+    function renderQuestion() {
+      const q = currentSet.questions[currentQIndex];
+      updateDoorsUI(q.door);
+
+      // Generic security badge without spoiling the method or subtopic
+      document.getElementById("skillTag").textContent = `DOOR 0${q.door} • SECURITY CODE ${currentQIndex + 1}/7`;
+      const qBox = document.getElementById("questionText");
+      qBox.innerHTML = `<div>${q.prompt}</div>`;
+      renderMathSafe(qBox);
+
+      const input = document.getElementById("answerInput");
+      input.value = "";
+      input.focus();
+    }
+
+    // Quick-insert infinity symbol into the input field
+    function insertInfinity() {
+      const input = document.getElementById("answerInput");
+      if (input.value.trim() === "-") {
+        input.value = "-∞";
+      } else {
+        input.value = "∞";
+      }
+      input.focus();
+    }
+
+    // Parse student input string (integers, fractions like 1/6, and infinity variants)
+    function parseStudentAnswer(raw) {
+      const cleaned = raw.trim().toLowerCase().replace(/\s+/g, "");
+      if (!cleaned) return NaN;
+
+      // Support positive infinity
+      if (cleaned === "inf" || cleaned === "+inf" || cleaned === "infinity" || cleaned === "+infinity" || cleaned === "∞" || cleaned === "+∞") {
+        return Infinity;
+      }
+
+      // Support negative infinity
+      if (cleaned === "-inf" || cleaned === "-infinity" || cleaned === "-∞") {
+        return -Infinity;
+      }
+
+      if (cleaned.includes("/")) {
+        const parts = cleaned.split("/");
+        if (parts.length !== 2) return NaN;
+        const num = Number(parts[0]);
+        const den = Number(parts[1]);
+        if (isNaN(num) || isNaN(den) || den === 0) return NaN;
+        return num / den;
+      }
+      return Number(cleaned);
+    }
+
+    function showFeedback(type, htmlMsg) {
+      const banner = document.getElementById("feedbackBanner");
+      banner.className = `feedback-banner ${type}`;
+      banner.innerHTML = htmlMsg;
+      renderMathSafe(banner);
+    }
+
+    function hideFeedback() {
+      const banner = document.getElementById("feedbackBanner");
+      banner.className = "feedback-banner";
+      banner.innerHTML = "";
+    }
+
+    function triggerCardEffect(className) {
+      const card = document.getElementById("vaultCard");
+      card.classList.remove(className);
+      void card.offsetWidth;
+      card.classList.add(className);
+    }
+
+    function checkAnswer() {
+      const rawVal = document.getElementById("answerInput").value;
+      const userVal = parseStudentAnswer(rawVal);
+
+      if (isNaN(userVal)) {
+        playSound("wrong");
+        triggerCardEffect("shake");
+        showFeedback("error", "⚠️ Invalid format! Please enter a number (e.g. <code>7</code>), a fraction (e.g. <code>1/6</code>), or infinity (<code>inf</code> / <code>-inf</code> / <code>∞</code>).");
+        return;
+      }
+
+      const q = currentSet.questions[currentQIndex];
+      const isCorrect =
+        userVal === q.answer ||
+        (Number.isFinite(userVal) && Number.isFinite(q.answer) && Math.abs(userVal - q.answer) < 0.005);
+
+      if (isCorrect) {
+        const prevDoor = q.door;
+        currentQIndex++;
+
+        if (currentQIndex >= currentSet.questions.length) {
+          clearInterval(timerInterval);
+          playSound("win");
+          triggerCardEffect("door-flash");
+          document.getElementById("resName").textContent = studentName;
+          document.getElementById("resAttempt").textContent = `Attempt #${attemptCount}`;
+          document.getElementById("resTime").textContent = formatTime(secondsElapsed);
+          document.getElementById("resSet").textContent = `SET #0${currentSet.id}`;
+          document.getElementById("copyFeedback").style.display = "none";
+          showScreen("winScreen");
+        } else {
+          const nextDoor = currentSet.questions[currentQIndex].door;
+          if (nextDoor > prevDoor) {
+            playSound("door");
+            triggerCardEffect("door-flash");
+            showFeedback("success", `🔓 <strong>DOOR 0${prevDoor} UNLOCKED!</strong> Advancing to Door 0${nextDoor}...`);
+          } else {
+            playSound("correct");
+            showFeedback("success", `✅ Exact match! Security lock ${currentQIndex}/7 deactivated.`);
+          }
+          renderQuestion();
+        }
+      } else {
+        lives--;
+        updateLivesUI();
+        playSound("wrong");
+        triggerCardEffect("shake");
+
+        if (lives <= 0) {
+          clearInterval(timerInterval);
+          const nextAttempt = attemptCount + 1;
+          document.getElementById("retryBtn").textContent = `🔄 START ATTEMPT #${nextAttempt}`;
+          showScreen("failScreen");
+        } else {
+          showFeedback("error", `❌ Incorrect code! Remaining lives: <strong>${lives}</strong>.<br><strong>Hint:</strong> ${q.hint}`);
+        }
+      }
+    }
+
+    // Copy completion receipt to clipboard using execCommand
+    function copyResultReceipt() {
+      const timeText = document.getElementById("resTime").textContent;
+      const summaryText = `🏆 MATHEUREKA: ESCAPE ROOM LIMIT MISSION\nStudent: ${studentName}\nStatus: CLEARED (Attempt #${attemptCount})\nQuestion Set: SET #0${currentSet.id}\nCompletion Time: ${timeText}`;
+
+      const tempInput = document.createElement("textarea");
+      tempInput.value = summaryText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        const fb = document.getElementById("copyFeedback");
+        fb.style.display = "block";
+        fb.textContent = "✅ Completion record copied! You can paste it as proof of submission.";
+      } catch (err) {
+        // Ignore if blocked
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Support Enter key to submit answer
+    document.getElementById("answerInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    // Mulakan kanvas animasi sebaik sahaja halaman dimuatkan
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      initCanvasParticles();
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      initCanvasParticles();
+      animateCanvas();
+    };
+  </script>
+</body>
+</html>
