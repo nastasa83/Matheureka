@@ -74,7 +74,7 @@
         <div class="flex items-center gap-3">
           <a href="../" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-200 text-xs sm:text-sm font-semibold text-slate-700 hover:text-sky-700 transition">
             <i class="fa-solid fa-arrow-left text-sky-600"></i>
-            <span>Kembali ke Portal Utama</span>
+            <span>Kembali ke Paparan Sebelum</span>
           </a>
 
           <div class="h-6 w-[1px] bg-slate-200 hidden sm:block"></div>
@@ -106,7 +106,7 @@
             <span>Latihan Interaktif</span>
           </span>
           <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Mathematical Operations Hub</h1>
-          <p class="text-sm text-slate-500 mt-1">Pilih modul aktif di bawah untuk memulakan latihan permainan.</p>
+          <p class="text-sm text-slate-500 mt-1">Pilih modul aktif di bawah untuk memulakan latihan permainan atau buka set latihan PDF.</p>
         </div>
       </div>
 
@@ -214,8 +214,62 @@
           <span class="text-xs text-slate-400 mt-1">Belum Aktif</span>
         </div>
       </div>
+
+      <!-- =================================================================== -->
+      <!-- SET LATIHAN TOPIKAL (PDF MUAT NAIK PENSYARAH - POPUP VIEW)          -->
+      <!-- =================================================================== -->
+      <div class="pt-6 border-t border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Set Latihan Topikal (PDF)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Himpunan lembaran latihan mengikut topik yang dimuat naik oleh pensyarah.</p>
+          </div>
+          <select id="filterLatihanTopic" onchange="renderTopicalLatihanList()" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
+            <option value="ALL">Semua Topik</option>
+            <option value="Algebra">Algebra</option>
+            <option value="Indices">Indices</option>
+            <option value="Limits">Limits</option>
+            <option value="Differentiation">Differentiation</option>
+            <option value="Integration">Integration</option>
+            <option value="Differential Equations">Differential Equations</option>
+          </select>
+        </div>
+
+        <div id="topicalLatihanGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
     </div>
   </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: POPUP VIEW LATIHAN PDF                                         -->
+  <!-- ===================================================================== -->
+  <div id="latihanPdfModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-5xl h-[88vh] rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden text-slate-900">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div>
+          <h4 id="latihanModalTitle" class="font-extrabold text-sm sm:text-base text-slate-900">Paparan Latihan PDF</h4>
+          <p id="latihanModalSub" class="text-xs text-slate-500">Topik Modul</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="latihanExtLink" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-up-right-from-square"></i>
+            <span class="hidden sm:inline">Tab Baharu</span>
+          </a>
+          <button type="button" onclick="closeLatihanPdfModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 relative">
+        <iframe id="latihanIframe" src="" class="w-full h-full border-0"></iframe>
+        <div id="latihanEmptyNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-white">
+          <h5 class="font-bold text-slate-900 text-base">Fail PDF Latihan Belum Dilampirkan</h5>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1">Pensyarah belum memuat naik fail PDF bagi latihan ini.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- SCREEN 2: INTEGRATION FACTORY RESCUE GAME (ORIGINAL NEON INTERFACE)   -->
@@ -453,8 +507,19 @@
       }
     ];
 
-    // Ambil profil pengguna dari sesi portal utama
     function loadCurrentUserFromSession() {
+      try {
+        const sessionUser = JSON.parse(localStorage.getItem('matheureka_session_user') || 'null');
+        if (sessionUser && sessionUser.name) {
+          return {
+            name: sessionUser.name,
+            role: (sessionUser.role || 'STUDENT').toUpperCase(),
+            institution: sessionUser.institution || 'Politeknik',
+            section: sessionUser.section || '-'
+          };
+        }
+      } catch (e) {}
+
       const stuName = localStorage.getItem('matheureka_student_name');
       const staffName = localStorage.getItem('matheureka_staff_name');
       const role = localStorage.getItem('matheureka_role');
@@ -477,6 +542,8 @@
 
     const currentUser = loadCurrentUserFromSession();
     let gameResultsData = JSON.parse(localStorage.getItem('matheureka_results_v1') || '[]');
+    const uploadedLatihanList = (JSON.parse(localStorage.getItem('matheureka_materials_v1')) || [])
+      .filter(m => m.jenis === 'Latihan');
 
     let gameState = {
       currentMissionIndex: 0,
@@ -529,6 +596,70 @@
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 300);
       }, 3400);
+    }
+
+    // -----------------------------------------------------------------------
+    // TOPICAL LATIHAN PDF LIST & POPUP
+    // -----------------------------------------------------------------------
+    function renderTopicalLatihanList() {
+      const grid = document.getElementById('topicalLatihanGrid');
+      const topic = document.getElementById('filterLatihanTopic').value;
+      const list = topic === 'ALL'
+        ? uploadedLatihanList
+        : uploadedLatihanList.filter(m => m.topik === topic);
+
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-slate-50 rounded-2xl border border-slate-200 p-6 text-center text-xs sm:text-sm text-slate-500">
+            Tiada set latihan topikal dimuat naik buat masa ini.
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(item => {
+        grid.innerHTML += `
+          <div onclick="openLatihanPdfModal('${item.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-amber-400 hover:shadow-md transition p-5 flex items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800">${escapeHtml(item.topik)}</span>
+              <h3 class="font-bold text-base text-slate-900 mt-1.5">${escapeHtml(item.tajuk)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Oleh ${escapeHtml(item.uploadedBy)}</p>
+            </div>
+            <span class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shrink-0">
+              <i class="fa-solid fa-file-pdf mr-1"></i>Buka PDF
+            </span>
+          </div>
+        `;
+      });
+    }
+
+    function openLatihanPdfModal(id) {
+      const item = uploadedLatihanList.find(m => m.id === id);
+      if (!item) return;
+      document.getElementById('latihanModalTitle').textContent = item.tajuk;
+      document.getElementById('latihanModalSub').textContent = `Latihan Topikal • ${item.topik}`;
+
+      const iframe = document.getElementById('latihanIframe');
+      const empty = document.getElementById('latihanEmptyNotice');
+      const ext = document.getElementById('latihanExtLink');
+
+      if (item.pdfUrl) {
+        empty.classList.add('hidden');
+        iframe.src = item.pdfUrl;
+        ext.href = item.pdfUrl;
+        ext.classList.remove('hidden');
+      } else {
+        iframe.src = '';
+        empty.classList.remove('hidden');
+        ext.classList.add('hidden');
+      }
+      document.getElementById('latihanPdfModal').classList.remove('hidden');
+    }
+
+    function closeLatihanPdfModal() {
+      document.getElementById('latihanPdfModal').classList.add('hidden');
+      document.getElementById('latihanIframe').src = '';
     }
 
     // -----------------------------------------------------------------------
@@ -942,6 +1073,7 @@
       document.getElementById('hub-role-badge').textContent = currentUser.role;
       document.getElementById('hub-user-meta').textContent = `${currentUser.name} • ${currentUser.institution} (${currentUser.section})`;
       renderCareerDashboard();
+      renderTopicalLatihanList();
     };
   </script>
 </body>
