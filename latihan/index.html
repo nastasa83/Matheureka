@@ -747,9 +747,48 @@
     const DEFAULT_ESCAPE_ROOM_URL = '../game-limit/index.html';
 
     const DEFAULT_ITEMS = [
-// ... existing code ... -->
+      {
+        id: 'builtin_limit_escape',
+        topik: 'Limits',
+        jenis: 'Interaktif Games',
+        tajuk: 'ESCAPE ROOM - LIMIT MISSION',
+        desc: 'Solve 7 security limit codes across 3 locked doors before running out of 3 lives!',
+        status: 'Aktif',
+        contentMode: 'link',
+        targetUrl: '../game-limit/index.html',
+        pdfUrl: '',
+        uploadedBy: 'MATHEUREKA System'
+      },
+      {
+        id: 'builtin_integration_rescue',
+        topik: 'Integration',
+        jenis: 'Interaktif Games',
+        tajuk: 'INTEGRATION FACTORY RESCUE',
+        desc: 'Rescue the factory reactor across 5 stages of integration challenges with live scratchpad.',
+        status: 'Aktif',
+        contentMode: 'builtin_integration',
+        targetUrl: '',
+        pdfUrl: '',
+        uploadedBy: 'MATHEUREKA System'
+      }
+    ];
+
     let itemTypes = JSON.parse(localStorage.getItem('matheureka_latihan_types')) || DEFAULT_ITEM_TYPES;
     let latihanItems = JSON.parse(localStorage.getItem('matheureka_latihan_items')) || DEFAULT_ITEMS;
+
+    function normalizeEscapeRoomPath(rawUrl) {
+      const cleanUrl = (rawUrl || '').trim();
+      const legacyPaths = [
+        'games-limit/index.html',
+        '../games-limit/index.html',
+        '/Matheureka/games-limit/index.html',
+        'game-limit/index.html'
+      ];
+      if (!cleanUrl || legacyPaths.includes(cleanUrl)) {
+        return DEFAULT_ESCAPE_ROOM_URL;
+      }
+      return cleanUrl;
+    }
 
     // Ensure ESCAPE ROOM - LIMIT MISSION always uses the exact path ../game-limit/index.html
     const limitIdx = latihanItems.findIndex(i => i.id === 'builtin_limit_escape');
@@ -758,28 +797,20 @@
       localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
     } else {
       latihanItems[limitIdx].tajuk = 'ESCAPE ROOM - LIMIT MISSION';
-      // Automatically migrate any old cached path (games-limit) to ../game-limit/index.html
-      const legacyPaths = ['games-limit/index.html', '../games-limit/index.html', 'game-limit/index.html'];
-      if (!latihanItems[limitIdx].targetUrl || legacyPaths.includes(latihanItems[limitIdx].targetUrl)) {
-        latihanItems[limitIdx].targetUrl = DEFAULT_ESCAPE_ROOM_URL;
-      }
+      latihanItems[limitIdx].targetUrl = normalizeEscapeRoomPath(latihanItems[limitIdx].targetUrl);
       latihanItems[limitIdx].desc = 'Solve 7 security limit codes across 3 locked doors before running out of 3 lives!';
       localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
     }
 
     // Ensure INTEGRATION FACTORY RESCUE is present & English-titled
-// ... existing code ... -->
+    const intIdx = latihanItems.findIndex(i => i.id === 'builtin_integration_rescue');
+    if (intIdx === -1) {
+      latihanItems.push(DEFAULT_ITEMS[1]);
+      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
+    } else {
+      latihanItems[intIdx].tajuk = 'INTEGRATION FACTORY RESCUE';
       latihanItems[intIdx].desc = 'Rescue the factory reactor across 5 stages of integration challenges with live scratchpad.';
       localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
-    }
-
-    function normalizeEscapeRoomPath(rawUrl) {
-      const cleanUrl = (rawUrl || '').trim();
-      const legacyPaths = ['games-limit/index.html', '../games-limit/index.html', 'game-limit/index.html'];
-      if (!cleanUrl || legacyPaths.includes(cleanUrl)) {
-        return DEFAULT_ESCAPE_ROOM_URL;
-      }
-      return cleanUrl;
     }
 
     function navigateToGameUrl(rawUrl) {
@@ -794,7 +825,139 @@
     }
 
     function getCombinedItems() {
-// ... existing code ... -->
+      const fromBahan = (JSON.parse(localStorage.getItem('matheureka_materials_v1')) || [])
+        .filter(m => m.jenis === 'Latihan')
+        .map(m => ({
+          id: m.id,
+          topik: m.topik || 'Algebra',
+          jenis: 'Latihan',
+          tajuk: m.tajuk,
+          desc: 'Topical practice worksheet (PDF) from Teaching Materials.',
+          status: 'Aktif',
+          contentMode: 'pdf',
+          targetUrl: '',
+          pdfUrl: m.pdfUrl || '',
+          uploadedBy: m.uploadedBy || 'Educator / Admin',
+          isExternalBahan: true
+        }));
+
+      return [...latihanItems, ...fromBahan];
+    }
+
+    function saveLatihanStorage() {
+      localStorage.setItem('matheureka_latihan_types', JSON.stringify(itemTypes));
+      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
+    }
+
+    // =========================================================================
+    // 3. ROLE INITIALIZATION & MODE SWITCHING
+    // =========================================================================
+    function initRoleAccess() {
+      document.getElementById('hub-user-meta').textContent = `${currentUser.name}${currentUser.noPendaftaran && currentUser.noPendaftaran !== '-' ? ' (' + currentUser.noPendaftaran + ')' : ''} • ${currentUser.institution}`;
+
+      const adminContainer = document.getElementById('adminRoleContainer');
+      const roleText = document.getElementById('assignedRoleText');
+      const panelIndicator = document.getElementById('panelRoleIndicator');
+
+      if (adminRole) {
+        adminContainer.classList.remove('hidden');
+        roleText.textContent = `Role: ${adminRole}`;
+        panelIndicator.textContent = `Logged in as ${adminRole} • Full Games & Practice Control`;
+
+        if (requestedMode === 'staff' || requestedMode === 'admin') {
+          switchViewMode('admin');
+        } else {
+          switchViewMode('student');
+        }
+      } else {
+        adminContainer.classList.add('hidden');
+        switchViewMode('student');
+      }
+    }
+
+    function switchViewMode(mode) {
+      if (mode === 'admin' && !adminRole) return;
+      currentViewMode = mode;
+
+      const btnStudent = document.getElementById('btnStudentMode');
+      const btnAdmin = document.getElementById('btnAdminMode');
+      const adminBar = document.getElementById('adminActionBar');
+
+      if (mode === 'admin') {
+        btnAdmin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-pink-600 text-white shadow-xs';
+        btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        adminBar.classList.remove('hidden');
+      } else {
+        btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs';
+        btnAdmin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        adminBar.classList.add('hidden');
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE GAMES TOPIC CARDS WITH DIRECT EMBEDDED BUTTONS
+    // =========================================================================
+    function populateTypeDropdowns() {
+      const inputType = document.getElementById('inputItemType');
+      if (!inputType) return;
+      inputType.innerHTML = '';
+
+      itemTypes.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.name;
+        inputType.appendChild(opt);
+      });
+    }
+
+    function renderTopicsGrid() {
+      const grid = document.getElementById('topicsGrid');
+      const allItems = getCombinedItems();
+      grid.innerHTML = '';
+
+      TOPICS_META.forEach(topic => {
+        const visibleItems = allItems.filter(i => {
+          if (i.topik !== topic.id) return false;
+          if (currentViewMode !== 'admin' && i.status !== 'Aktif') return false;
+          return true;
+        });
+
+        const activeCount = allItems.filter(i => i.topik === topic.id && i.status === 'Aktif').length;
+        const card = document.createElement('div');
+
+        if (visibleItems.length > 0) {
+          card.className = 'card-hover text-left p-6 rounded-3xl bg-gradient-to-br from-sky-50 via-amber-50/60 to-pink-50/50 border-2 border-sky-300 hover:border-sky-400 shadow-2xs hover:shadow-md flex flex-col justify-between min-h-[210px]';
+
+          const buttonsHtml = visibleItems.map(item => {
+            const isGame = item.jenis === 'Interaktif Games';
+            const isInactive = item.status !== 'Aktif';
+
+            const adminEditControls = (currentViewMode === 'admin' && adminRole && !item.isExternalBahan)
+              ? `<div class="flex items-center gap-1 shrink-0">
+                   <button type="button" onclick="openEditModal('${item.id}')" title="Edit Item"
+                     class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center text-xs transition">
+                     <i class="fa-solid fa-pen-to-square"></i>
+                   </button>
+                   ${(item.id !== 'builtin_integration_rescue' && item.id !== 'builtin_limit_escape') ? `
+                     <button type="button" onclick="deleteItem('${item.id}')" title="Delete Item"
+                       class="w-8 h-8 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600 flex items-center justify-center text-xs transition">
+                       <i class="fa-solid fa-trash"></i>
+                     </button>
+                   ` : ''}
+                 </div>`
+              : '';
+
+            const btnTheme = isInactive
+              ? 'bg-slate-400 hover:bg-slate-500 text-white'
+              : item.id === 'builtin_limit_escape'
+                ? 'bg-sky-600 hover:bg-sky-700 text-white'
+                : item.contentMode === 'builtin_integration'
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : isGame
+                    ? 'bg-slate-900 hover:bg-blue-600 text-white'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white';
+
             const iconClass = isGame ? 'fa-play' : 'fa-file-pdf';
             const titleText = escapeHtml(item.tajuk).toUpperCase();
 
