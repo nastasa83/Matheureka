@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATHEUREKA | Laporan &amp; Analitik Prestasi Pelajar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .tri-accent-bar {
+      background: linear-gradient(90deg, #ec4899 0%, #3b82f6 50%, #eab308 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-slate-900">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Top 3-Color Accent Line (Pink, Blue, Yellow) -->
+  <div class="h-1.5 w-full tri-accent-bar"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Back Link -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <a href="../"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-700 transition">
+          <i class="fa-solid fa-arrow-left text-blue-600"></i>
+          <span>Kembali ke Paparan Sebelum</span>
+        </a>
+
+        <div class="h-7 w-[1px] bg-slate-200 hidden sm:block"></div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl text-slate-900">
+              MATH<span class="text-blue-600">EUREKA</span>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+              LAPORAN &amp; ANALITIK
+            </span>
+          </div>
+          <p id="staffMetaSubtitle" class="text-[11px] sm:text-xs text-slate-500">Rekod Jawapan Betul &amp; Tempoh Menjawab Pelajar</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="roleBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <i class="fa-solid fa-user-shield text-emerald-600"></i>
+          <span id="roleBadgeText">Peranan: Educator</span>
+        </span>
+
+        <button type="button" onclick="fetchResultsFromSheet(true)"
+          class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate"></i>
+          <span>Sync Google Sheet</span>
+        </button>
+
+        <button type="button" onclick="exportFilteredResultsCSV()"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-2xs">
+          <i class="fa-solid fa-file-csv"></i>
+          <span id="headerCsvLabel">Muat Turun CSV (0)</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Unauthorized Notice (If non-staff opens URL directly) -->
+  <div id="unauthorizedBox" class="hidden flex-1 max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+    <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">
+      <i class="fa-solid fa-lock"></i>
+    </div>
+    <h1 class="text-2xl font-extrabold text-slate-900">Akses Terhad kepada Educator &amp; Admin</h1>
+    <p class="text-sm text-slate-600">
+      Sila log masuk melalui tab <strong>Educator / Admin</strong> di portal utama untuk melihat laporan dan analitik prestasi pelajar.
+    </p>
+    <a href="../" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Kembali ke Halaman Log Masuk</span>
+    </a>
+  </div>
+
+  <!-- Main Dashboard Content -->
+  <main id="dashboardMain" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-7">
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-rose-50/75 via-white to-blue-50/75 p-6 sm:p-8 shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="max-w-2xl space-y-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>Engineering Mathematics Hub • Laporan Prestasi</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            Analitik <span class="text-rose-600">Prestasi</span> &amp; <span class="text-blue-600">Rekod Pelajar</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Pantau jumlah jawapan betul, ketepatan keseluruhan, tempoh masa menjawab mengikut politeknik, modul dan kelas, serta eksport laporan ke format CSV.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" onclick="fetchResultsFromSheet(true)"
+            class="px-4 py-2.5 rounded-2xl bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-2xs">
+            <i class="fa-solid fa-cloud-arrow-down text-sky-600"></i>
+            <span>Segerak Rekod Terkini</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Dashboard Filter & Sort Bar -->
+    <section class="bg-slate-50/90 border border-slate-200/90 rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+        <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <span>PENAPIS &amp; SUSUNAN STATISTIK DASHBOARD:</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="edu-global-inst" onchange="syncGlobalFilters('inst')"
+          class="bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 outline-none max-w-[235px]">
+          <option value="ALL">Semua Politeknik / Institusi</option>
+        </select>
+
+        <select id="edu-global-module" onchange="syncGlobalFilters('module')"
+          class="bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 outline-none">
+          <option value="ALL">Modul: Semua Modul</option>
+          <option value="Integration">Modul: Integration</option>
+          <option value="Algebra">Modul: Algebra</option>
+          <option value="Indices">Modul: Indices</option>
+          <option value="Limits">Modul: Limits</option>
+          <option value="Differentiation">Modul: Differentiation</option>
+          <option value="Differential Equations">Modul: Differential Equations</option>
+        </select>
+
+        <select id="edu-sort-select" onchange="renderEducatorDashboard()"
+          class="bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 outline-none">
+          <option value="latest">Susun: Terkini</option>
+          <option value="correct-desc">Jawapan Betul: Tertinggi</option>
+          <option value="correct-asc">Jawapan Betul: Terendah</option>
+          <option value="time-asc">Tempoh: Terpantas</option>
+          <option value="time-desc">Tempoh: Paling Lama</option>
+          <option value="module-asc">Modul: A → Z</option>
+          <option value="module-desc">Modul: Z → A</option>
+        </select>
+
+        <button type="button" onclick="resetEducatorFilters()"
+          class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-rose-300 text-xs sm:text-sm font-bold text-slate-600 hover:text-rose-600 transition">
+          Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 Pastel KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1 -->
+      <div class="p-5 rounded-3xl bg-sky-50/80 border border-sky-200/80 shadow-2xs">
+        <div class="flex items-center justify-between text-sky-800 text-xs font-bold">
+          <span>JUMLAH PERCUBAAN</span>
+          <div class="w-8 h-8 rounded-xl bg-sky-200/80 text-sky-700 flex items-center justify-center">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+        <div id="kpi-total-attempts" class="text-3xl font-extrabold text-slate-900 mt-2">0</div>
+        <div id="kpi-unique-students" class="text-xs font-medium text-slate-600 mt-1">0 pelajar unik direkodkan</div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="p-5 rounded-3xl bg-emerald-50/80 border border-emerald-200/80 shadow-2xs">
+        <div class="flex items-center justify-between text-emerald-800 text-xs font-bold">
+          <span>PURATA JAWAPAN BETUL</span>
+          <div class="w-8 h-8 rounded-xl bg-emerald-200/80 text-emerald-700 flex items-center justify-center">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+        <div id="kpi-avg-correct" class="text-3xl font-extrabold text-emerald-700 mt-2">0.0 / 5</div>
+        <div id="kpi-avg-accuracy" class="text-xs font-medium text-slate-600 mt-1">Ketepatan keseluruhan: 0%</div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="p-5 rounded-3xl bg-amber-50/85 border border-amber-200/80 shadow-2xs">
+        <div class="flex items-center justify-between text-amber-800 text-xs font-bold">
+          <span>PURATA TEMPOH MENJAWAB</span>
+          <div class="w-8 h-8 rounded-xl bg-amber-200/80 text-amber-800 flex items-center justify-center">
+            <i class="fa-solid fa-stopwatch"></i>
+          </div>
+        </div>
+        <div id="kpi-avg-duration" class="text-3xl font-extrabold text-amber-700 mt-2">00:00</div>
+        <div id="kpi-fastest-duration" class="text-xs font-medium text-slate-600 mt-1">Masa terpantas: -</div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="p-5 rounded-3xl bg-pink-50/80 border border-pink-200/80 shadow-2xs">
+        <div class="flex items-center justify-between text-pink-800 text-xs font-bold">
+          <span>SKOR PENUH (5 / 5)</span>
+          <div class="w-8 h-8 rounded-xl bg-pink-200/80 text-pink-700 flex items-center justify-center">
+            <i class="fa-solid fa-award"></i>
+          </div>
+        </div>
+        <div id="kpi-full-score-rate" class="text-3xl font-extrabold text-pink-700 mt-2">0%</div>
+        <div id="kpi-full-score-count" class="text-xs font-medium text-slate-600 mt-1">0 daripada 0 percubaan</div>
+      </div>
+    </section>
+
+    <!-- 2 Analytics Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Taburan Jumlah Jawapan Betul</h3>
+            <p class="text-xs text-slate-500">Bilangan percubaan mengikut skor jawapan betul (0/5 hingga 5/5)</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-chart-bar"></i>
+          </div>
+        </div>
+        <div id="chart-correct-dist" class="space-y-3"></div>
+      </div>
+
+      <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Analisis Tempoh Menjawab</h3>
+            <p class="text-xs text-slate-500">Kelajuan penyelesaian keseluruhan misi oleh pelajar</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+            <i class="fa-solid fa-gauge-high"></i>
+          </div>
+        </div>
+        <div id="chart-duration-dist" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- Detailed Student Records Table -->
+    <section class="bg-slate-50/70 border border-slate-200/90 rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 mb-1">
+            REKOD TERPERINCI
+          </span>
+          <h2 class="font-extrabold text-base sm:text-lg text-slate-900">Rekod Jawapan Betul &amp; Tempoh Menjawab Pelajar</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Tapis mengikut Politeknik, Modul &amp; Kelas serta muat turun rekod tapisan ke CSV.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="table-filter-inst" onchange="onTableInstitutionChange()"
+            class="bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none max-w-[220px]">
+            <option value="ALL">Semua Politeknik / Institusi</option>
+          </select>
+
+          <select id="table-filter-module" onchange="onTableModuleChange()"
+            class="bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none">
+            <option value="ALL">Semua Modul</option>
+            <option value="Integration">Integration</option>
+            <option value="Algebra">Algebra</option>
+            <option value="Indices">Indices</option>
+            <option value="Limits">Limits</option>
+            <option value="Differentiation">Differentiation</option>
+            <option value="Differential Equations">Differential Equations</option>
+          </select>
+
+          <select id="table-filter-class" onchange="renderEducatorDashboard()"
+            class="bg-white border border-slate-200 focus:border-blue-500 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none">
+            <option value="ALL">Semua Kelas</option>
+          </select>
+
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="table-search-input" oninput="renderEducatorDashboard()" placeholder="Cari nama / kelas..."
+              class="bg-white border border-slate-200 focus:border-pink-500 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-700 outline-none w-44 sm:w-48" />
+          </div>
+
+          <button type="button" id="btn-export-filtered-csv" onclick="exportFilteredResultsCSV()"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-2 shadow-2xs">
+            <i class="fa-solid fa-file-csv"></i>
+            <span id="csv-btn-label">CSV (0)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+              <th class="py-3.5 px-4">Pelajar &amp; Kelas</th>
+              <th class="py-3.5 px-4">Institusi</th>
+              <th class="py-3.5 px-4 cursor-pointer hover:text-blue-600 select-none" onclick="toggleModuleColumnSort()" title="Klik untuk susun mengikut Modul">
+                Modul <i id="mod-sort-icon" class="fa-solid fa-sort ml-1"></i>
+              </th>
+              <th class="py-3.5 px-4">Jawapan Betul</th>
+              <th class="py-3.5 px-4">Tempoh Menjawab</th>
+              <th class="py-3.5 px-4">Skor &amp; Status</th>
+              <th class="py-3.5 px-4">Masa Rekod</th>
+            </tr>
+          </thead>
+          <tbody id="educator-results-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© 2026 <span class="font-bold text-slate-700">MATHEUREKA</span> • Engineering Mathematics Hub</p>
+      <p>Portal Laporan &amp; Analitik Prestasi Pelajar</p>
+    </div>
+  </footer>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUV-LbezrZfRewUq_DkiAmm2sMpEqUC6-wF1QHND06f2cAZF7e21JgKIKZ9CyArrveQg/exec";
+
+    const POLYTECHNIC_LIST = [
+      "Politeknik Ungku Omar (PUO)",
+      "Politeknik Sultan Haji Ahmad Shah (POLISAS)",
+      "Politeknik Sultan Abdul Halim Muadzam Shah (POLIMAS)",
+      "Politeknik Kota Bharu (PKB)",
+      "Politeknik Kuching Sarawak (PKS)",
+      "Politeknik Port Dickson (POLIPD)",
+      "Politeknik Kota Kinabalu (PKK)",
+      "Politeknik Sultan Salahuddin Abdul Aziz Shah (PSA)",
+      "Politeknik Ibrahim Sultan (PIS)",
+      "Politeknik Seberang Perai (PSP)",
+      "Politeknik Melaka (PMK)",
+      "Politeknik Kuala Terengganu (PKT)",
+      "Politeknik Sultan Mizan Zainal Abidin (PSMZA)",
+      "Politeknik Merlimau (PMM)",
+      "Politeknik Sultan Azlan Shah (PSAS)",
+      "Politeknik Tuanku Sultanah Bahiyah (PTSB)",
+      "Politeknik Sultan Idris Shah (PSIS)",
+      "Politeknik Tuanku Syed Sirajuddin (PTSS)",
+      "Politeknik Muadzam Shah (PMS)",
+      "Politeknik Mukah Sarawak (PMU)",
+      "Politeknik Balik Pulau (PBU)",
+      "Politeknik Jeli (PJK)",
+      "Politeknik Nilai (PNS)",
+      "Politeknik Banting (PBS)",
+      "Politeknik Mersing (PMJ)",
+      "Politeknik Hulu Terengganu (PHT)",
+      "Politeknik Sandakan (PSS)",
+      "Politeknik Metro Kuala Lumpur (PMKL)",
+      "Politeknik Metro Kuantan (PMKU)",
+      "Politeknik Metro Johor Bahru (PMJB)",
+      "Politeknik Metro Betong (PMBS)",
+      "Politeknik Metro Tasek Gelugor (PMTG)",
+      "Politeknik Tun Syed Nasir Syed Ismail (PTSN)",
+      "Politeknik Besut (PBT)",
+      "Politeknik Bagan Datuk (PBD)",
+      "Politeknik Tawau (PTS)"
+    ];
+
+    let gameResultsData = [];
+
+    // =========================================================================
+    // 1. SEMAKAN PERANAN STAF & PEMUATAN REKOD
+    // =========================================================================
+    function getAuthorizedStaffRole() {
+      const raw = (localStorage.getItem('matheureka_role') || '').toLowerCase().trim();
+      if (raw === 'educator') return 'Educator';
+      if (raw === 'admin') return 'Admin';
+      if (raw === 'superadmin' || raw === 'super admin') return 'Super Admin';
+      return null;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        info: 'bg-white border-sky-300 text-slate-800 shadow-lg',
+        success: 'bg-emerald-50 border-emerald-300 text-emerald-900 shadow-lg',
+        warning: 'bg-amber-50 border-amber-300 text-amber-900 shadow-lg',
+        error: 'bg-rose-50 border-rose-300 text-rose-900 shadow-lg'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border text-xs font-semibold leading-relaxed transition ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function populatePolytechnicSelects() {
+      ['edu-global-inst', 'table-filter-inst'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = `<option value="ALL">Semua Politeknik / Institusi</option>`;
+        POLYTECHNIC_LIST.forEach(poly => {
+          const opt = document.createElement('option');
+          opt.value = poly;
+          opt.textContent = poly;
+          el.appendChild(opt);
+        });
+      });
+    }
+
+    function loadResultsFromLocal() {
+      try {
+        const savedResults = localStorage.getItem('matheureka_results_v1');
+        if (savedResults) {
+          gameResultsData = JSON.parse(savedResults);
+        } else {
+          gameResultsData = [
+            {
+              timestamp: "2026-12-09 09:30",
+              name: "Nurul Izzah",
+              email: "nurul.izzah@student.edu.my",
+              institution: "Politeknik Port Dickson (POLIPD)",
+              section: "DKM 2B",
+              module: "Integration",
+              correctAnswers: 5,
+              totalQuestions: 5,
+              accuracyPct: 100,
+              durationSeconds: 88,
+              durationFormatted: "01:28",
+              score: 1320,
+              outcome: "Selesai"
+            },
+            {
+              timestamp: "2026-12-09 10:15",
+              name: "Muhammad Danial",
+              email: "danial.m@student.edu.my",
+              institution: "Politeknik Ungku Omar (PUO)",
+              section: "DEM 2A",
+              module: "Integration",
+              correctAnswers: 4,
+              totalQuestions: 5,
+              accuracyPct: 80,
+              durationSeconds: 125,
+              durationFormatted: "02:05",
+              score: 980,
+              outcome: "Selesai"
+            }
+          ];
+          localStorage.setItem('matheureka_results_v1', JSON.stringify(gameResultsData));
+        }
+      } catch (e) {
+        gameResultsData = [];
+      }
+    }
+
+    function fetchResultsFromSheet(notify = false) {
+      fetch(`${WEB_APP_URL}?action=get_results`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.status === 'success' && Array.isArray(data.results) && data.results.length > 0) {
+            gameResultsData = data.results;
+            localStorage.setItem('matheureka_results_v1', JSON.stringify(gameResultsData));
+            populateClassFilterOptions();
+            renderEducatorDashboard();
+            if (notify) showToast('Rekod prestasi pelajar disegerakkan dari Google Sheet.', 'success');
+          } else if (notify) {
+            showToast('Tiada rekod baharu di Google Sheet buat masa ini.', 'info');
+          }
+        })
+        .catch(() => {
+          if (notify) showToast('Memaparkan rekod prestasi tempatan.', 'info');
+        });
+    }
+
+    // =========================================================================
+    // 2. PENAPISAN & SUSUNAN
+    // =========================================================================
+    function syncGlobalFilters(changed) {
+      if (changed === 'inst') {
+        const val = document.getElementById('edu-global-inst').value;
+        document.getElementById('table-filter-inst').value = val;
+        populateClassFilterOptions();
+      } else if (changed === 'module') {
+        const val = document.getElementById('edu-global-module').value;
+        document.getElementById('table-filter-module').value = val;
+      }
+      renderEducatorDashboard();
+    }
+
+    function onTableInstitutionChange() {
+      const val = document.getElementById('table-filter-inst').value;
+      document.getElementById('edu-global-inst').value = val;
+      populateClassFilterOptions();
+      renderEducatorDashboard();
+    }
+
+    function onTableModuleChange() {
+      const val = document.getElementById('table-filter-module').value;
+      document.getElementById('edu-global-module').value = val;
+      renderEducatorDashboard();
+    }
+
+    function populateClassFilterOptions() {
+      const classSelect = document.getElementById('table-filter-class');
+      if (!classSelect) return;
+      const instVal = document.getElementById('table-filter-inst')?.value || 'ALL';
+      const prevClass = classSelect.value;
+
+      const classes = new Set();
+      gameResultsData.forEach(r => {
+        if (instVal === 'ALL' || r.institution === instVal) {
+          if (r.section) classes.add(r.section.trim());
+        }
+      });
+
+      classSelect.innerHTML = `<option value="ALL">Semua Kelas</option>`;
+      Array.from(classes).sort().forEach(cls => {
+        const opt = document.createElement('option');
+        opt.value = cls;
+        opt.textContent = cls;
+        classSelect.appendChild(opt);
+      });
+
+      if (Array.from(classes).includes(prevClass)) classSelect.value = prevClass;
+    }
+
+    function resetEducatorFilters() {
+      document.getElementById('edu-global-inst').value = 'ALL';
+      document.getElementById('edu-global-module').value = 'ALL';
+      document.getElementById('edu-sort-select').value = 'latest';
+      document.getElementById('table-filter-inst').value = 'ALL';
+      document.getElementById('table-filter-module').value = 'ALL';
+      document.getElementById('table-search-input').value = '';
+      populateClassFilterOptions();
+      document.getElementById('table-filter-class').value = 'ALL';
+      renderEducatorDashboard();
+    }
+
+    function toggleModuleColumnSort() {
+      const sortSel = document.getElementById('edu-sort-select');
+      if (!sortSel) return;
+      sortSel.value = sortSel.value === 'module-asc' ? 'module-desc' : 'module-asc';
+      renderEducatorDashboard();
+    }
+
+    function getFilteredSortedResults() {
+      const instFilter = document.getElementById('table-filter-inst')?.value || 'ALL';
+      const modFilter = document.getElementById('table-filter-module')?.value || 'ALL';
+      const classFilter = document.getElementById('table-filter-class')?.value || 'ALL';
+      const searchQuery = (document.getElementById('table-search-input')?.value || '').trim().toLowerCase();
+      const sortMode = document.getElementById('edu-sort-select')?.value || 'latest';
+
+      let list = gameResultsData.filter(item => {
+        const matchInst = instFilter === 'ALL' || item.institution === instFilter;
+        const matchMod = modFilter === 'ALL' || (item.module || 'Integration').toLowerCase() === modFilter.toLowerCase();
+        const matchClass = classFilter === 'ALL' || (item.section || '').trim().toLowerCase() === classFilter.toLowerCase();
+        const matchSearch = !searchQuery ||
+          (item.name || '').toLowerCase().includes(searchQuery) ||
+          (item.section || '').toLowerCase().includes(searchQuery) ||
+          (item.email || '').toLowerCase().includes(searchQuery) ||
+          (item.institution || '').toLowerCase().includes(searchQuery);
+
+        return matchInst && matchMod && matchClass && matchSearch;
+      });
+
+      list = [...list];
+      if (sortMode === 'correct-desc') list.sort((a, b) => (b.correctAnswers || 0) - (a.correctAnswers || 0));
+      else if (sortMode === 'correct-asc') list.sort((a, b) => (a.correctAnswers || 0) - (b.correctAnswers || 0));
+      else if (sortMode === 'time-asc') list.sort((a, b) => (a.durationSeconds || 9999) - (b.durationSeconds || 9999));
+      else if (sortMode === 'time-desc') list.sort((a, b) => (b.durationSeconds || 0) - (a.durationSeconds || 0));
+      else if (sortMode === 'module-asc') list.sort((a, b) => (a.module || '').localeCompare(b.module || ''));
+      else if (sortMode === 'module-desc') list.sort((a, b) => (b.module || '').localeCompare(a.module || ''));
+
+      return list;
+    }
+
+    // =========================================================================
+    // 3. PAPARAN KPI, GRAF & JADUAL
+    // =========================================================================
+    function renderEducatorDashboard() {
+      const filtered = getFilteredSortedResults();
+      const total = filtered.length;
+
+      const csvLabel = document.getElementById('csv-btn-label');
+      const headerCsvLabel = document.getElementById('headerCsvLabel');
+      if (csvLabel) csvLabel.textContent = `CSV (${total})`;
+      if (headerCsvLabel) headerCsvLabel.textContent = `Muat Turun CSV (${total})`;
+
+      const uniqueStudents = new Set(filtered.map(r => `${(r.name || '').toLowerCase()}_${(r.section || '').toLowerCase()}`));
+      const sumCorrect = filtered.reduce((acc, r) => acc + (Number(r.correctAnswers) || 0), 0);
+      const sumTotalQ = filtered.reduce((acc, r) => acc + (Number(r.totalQuestions) || 5), 0);
+      const avgCorrect = total > 0 ? (sumCorrect / total).toFixed(1) : '0.0';
+      const avgAccPct = sumTotalQ > 0 ? Math.round((sumCorrect / sumTotalQ) * 100) : 0;
+
+      const sumDuration = filtered.reduce((acc, r) => acc + (Number(r.durationSeconds) || 0), 0);
+      const avgDurationSec = total > 0 ? Math.round(sumDuration / total) : 0;
+      const fastestSec = total > 0 ? Math.min(...filtered.map(r => Number(r.durationSeconds) || 0)) : 0;
+
+      const fullScores = filtered.filter(r => (Number(r.correctAnswers) || 0) >= (Number(r.totalQuestions) || 5)).length;
+      const fullScorePct = total > 0 ? Math.round((fullScores / total) * 100) : 0;
+
+      document.getElementById('kpi-total-attempts').textContent = total;
+      document.getElementById('kpi-unique-students').textContent = `${uniqueStudents.size} pelajar unik direkodkan`;
+      document.getElementById('kpi-avg-correct').textContent = `${avgCorrect} / 5`;
+      document.getElementById('kpi-avg-accuracy').textContent = `Ketepatan keseluruhan: ${avgAccPct}%`;
+      document.getElementById('kpi-avg-duration').textContent = formatSeconds(avgDurationSec);
+      document.getElementById('kpi-fastest-duration').textContent = total > 0 ? `Masa terpantas: ${formatSeconds(fastestSec)}` : 'Masa terpantas: -';
+      document.getElementById('kpi-full-score-rate').textContent = `${fullScorePct}%`;
+      document.getElementById('kpi-full-score-count').textContent = `${fullScores} daripada ${total} percubaan`;
+
+      // Chart 1: Correct Answers Distribution
+      const distContainer = document.getElementById('chart-correct-dist');
+      distContainer.innerHTML = '';
+      for (let scoreVal = 5; scoreVal >= 0; scoreVal--) {
+        const count = filtered.filter(r => (Number(r.correctAnswers) || 0) === scoreVal).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const barColor = scoreVal >= 4 ? 'bg-emerald-500' : scoreVal >= 2 ? 'bg-amber-400' : 'bg-rose-500';
+
+        distContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">${scoreVal} / 5 Jawapan Betul</span>
+              <span class="text-slate-500 font-mono-num">${count} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Chart 2: Speed & Response Duration Breakdown
+      const durContainer = document.getElementById('chart-duration-dist');
+      const fastCount = filtered.filter(r => (Number(r.durationSeconds) || 0) < 90).length;
+      const medCount = filtered.filter(r => (Number(r.durationSeconds) || 0) >= 90 && (Number(r.durationSeconds) || 0) <= 150).length;
+      const slowCount = filtered.filter(r => (Number(r.durationSeconds) || 0) > 150).length;
+
+      const buckets = [
+        { label: 'Pantas (< 90 saat)', count: fastCount, color: 'bg-blue-600' },
+        { label: 'Sederhana (90 – 150 saat)', count: medCount, color: 'bg-amber-400' },
+        { label: 'Perlahan (> 150 saat)', count: slowCount, color: 'bg-rose-500' }
+      ];
+
+      durContainer.innerHTML = '';
+      buckets.forEach(b => {
+        const pct = total > 0 ? Math.round((b.count / total) * 100) : 0;
+        durContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-700">${b.label}</span>
+              <span class="text-slate-500 font-mono-num">${b.count} pelajar (${pct}%)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full ${b.color} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Table Rows
+      const tbody = document.getElementById('educator-results-tbody');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-slate-500 font-medium">
+              Tiada rekod pelajar ditemui bagi tapisan semasa.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const speedTag = (Number(r.durationSeconds) || 0) < 90
+          ? '<span class="text-blue-600 font-bold">Pantas</span>'
+          : (Number(r.durationSeconds) || 0) <= 150
+            ? '<span class="text-amber-600 font-bold">Sederhana</span>'
+            : '<span class="text-rose-600 font-bold">Perlahan</span>';
+
+        const accBadge = (Number(r.correctAnswers) || 0) >= 4
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-blue-50/40 transition';
+        tr.innerHTML = `
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-slate-900">${escapeHtml(r.name)}</div>
+            <div class="text-[11px] font-semibold text-slate-500">${escapeHtml(r.section)}</div>
+          </td>
+          <td class="py-3.5 px-4 text-slate-700 max-w-[210px] truncate" title="${escapeHtml(r.institution)}">
+            ${escapeHtml(r.institution)}
+          </td>
+          <td class="py-3.5 px-4 font-bold text-blue-700">
+            ${escapeHtml(r.module || 'Integration')}
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="inline-block px-2.5 py-1 rounded-xl border font-mono-num font-bold ${accBadge}">
+              ${r.correctAnswers} / ${r.totalQuestions || 5} (${r.accuracyPct || 0}%)
+            </span>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="text-slate-900 font-mono-num font-bold">${escapeHtml(r.durationFormatted || formatSeconds(r.durationSeconds))} <span class="text-slate-400 font-normal">(${r.durationSeconds}s)</span></div>
+            <div class="text-[11px]">${speedTag}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="text-amber-600 font-mono-num font-bold">${r.score || 0} PTS</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(r.outcome || 'Selesai')}</div>
+          </td>
+          <td class="py-3.5 px-4 font-mono-num text-slate-500 whitespace-nowrap">
+            ${escapeHtml(r.timestamp || '-')}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 4. EKSPORT CSV
+    // =========================================================================
+    function exportFilteredResultsCSV() {
+      const filtered = getFilteredSortedResults();
+      if (filtered.length === 0) {
+        showToast('Tiada rekod untuk dimuat turun.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'Masa Rekod', 'Nama Pelajar', 'Institusi', 'Kelas', 'Modul',
+        'Jawapan Betul', 'Jumlah Soalan', 'Ketepatan (%)',
+        'Tempoh (Saat)', 'Tempoh (MM:SS)', 'Skor', 'Status'
+      ];
+
+      const rows = filtered.map(r => [
+        r.timestamp || '', r.name || '', r.institution || '', r.section || '',
+        r.module || 'Integration', r.correctAnswers || 0, r.totalQuestions || 5,
+        r.accuracyPct || 0, r.durationSeconds || 0,
+        r.durationFormatted || formatSeconds(r.durationSeconds),
+        r.score || 0, r.outcome || 'Selesai'
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const instTag = (document.getElementById('table-filter-inst')?.value || 'ALL').replace(/[^a-zA-Z0-9]/g, '_');
+      const modTag = (document.getElementById('table-filter-module')?.value || 'ALL').replace(/[^a-zA-Z0-9]/g, '_');
+      const classTag = (document.getElementById('table-filter-class')?.value || 'ALL').replace(/[^a-zA-Z0-9]/g, '_');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MATHEUREKA_LAPORAN_${instTag}_${modTag}_${classTag}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Fail CSV (${filtered.length} rekod) berjaya dimuat turun.`, 'success');
+    }
+
+    // =========================================================================
+    // 5. BOOTSTRAP
+    // =========================================================================
+    window.onload = function () {
+      const staffRole = getAuthorizedStaffRole();
+      if (!staffRole) {
+        document.getElementById('dashboardMain').classList.add('hidden');
+        document.getElementById('unauthorizedBox').classList.remove('hidden');
+        return;
+      }
+
+      const staffName = localStorage.getItem('matheureka_staff_name') || staffRole;
+      const staffInst = localStorage.getItem('matheureka_staff_inst') || 'MATHEUREKA';
+      document.getElementById('roleBadgeText').textContent = `Peranan: ${staffRole}`;
+      document.getElementById('staffMetaSubtitle').textContent = `${staffName} • ${staffInst}`;
+
+      populatePolytechnicSelects();
+      loadResultsFromLocal();
+      populateClassFilterOptions();
+      renderEducatorDashboard();
+      fetchResultsFromSheet(false);
+    };
+  </script>
+</body>
+</html>
