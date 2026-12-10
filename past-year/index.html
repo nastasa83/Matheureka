@@ -552,7 +552,14 @@
       const ring = isSelected ? 'ring-2 ring-offset-2 ring-slate-900' : '';
       if (color === 'pink') {
         return {
-          card: `bg-pink-50/70 border-pink-200 hover:bg-pink-50 ${ring}`, iconBox: 'bg-pink-600 text-white', badge: 'bg-white text-pink-700 border-pink-200' }; } if (color === 'amber') { return { card: `bg-amber-50/80 border-amber-200 hover:bg-amber-50 ${ring}`,
+          card: `bg-pink-50/70 border-pink-200 hover:bg-pink-50 ${ring}`,
+          iconBox: 'bg-pink-600 text-white',
+          badge: 'bg-white text-pink-700 border-pink-200'
+        };
+      }
+      if (color === 'amber') {
+        return {
+          card: `bg-amber-50/80 border-amber-200 hover:bg-amber-50 ${ring}`,
           iconBox: 'bg-amber-400 text-slate-900',
           badge: 'bg-white text-amber-800 border-amber-200'
         };
@@ -566,7 +573,13 @@
       }
       if (color === 'amber-blue') {
         return {
-          card: `bg-gradient-to-br from-amber-50/80 to-blue-50/80 border-blue-200 ${ring}`, iconBox: 'bg-gradient-to-br from-amber-400 to-blue-600 text-white', badge: 'bg-white text-blue-800 border-blue-200' }; } return { card: `bg-blue-50/70 border-blue-200 hover:bg-blue-50 ${ring}`,
+          card: `bg-gradient-to-br from-amber-50/80 to-blue-50/80 border-blue-200 ${ring}`,
+          iconBox: 'bg-gradient-to-br from-amber-400 to-blue-600 text-white',
+          badge: 'bg-white text-blue-800 border-blue-200'
+        };
+      }
+      return {
+        card: `bg-blue-50/70 border-blue-200 hover:bg-blue-50 ${ring}`,
         iconBox: 'bg-blue-600 text-white',
         badge: 'bg-white text-blue-700 border-blue-200'
       };
@@ -678,7 +691,7 @@
         if (sesiFilter !== 'ALL' && doc.sesi !== sesiFilter) return false;
 
         if (search) {
-          const hay = `${doc.assessment}${doc.sesi} ${doc.poly \vert{}\vert{} ''}${doc.title || ''}`.toLowerCase();
+          const hay = `${doc.assessment} ${doc.sesi} ${doc.poly || ''} ${doc.title || ''}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -713,4 +726,252 @@
                  <span>Edit</span>
                </button>
                <button type="button" onclick="deleteDocument('${doc.id}')" title="Padam Rekod"
-                 class="w-8 h-8 rounded
+                 class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition">
+                 <i class="fa-solid fa-trash"></i>
+               </button>
+             </div>`
+          : '';
+
+        const answerBtn = doc.answerUrl
+          ? `<button type="button" onclick="openPdfModal('${doc.id}', 'answer')"
+               class="flex-1 px-3.5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+               <i class="fa-solid fa-check-double"></i>
+               <span>Lihat Jawapan (PDF)</span>
+             </button>`
+          : `<span class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-400 font-semibold text-xs text-center">
+               Jawapan Belum Ada
+             </span>`;
+
+        const polyBadge = doc.poly
+          ? `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-pink-50 text-pink-700 border border-pink-200">${doc.poly}</span>`
+          : '';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-blue-100 text-blue-700">
+                  ${doc.assessment.toUpperCase()}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800">
+                  ${doc.sesi}
+                </span>
+                ${polyBadge}
+              </div>
+              <h4 class="font-extrabold text-base text-slate-900 pt-1">
+                ${doc.title}
+              </h4>
+              <p class="text-xs text-slate-500">Dimuat naik oleh ${doc.uploadedBy || 'Educator / Admin'}</p>
+            </div>
+            ${staffControls}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="openPdfModal('${doc.id}', 'soalan')"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>Lihat Soalan (PDF)</span>
+            </button>
+            ${answerBtn}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 5. POPUP PDF VIEWER
+    // =========================================================================
+    function openPdfModal(docId, type) {
+      activePdfDoc = documentsData.find(d => d.id === docId);
+      if (!activePdfDoc) return;
+
+      document.getElementById('pdfModalTitle').textContent = activePdfDoc.title;
+      document.getElementById('pdfModalSubtitle').textContent = `${activePdfDoc.assessment} • ${activePdfDoc.sesi}${activePdfDoc.poly ? ' • ' + activePdfDoc.poly : ''}`;
+      document.getElementById('pdfModal').classList.remove('hidden');
+
+      switchPdfTab(type);
+    }
+
+    function switchPdfTab(type) {
+      if (!activePdfDoc) return;
+
+      const tabSoalan = document.getElementById('tabViewSoalan');
+      const tabAnswer = document.getElementById('tabViewAnswer');
+      const iframe = document.getElementById('pdfIframe');
+      const emptyNotice = document.getElementById('pdfEmptyNotice');
+      const extLink = document.getElementById('pdfExternalLink');
+
+      if (type === 'soalan') {
+        tabSoalan.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        tabAnswer.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        tabAnswer.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white transition';
+        tabSoalan.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+
+      const targetUrl = type === 'soalan' ? activePdfDoc.soalanUrl : activePdfDoc.answerUrl;
+
+      if (targetUrl) {
+        emptyNotice.classList.add('hidden');
+        iframe.src = targetUrl;
+        extLink.href = targetUrl;
+        extLink.classList.remove('hidden');
+      } else {
+        iframe.src = '';
+        emptyNotice.classList.remove('hidden');
+        extLink.classList.add('hidden');
+      }
+    }
+
+    function closePdfModal() {
+      document.getElementById('pdfModal').classList.add('hidden');
+      document.getElementById('pdfIframe').src = '';
+    }
+
+    // =========================================================================
+    // 6. MUAT NAIK, EDIT & PENGURUSAN DOKUMEN (EDUCATOR / ADMIN)
+    // =========================================================================
+    function openUploadModal() {
+      editingDocId = null;
+      document.getElementById('uploadForm').reset();
+      document.getElementById('uploadModalHeading').textContent = 'Muat Naik Dokumen Past Year';
+      document.getElementById('btnSubmitDoc').textContent = 'Simpan & Terbitkan';
+      document.getElementById('inputSoalanPdf').required = true;
+      document.getElementById('soalanReqStar').classList.remove('hidden');
+      document.getElementById('editSoalanHint').classList.add('hidden');
+      document.getElementById('editAnswerHint').classList.add('hidden');
+      document.getElementById('uploadModal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const doc = documentsData.find(d => d.id === id);
+      if (!doc) return;
+
+      editingDocId = id;
+      document.getElementById('uploadModalHeading').textContent = 'Edit Dokumen Past Year';
+      document.getElementById('btnSubmitDoc').textContent = 'Simpan Perubahan';
+
+      document.getElementById('inputAssessment').value = doc.assessment;
+      document.getElementById('inputSesi').value = doc.sesi;
+      document.getElementById('inputPoly').value = doc.poly || POLYS[0];
+      document.getElementById('inputTitle').value = doc.title || '';
+
+      document.getElementById('inputSoalanPdf').required = false;
+      document.getElementById('soalanReqStar').classList.add('hidden');
+      document.getElementById('editSoalanHint').classList.remove('hidden');
+      document.getElementById('editAnswerHint').classList.remove('hidden');
+
+      document.getElementById('uploadModal').classList.remove('hidden');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.add('hidden');
+      document.getElementById('uploadForm').reset();
+      editingDocId = null;
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleDocumentUpload(e) {
+      e.preventDefault();
+      const assessment = document.getElementById('inputAssessment').value;
+      const sesi = document.getElementById('inputSesi').value.trim();
+      const poly = document.getElementById('inputPoly').value;
+      const titleInput = document.getElementById('inputTitle').value.trim();
+      const soalanFile = document.getElementById('inputSoalanPdf').files[0];
+      const answerFile = document.getElementById('inputAnswerPdf').files[0];
+
+      if (!titleInput) return;
+
+      const existing = editingDocId ? documentsData.find(d => d.id === editingDocId) : null;
+      if (!existing && !soalanFile) return;
+
+      const soalanUrl = soalanFile ? await readFileAsDataURL(soalanFile) : (existing?.soalanUrl || '');
+      const answerUrl = answerFile ? await readFileAsDataURL(answerFile) : (existing?.answerUrl || '');
+
+      const docObj = {
+        id: existing ? existing.id : 'doc_' + Date.now(),
+        assessment,
+        sesi,
+        poly,
+        title: titleInput,
+        soalanUrl,
+        answerUrl,
+        uploadedBy: localStorage.getItem('matheureka_staff_name') || staffRole || 'Educator / Admin'
+      };
+
+      if (existing) {
+        const idx = documentsData.findIndex(d => d.id === existing.id);
+        if (idx !== -1) documentsData[idx] = docObj;
+      } else {
+        documentsData.unshift(docObj);
+      }
+
+      try {
+        saveToLocal();
+      } catch (err) {
+        alert('Saiz fail PDF terlalu besar untuk storan pelayar. Sila gunakan fail PDF di bawah 4MB.');
+        return;
+      }
+
+      updateSesiFilterOptions();
+      renderCategories();
+      renderDocuments();
+      closeUploadModal();
+    }
+
+    function deleteDocument(id) {
+      if (!confirm('Padam dokumen ini daripada senarai?')) return;
+      documentsData = documentsData.filter(d => d.id !== id);
+      saveToLocal();
+      updateSesiFilterOptions();
+      renderCategories();
+      renderDocuments();
+    }
+
+    function openAddCategoryModal() {
+      document.getElementById('addCategoryModal').classList.remove('hidden');
+    }
+
+    function closeAddCategoryModal() {
+      document.getElementById('addCategoryModal').classList.add('hidden');
+    }
+
+    function handleAddCategory(e) {
+      e.preventDefault();
+      const nameRaw = document.getElementById('newCatName').value.trim();
+      const desc = document.getElementById('newCatDesc').value.trim();
+      const color = document.getElementById('newCatColor').value;
+
+      if (!nameRaw) return;
+      categories.push({
+        id: nameRaw,
+        name: nameRaw.toUpperCase(),
+        desc,
+        icon: 'fa-file-lines',
+        color
+      });
+
+      saveToLocal();
+      renderCategories();
+      closeAddCategoryModal();
+      e.target.reset();
+    }
+
+    // Initialize Page
+    populatePolyDropdowns();
+    initRoleAccess();
+    updateSesiFilterOptions();
+    renderCategories();
+    renderDocuments();
+  </script>
+</body>
+</html>
