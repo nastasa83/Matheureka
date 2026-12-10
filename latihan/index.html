@@ -385,18 +385,15 @@
 
       <form id="uploadForm" onsubmit="handleSaveItem(event)" class="p-6 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Jenis Item (Pilihan: Interaktif Games / Latihan / Custom) -->
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               Jenis Item <span class="text-pink-600">*</span>
             </label>
             <select id="inputItemType" required
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <!-- Populated dynamically -->
             </select>
           </div>
 
-          <!-- Topik Modul -->
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               Topik Modul <span class="text-pink-600">*</span>
@@ -413,7 +410,6 @@
           </div>
         </div>
 
-        <!-- Tajuk (Mandatori) -->
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
             Tajuk / Nama Latihan atau Game <span class="text-pink-600">*</span>
@@ -422,7 +418,6 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
-        <!-- Keterangan Ringkas -->
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
             Keterangan Ringkas <span class="text-pink-600">*</span>
@@ -431,7 +426,6 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
-        <!-- Status & Kaedah Kandungan -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -456,7 +450,6 @@
           </div>
         </div>
 
-        <!-- Input Pautan Sub-Index / URL -->
         <div id="linkInputWrap" class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
           <label class="block text-xs font-bold text-amber-900 mb-1">
             Pautan Sub-Index Permainan / URL <span class="text-pink-600">*</span>
@@ -466,7 +459,6 @@
           <p class="text-[11px] text-amber-800 mt-1">Masukkan laluan folder sub-index (cth: <code>./algebra/</code>) atau pautan penuh.</p>
         </div>
 
-        <!-- Input Fail PDF -->
         <div id="pdfInputWrap" class="hidden p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200">
           <label class="block text-xs font-bold text-blue-900 mb-1">
             Muat Naik Fail PDF <span id="pdfStar" class="text-pink-600">*</span>
@@ -491,7 +483,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 3: ADD NEW ITEM TYPE (SEPERTI TAMBAH MENU DI PAST YEAR)         -->
+  <!-- MODAL 3: ADD NEW ITEM TYPE                                            -->
   <!-- ===================================================================== -->
   <div id="addTypeModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
@@ -536,7 +528,6 @@
   <!-- SCREEN 2: INTEGRATION FACTORY RESCUE GAME (ORIGINAL NEON INTERFACE)   -->
   <!-- ===================================================================== -->
   <section id="game-screen" class="cyber-grid-bg hidden min-h-screen p-4 sm:p-6 max-w-6xl mx-auto text-slate-100">
-    <!-- Top HUD -->
     <div class="flex flex-wrap items-center justify-between gap-3 bg-factory-panel border border-factory-border rounded-2xl p-4 mb-5">
       <div class="flex items-center gap-3">
         <button type="button" onclick="abortGameToHub()" class="px-3.5 py-2 rounded-xl bg-factory-bg border border-factory-border hover:border-rose-400 text-xs font-tech font-bold text-slate-300 hover:text-rose-300 transition flex items-center gap-2">
@@ -565,7 +556,6 @@
       </div>
     </div>
 
-    <!-- Main Game Layout: Mission Terminal + Interactive Scratchpad -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-7 bg-factory-panel border border-factory-border rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
         <div class="space-y-4">
@@ -636,7 +626,7 @@
       </div>
       <div>
         <h2 class="font-tech font-black text-2xl text-white">MISSION ACCOMPLISHED</h2>
-        <p class="text-xs font-mono text-slate-400 mt-1">All factory subsystems restored &amp; performance synced.</p>
+        <p class="text-xs font-mono text-slate-400 mt-1">Rekod prestasi berjaya disimpan ke Google Drive Cloud.</p>
       </div>
 
       <div class="grid grid-cols-3 gap-2.5 text-center">
@@ -682,7 +672,13 @@
   </div>
 
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUV-LbezrZfRewUq_DkiAmm2sMpEqUC6-wF1QHND06f2cAZF7e21JgKIKZ9CyArrveQg/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzQqTeJd23kA2XPr9_09Save8BWoulAlsMDKhiz-7GKpnxD0_iGno0jS9G8zWYhQLSmjQ/exec";
+
+    // Padam rekod sampel lama sekali sahaja apabila bertukar ke Cloud Backend baharu
+    if (!localStorage.getItem('matheureka_cloud_purged_v1')) {
+      localStorage.removeItem('matheureka_results_v1');
+      localStorage.setItem('matheureka_cloud_purged_v1', 'true');
+    }
 
     // =========================================================================
     // 1. SEMAKAN PERANAN ADMIN (HANYA ADMIN & SUPER ADMIN BOLEH URUS)
@@ -706,6 +702,7 @@
         if (sessionUser && sessionUser.name) {
           return {
             name: sessionUser.name,
+            noPendaftaran: sessionUser.noPendaftaran || localStorage.getItem('matheureka_student_regno') || '-',
             role: (sessionUser.role || 'STUDENT').toUpperCase(),
             institution: sessionUser.institution || 'Politeknik',
             section: sessionUser.section || '-'
@@ -715,6 +712,7 @@
 
       return {
         name: localStorage.getItem('matheureka_student_name') || localStorage.getItem('matheureka_staff_name') || 'Pelajar MATHEUREKA',
+        noPendaftaran: localStorage.getItem('matheureka_student_regno') || '-',
         role: (localStorage.getItem('matheureka_role') || 'STUDENT').toUpperCase(),
         institution: localStorage.getItem('matheureka_student_inst') || localStorage.getItem('matheureka_staff_inst') || 'Politeknik',
         section: localStorage.getItem('matheureka_student_section') || '-'
@@ -788,7 +786,7 @@
     // 3. INISIALISASI PERANAN & KAWALAN MOD
     // =========================================================================
     function initRoleAccess() {
-      document.getElementById('hub-user-meta').textContent = `${currentUser.name} • ${currentUser.institution}`;
+      document.getElementById('hub-user-meta').textContent = `${currentUser.name}${currentUser.noPendaftaran && currentUser.noPendaftaran !== '-' ? ' (' + currentUser.noPendaftaran + ')' : ''} • ${currentUser.institution}`;
 
       const adminContainer = document.getElementById('adminRoleContainer');
       const roleText = document.getElementById('assignedRoleText');
@@ -936,845 +934,4 @@
 
     function renderItems() {
       const container = document.getElementById('itemsContainer');
-      const typeFilter = document.getElementById('filterItemType').value;
-      const search = document.getElementById('searchInput').value.toLowerCase().trim();
-      const allItems = getCombinedItems();
-
-      const filtered = allItems.filter(item => {
-        if (currentViewMode !== 'admin' && item.status !== 'Aktif') return false;
-        if (selectedTopic !== 'ALL' && item.topik !== selectedTopic) return false;
-        if (typeFilter !== 'ALL' && item.jenis !== typeFilter) return false;
-        if (search) {
-          const hay = `${item.tajuk} ${item.desc} ${item.topik} ${item.jenis}`.toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        return true;
-      });
-
-      container.innerHTML = '';
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
-            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3">
-              <i class="fa-solid fa-gamepad"></i>
-            </div>
-            <h4 class="font-extrabold text-slate-800 text-base">Belum Ada Latihan atau Games Aktif</h4>
-            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1">
-              Tiada modul permainan atau set latihan direkodkan bagi tapisan ini buat masa sekarang.
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      filtered.forEach(item => {
-        const isGame = item.jenis === 'Interaktif Games';
-        const typeBadge = isGame
-          ? 'bg-amber-100 text-amber-800'
-          : 'bg-blue-100 text-blue-700';
-
-        const statusBadge = item.status === 'Aktif'
-          ? 'bg-emerald-100 text-emerald-700'
-          : 'bg-slate-100 text-slate-500';
-
-        const adminControls = (currentViewMode === 'admin' && adminRole && !item.isExternalBahan)
-          ? `<div class="flex items-center gap-1.5 shrink-0">
-               <button type="button" onclick="openEditModal('${item.id}')" title="Edit Item"
-                 class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition flex items-center gap-1">
-                 <i class="fa-solid fa-pen-to-square"></i>
-                 <span>Edit</span>
-               </button>
-               ${item.id !== 'builtin_integration_rescue' ? `
-                 <button type="button" onclick="deleteItem('${item.id}')" title="Padam Item"
-                   class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition">
-                   <i class="fa-solid fa-trash"></i>
-                 </button>
-               ` : ''}
-             </div>`
-          : '';
-
-        const actionBtnLabel = item.contentMode === 'builtin_integration'
-          ? 'Mula Permainan Interaktif →'
-          : item.contentMode === 'pdf'
-            ? 'Buka Latihan PDF (Popup)'
-            : 'Lancarkan Modul / Game (Popup)';
-
-        const actionBtnClass = isGame
-          ? 'bg-slate-900 hover:bg-blue-600 text-white'
-          : 'bg-blue-600 hover:bg-blue-700 text-white';
-
-        const card = document.createElement('div');
-        card.className = 'bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold ${typeBadge}">
-                  ${escapeHtml(item.jenis).toUpperCase()}
-                </span>
-                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-pink-50 text-pink-700 border border-pink-200">
-                  ${escapeHtml(item.topik)}
-                </span>
-                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${statusBadge}">
-                  ${escapeHtml(item.status)}
-                </span>
-              </div>
-              <h4 class="font-extrabold text-base text-slate-900 pt-0.5">
-                ${escapeHtml(item.tajuk)}
-              </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.desc)}</p>
-            </div>
-            ${adminControls}
-          </div>
-
-          <div class="pt-2 border-t border-slate-100">
-            <button type="button" onclick="launchLatihanItem('${item.id}')"
-              class="w-full py-2.5 px-4 rounded-xl ${actionBtnClass} font-bold text-xs transition flex items-center justify-center gap-2">
-              <i class="fa-solid ${isGame ? 'fa-play' : 'fa-file-pdf'}"></i>
-              <span>${actionBtnLabel}</span>
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function renderAll() {
-      populateTypeDropdowns();
-      renderTopicsGrid();
-      renderItems();
-    }
-
-    // =========================================================================
-    // 5. PELANCARAN ITEM (GAME ASAL ATAU POPUP VIEW)
-    // =========================================================================
-    function launchLatihanItem(id) {
-      const item = getCombinedItems().find(i => i.id === id);
-      if (!item) return;
-
-      if (item.contentMode === 'builtin_integration') {
-        startIntegrationGame();
-        return;
-      }
-
-      document.getElementById('popupTitle').textContent = item.tajuk;
-      document.getElementById('popupSubtitle').textContent = `${item.jenis} • Topik: ${item.topik}`;
-
-      const iconBox = document.getElementById('popupIconBox');
-      iconBox.innerHTML = item.jenis === 'Interaktif Games'
-        ? '<i class="fa-solid fa-gamepad"></i>'
-        : '<i class="fa-solid fa-file-pdf"></i>';
-
-      const target = item.contentMode === 'pdf' ? item.pdfUrl : item.targetUrl;
-      const iframe = document.getElementById('popupIframe');
-      const empty = document.getElementById('popupEmptyNotice');
-      const ext = document.getElementById('popupExtLink');
-
-      if (target) {
-        empty.classList.add('hidden');
-        iframe.src = target;
-        ext.href = target;
-        ext.classList.remove('hidden');
-      } else {
-        iframe.src = '';
-        empty.classList.remove('hidden');
-        ext.classList.add('hidden');
-      }
-
-      document.getElementById('popupViewerModal').classList.remove('hidden');
-    }
-
-    function closePopupViewer() {
-      document.getElementById('popupViewerModal').classList.add('hidden');
-      document.getElementById('popupIframe').src = '';
-    }
-
-    // =========================================================================
-    // 6. ADMIN: MUAT NAIK, EDIT & TAMBAH JENIS ITEM
-    // =========================================================================
-    function toggleContentModeFields() {
-      const mode = document.getElementById('inputContentMode').value;
-      const linkWrap = document.getElementById('linkInputWrap');
-      const pdfWrap = document.getElementById('pdfInputWrap');
-      const urlInput = document.getElementById('inputTargetUrl');
-      const pdfInput = document.getElementById('inputPdfFile');
-
-      if (mode === 'pdf') {
-        linkWrap.classList.add('hidden');
-        pdfWrap.classList.remove('hidden');
-        urlInput.required = false;
-        pdfInput.required = !editingItemId;
-      } else {
-        pdfWrap.classList.add('hidden');
-        linkWrap.classList.remove('hidden');
-        urlInput.required = true;
-        pdfInput.required = false;
-      }
-    }
-
-    function openUploadModal() {
-      if (!adminRole) return;
-      editingItemId = null;
-      document.getElementById('uploadForm').reset();
-      document.getElementById('uploadModalHeading').textContent = 'Muat Naik Latihan / Interaktif Games';
-      document.getElementById('btnSubmitItem').textContent = 'Simpan & Terbitkan';
-      document.getElementById('inputContentMode').disabled = false;
-      document.getElementById('pdfStar').classList.remove('hidden');
-      document.getElementById('editPdfHint').classList.add('hidden');
-      toggleContentModeFields();
-      document.getElementById('uploadModal').classList.remove('hidden');
-    }
-
-    function openEditModal(id) {
-      if (!adminRole) return;
-      const item = latihanItems.find(i => i.id === id);
-      if (!item) return;
-
-      editingItemId = id;
-      document.getElementById('uploadModalHeading').textContent = 'Edit Latihan / Interaktif Games';
-      document.getElementById('btnSubmitItem').textContent = 'Simpan Perubahan';
-
-      document.getElementById('inputItemType').value = item.jenis;
-      document.getElementById('inputTopic').value = item.topik;
-      document.getElementById('inputTitle').value = item.tajuk;
-      document.getElementById('inputDesc').value = item.desc;
-      document.getElementById('inputStatus').value = item.status;
-
-      if (item.contentMode === 'builtin_integration') {
-        document.getElementById('inputContentMode').value = 'link';
-        document.getElementById('inputContentMode').disabled = true;
-        document.getElementById('linkInputWrap').classList.add('hidden');
-        document.getElementById('pdfInputWrap').classList.add('hidden');
-        document.getElementById('inputTargetUrl').required = false;
-      } else {
-        document.getElementById('inputContentMode').disabled = false;
-        document.getElementById('inputContentMode').value = item.contentMode || 'link';
-        document.getElementById('inputTargetUrl').value = item.targetUrl || '';
-        document.getElementById('pdfStar').classList.add('hidden');
-        document.getElementById('editPdfHint').classList.remove('hidden');
-        toggleContentModeFields();
-      }
-
-      document.getElementById('uploadModal').classList.remove('hidden');
-    }
-
-    function closeUploadModal() {
-      document.getElementById('uploadModal').classList.add('hidden');
-      document.getElementById('uploadForm').reset();
-      editingItemId = null;
-    }
-
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleSaveItem(e) {
-      e.preventDefault();
-      if (!adminRole) return;
-
-      const jenis = document.getElementById('inputItemType').value;
-      const topik = document.getElementById('inputTopic').value;
-      const tajuk = document.getElementById('inputTitle').value.trim();
-      const desc = document.getElementById('inputDesc').value.trim();
-      const status = document.getElementById('inputStatus').value;
-
-      const existing = editingItemId ? latihanItems.find(i => i.id === editingItemId) : null;
-      const isBuiltin = existing?.contentMode === 'builtin_integration';
-      const contentMode = isBuiltin ? 'builtin_integration' : document.getElementById('inputContentMode').value;
-
-      let targetUrl = '';
-      let pdfUrl = '';
-
-      if (contentMode === 'pdf') {
-        const pdfFile = document.getElementById('inputPdfFile').files[0];
-        pdfUrl = pdfFile ? await readFileAsDataURL(pdfFile) : (existing?.pdfUrl || '');
-      } else if (contentMode === 'link') {
-        targetUrl = document.getElementById('inputTargetUrl').value.trim();
-      }
-
-      const itemObj = {
-        id: existing ? existing.id : 'lat_' + Date.now(),
-        topik,
-        jenis,
-        tajuk,
-        desc,
-        status,
-        contentMode,
-        targetUrl,
-        pdfUrl,
-        uploadedBy: localStorage.getItem('matheureka_staff_name') || adminRole
-      };
-
-      if (existing) {
-        const idx = latihanItems.findIndex(i => i.id === existing.id);
-        if (idx !== -1) latihanItems[idx] = itemObj;
-      } else {
-        latihanItems.unshift(itemObj);
-      }
-
-      try {
-        saveLatihanStorage();
-      } catch (err) {
-        alert('Saiz fail PDF terlalu besar untuk storan pelayar. Sila gunakan fail PDF di bawah 4MB.');
-        return;
-      }
-
-      renderAll();
-      closeUploadModal();
-      showToast('Rekod latihan / game berjaya disimpan.', 'success');
-    }
-
-    function deleteItem(id) {
-      if (!adminRole) return;
-      if (!confirm('Padam item ini daripada senarai?')) return;
-      latihanItems = latihanItems.filter(i => i.id !== id);
-      saveLatihanStorage();
-      renderAll();
-    }
-
-    function openAddTypeModal() {
-      document.getElementById('addTypeModal').classList.remove('hidden');
-    }
-
-    function closeAddTypeModal() {
-      document.getElementById('addTypeModal').classList.add('hidden');
-    }
-
-    function handleAddType(e) {
-      e.preventDefault();
-      const nameRaw = document.getElementById('newTypeName').value.trim();
-      const color = document.getElementById('newTypeColor').value;
-      if (!nameRaw) return;
-
-      itemTypes.push({ id: nameRaw, name: nameRaw, color });
-      saveLatihanStorage();
-      renderAll();
-      closeAddTypeModal();
-      e.target.reset();
-      showToast(`Jenis item "${nameRaw}" berjaya ditambah.`, 'success');
-    }
-
-    // =========================================================================
-    // 7. PLAYER CAREER STATS & INTEGRATION FACTORY RESCUE GAME ENGINE
-    // =========================================================================
-    const MISSION_DATA = [
-      {
-        subsystem: "PRIMARY COOLANT TURBINE",
-        difficulty: "STAGE 1 / 5",
-        story: "Calibrate the fluid velocity integral to restore coolant circulation in Sector A.",
-        equation: "∫ (6x² + 4x − 3) dx",
-        hint: "Gunakan petua kuasa: ∫ axⁿ dx = a·xⁿ⁺¹/(n+1) + C",
-        options: [
-          "2x³ + 2x² − 3x + C",
-          "12x + 4 + C",
-          "6x³ + 4x² − 3x + C",
-          "2x³ + 4x² − 3 + C"
-        ],
-        correctIndex: 0
-      },
-      {
-        subsystem: "HARMONIC WAVE GENERATOR",
-        difficulty: "STAGE 2 / 5",
-        story: "Synchronize the alternating current phase by integrating the harmonic signal.",
-        equation: "∫ (4 cos 2x − 3 sin x) dx",
-        hint: "∫ cos(kx) dx = (1/k)sin(kx) + C dan ∫ sin(kx) dx = −(1/k)cos(kx) + C",
-        options: [
-          "2 sin 2x + 3 cos x + C",
-          "8 sin 2x − 3 cos x + C",
-          "2 sin 2x − 3 cos x + C",
-          "−2 sin 2x + 3 cos x + C"
-        ],
-        correctIndex: 0
-      },
-      {
-        subsystem: "THERMAL EXPONENTIAL CORE",
-        difficulty: "STAGE 3 / 5",
-        story: "Stabilize core heat dissipation governed by an exponential decay rate.",
-        equation: "∫ (6e³ˣ + 2/x) dx",
-        hint: "∫ eᵏˣ dx = (1/k)eᵏˣ + C dan ∫ (1/x) dx = ln|x| + C",
-        options: [
-          "2e³ˣ + 2 ln|x| + C",
-          "18e³ˣ + 2 ln|x| + C",
-          "2e³ˣ − 2/x² + C",
-          "6e³ˣ + ln|2x| + C"
-        ],
-        correctIndex: 0
-      },
-      {
-        subsystem: "MAGNETIC FLUX CAPACITOR",
-        difficulty: "STAGE 4 / 5",
-        story: "Compute the total stored energy across the definite boundary limits [1, 3].",
-        equation: "∫₁³ (3x² + 2x) dx",
-        hint: "Kamirkan menjadi [x³ + x²]₁³, kemudian gantikan had atas tolak had bawah.",
-        options: [
-          "34",
-          "36",
-          "28",
-          "24"
-        ],
-        correctIndex: 0
-      },
-      {
-        subsystem: "MAIN REACTOR CONTAINMENT",
-        difficulty: "STAGE 5 / 5",
-        story: "Execute substitution integration to lock the main reactor magnetic seal.",
-        equation: "∫ 4x(x² + 1)³ dx",
-        hint: "Biarkan u = x² + 1, maka du = 2x dx → 4x dx = 2 du.",
-        options: [
-          "½(x² + 1)⁴ + C",
-          "2(x² + 1)⁴ + C",
-          "4(x² + 1)⁴ + C",
-          "¼(x² + 1)⁴ + C"
-        ],
-        correctIndex: 0
-      }
-    ];
-
-    let gameResultsData = JSON.parse(localStorage.getItem('matheureka_results_v1') || '[]');
-    let gameState = {
-      currentMissionIndex: 0,
-      score: 0,
-      correctCount: 0,
-      secondsElapsed: 0,
-      timerInterval: null,
-      answeredCurrent: false
-    };
-    let isDrawing = false;
-    let scratchCtx = null;
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-
-      const isWhiteLanding = !document.getElementById('latihan-landing-hub').classList.contains('hidden');
-      const darkStyles = {
-        info: 'bg-factory-panel border-factory-cyan text-cyan-100',
-        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100',
-        warning: 'bg-amber-950/95 border-amber-400 text-amber-100',
-        error: 'bg-rose-950/95 border-rose-400 text-rose-100'
-      };
-      const lightStyles = {
-        info: 'bg-white border-sky-300 text-slate-800 shadow-lg',
-        success: 'bg-emerald-50 border-emerald-300 text-emerald-900 shadow-lg',
-        warning: 'bg-amber-50 border-amber-300 text-amber-900 shadow-lg',
-        error: 'bg-rose-50 border-rose-300 text-rose-900 shadow-lg'
-      };
-
-      const chosen = isWhiteLanding ? lightStyles : darkStyles;
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto p-3.5 rounded-2xl border text-xs font-medium leading-relaxed transition transform translate-y-0 ${chosen[type] || chosen.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 3400);
-    }
-
-    function getCareerStorageKey() {
-      const id = `${currentUser?.name || 'guest'}_${currentUser?.section || 'sec'}`;
-      return `matheureka_career_${id.toLowerCase().replace(/\s+/g, '_')}`;
-    }
-
-    function loadOperatorCareerData() {
-      try {
-        const raw = localStorage.getItem(getCareerStorageKey());
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { bestScore: 0, missionsCompleted: 0, totalCorrect: 0, totalAttempted: 0, fastestSeconds: null };
-    }
-
-    function saveOperatorCareerData(data) {
-      try {
-        localStorage.setItem(getCareerStorageKey(), JSON.stringify(data));
-      } catch (e) {}
-    }
-
-    function renderCareerDashboard() {
-      const stats = loadOperatorCareerData();
-      const acc = stats.totalAttempted > 0 ? Math.round((stats.totalCorrect / stats.totalAttempted) * 100) : 0;
-
-      document.getElementById('career-best-score').textContent = `${stats.bestScore} PTS`;
-      document.getElementById('career-missions-completed').textContent = stats.missionsCompleted;
-      document.getElementById('career-accuracy').textContent = `${acc}%`;
-      document.getElementById('career-fastest-time').textContent =
-        stats.fastestSeconds !== null ? formatSeconds(stats.fastestSeconds) : '--:--';
-
-      const rankBadge = document.getElementById('career-rank-badge');
-      if (stats.bestScore >= 1200) rankBadge.textContent = 'CHIEF INTEGRATION ENGINEER';
-      else if (stats.bestScore >= 700) rankBadge.textContent = 'SYSTEMS SPECIALIST';
-      else rankBadge.textContent = 'CADET TRAINEE';
-    }
-
-    function resetCareerStats() {
-      saveOperatorCareerData({ bestScore: 0, missionsCompleted: 0, totalCorrect: 0, totalAttempted: 0, fastestSeconds: null });
-      renderCareerDashboard();
-      showToast('Statistik pencapaian telah ditetapkan semula.', 'info');
-    }
-
-    function playSynthTone(freq, type = 'sine', duration = 0.16) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch (e) {}
-    }
-
-    function formatSeconds(sec) {
-      const s = Math.max(0, Number(sec) || 0);
-      const mins = Math.floor(s / 60);
-      const rem = s % 60;
-      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-    }
-
-    function showGameScreen() {
-      document.getElementById('latihan-landing-hub').classList.add('hidden');
-      document.getElementById('game-screen').classList.remove('hidden');
-      document.body.style.backgroundColor = '#060d14';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showOperationsHubScreen() {
-      document.getElementById('game-screen').classList.add('hidden');
-      document.getElementById('latihan-landing-hub').classList.remove('hidden');
-      document.body.style.backgroundColor = '#ffffff';
-      renderCareerDashboard();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function startIntegrationGame() {
-      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
-
-      gameState = {
-        currentMissionIndex: 0,
-        score: 0,
-        correctCount: 0,
-        secondsElapsed: 0,
-        timerInterval: null,
-        answeredCurrent: false
-      };
-
-      document.getElementById('modal-game-complete').classList.add('hidden');
-      showGameScreen();
-      initScratchpadCanvas();
-      renderCurrentMission();
-
-      gameState.timerInterval = setInterval(() => {
-        gameState.secondsElapsed++;
-        document.getElementById('game-timer').textContent = formatSeconds(gameState.secondsElapsed);
-      }, 1000);
-    }
-
-    function renderCurrentMission() {
-      const idx = gameState.currentMissionIndex;
-      const mission = MISSION_DATA[idx];
-      if (!mission) return;
-
-      gameState.answeredCurrent = false;
-      const pct = Math.round((idx / MISSION_DATA.length) * 100);
-
-      document.getElementById('game-stage-label').textContent = `STAGE ${idx + 1} OF ${MISSION_DATA.length} • ${mission.subsystem}`;
-      document.getElementById('game-score').textContent = gameState.score;
-      document.getElementById('game-restoration-pct').textContent = `${pct}%`;
-      document.getElementById('game-progress-text').textContent = `${idx} / ${MISSION_DATA.length} Systems Online`;
-      document.getElementById('game-progress-bar').style.width = `${pct}%`;
-
-      document.getElementById('mission-subsystem').textContent = `SUBSYSTEM: ${mission.subsystem}`;
-      document.getElementById('mission-difficulty').textContent = mission.difficulty;
-      document.getElementById('mission-story').textContent = mission.story;
-      document.getElementById('mission-equation').textContent = mission.equation;
-
-      const hintBox = document.getElementById('mission-hint-box');
-      hintBox.classList.add('hidden');
-      hintBox.textContent = mission.hint;
-
-      const optionsContainer = document.getElementById('mission-options');
-      optionsContainer.innerHTML = '';
-
-      mission.options.forEach((optText, optIdx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'p-4 rounded-2xl bg-factory-bg border border-factory-border hover:border-factory-cyan text-left font-mono text-sm text-white transition flex items-center gap-3';
-        btn.innerHTML = `
-          <span class="w-7 h-7 rounded-lg bg-factory-panel border border-factory-border flex items-center justify-center text-xs text-factory-cyan font-bold shrink-0">
-            ${String.fromCharCode(65 + optIdx)}
-          </span>
-          <span>${escapeHtml(optText)}</span>
-        `;
-        btn.onclick = () => submitMissionAnswer(optIdx);
-        optionsContainer.appendChild(btn);
-      });
-    }
-
-    function submitMissionAnswer(selectedIdx) {
-      if (gameState.answeredCurrent) return;
-      gameState.answeredCurrent = true;
-
-      const mission = MISSION_DATA[gameState.currentMissionIndex];
-      const isCorrect = selectedIdx === mission.correctIndex;
-      const allButtons = document.querySelectorAll('#mission-options button');
-
-      allButtons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === mission.correctIndex) {
-          b.className = 'p-4 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-left font-mono text-sm text-emerald-200 flex items-center gap-3';
-        } else if (i === selectedIdx && !isCorrect) {
-          b.className = 'p-4 rounded-2xl bg-rose-500/20 border-2 border-rose-400 text-left font-mono text-sm text-rose-200 flex items-center gap-3';
-        }
-      });
-
-      if (isCorrect) {
-        gameState.correctCount++;
-        gameState.score += 250;
-        playSynthTone(660, 'triangle', 0.2);
-        showToast('Jawapan tepat! Subsistem kilang berjaya dipulihkan (+250 PTS).', 'success');
-      } else {
-        playSynthTone(210, 'sawtooth', 0.25);
-        showToast('Jawapan kurang tepat. Semak jalan kerja yang betul pada kotak hijau.', 'error');
-      }
-
-      document.getElementById('game-score').textContent = gameState.score;
-
-      setTimeout(() => {
-        gameState.currentMissionIndex++;
-        if (gameState.currentMissionIndex < MISSION_DATA.length) {
-          renderCurrentMission();
-        } else {
-          completeIntegrationGame();
-        }
-      }, 1150);
-    }
-
-    function toggleMissionHint() {
-      const hintBox = document.getElementById('mission-hint-box');
-      if (hintBox) hintBox.classList.toggle('hidden');
-    }
-
-    function completeIntegrationGame() {
-      if (gameState.timerInterval) {
-        clearInterval(gameState.timerInterval);
-        gameState.timerInterval = null;
-      }
-
-      if (gameState.correctCount === MISSION_DATA.length && gameState.secondsElapsed < 120) {
-        gameState.score += 150;
-      }
-
-      document.getElementById('game-restoration-pct').textContent = '100%';
-      document.getElementById('game-progress-text').textContent = `${MISSION_DATA.length} / ${MISSION_DATA.length} Systems Online`;
-      document.getElementById('game-progress-bar').style.width = '100%';
-
-      const totalQ = MISSION_DATA.length;
-      const accuracyPct = Math.round((gameState.correctCount / totalQ) * 100);
-      const durationFormatted = formatSeconds(gameState.secondsElapsed);
-
-      const career = loadOperatorCareerData();
-      career.bestScore = Math.max(career.bestScore, gameState.score);
-      career.missionsCompleted += 1;
-      career.totalCorrect += gameState.correctCount;
-      career.totalAttempted += totalQ;
-      if (career.fastestSeconds === null || gameState.secondsElapsed < career.fastestSeconds) {
-        career.fastestSeconds = gameState.secondsElapsed;
-      }
-      saveOperatorCareerData(career);
-
-      recordStudentGameAttempt({
-        module: 'Integration',
-        correctAnswers: gameState.correctCount,
-        totalQuestions: totalQ,
-        accuracyPct,
-        durationSeconds: gameState.secondsElapsed,
-        durationFormatted,
-        score: gameState.score,
-        outcome: gameState.correctCount === totalQ ? 'Selesai (Lulus Penuh)' : 'Selesai'
-      });
-
-      document.getElementById('summary-correct').textContent = `${gameState.correctCount} / ${totalQ}`;
-      document.getElementById('summary-time').textContent = durationFormatted;
-      document.getElementById('summary-score').textContent = `${gameState.score} PTS`;
-      document.getElementById('modal-game-complete').classList.remove('hidden');
-    }
-
-    function recordStudentGameAttempt(details) {
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-      const entry = {
-        timestamp,
-        name: currentUser?.name || 'Guest Player',
-        email: '',
-        institution: currentUser?.institution || 'Politeknik',
-        section: currentUser?.section || '-',
-        module: details.module || 'Integration',
-        correctAnswers: details.correctAnswers,
-        totalQuestions: details.totalQuestions,
-        accuracyPct: details.accuracyPct,
-        durationSeconds: details.durationSeconds,
-        durationFormatted: details.durationFormatted,
-        score: details.score,
-        outcome: details.outcome
-      };
-
-      gameResultsData.unshift(entry);
-      localStorage.setItem('matheureka_results_v1', JSON.stringify(gameResultsData));
-
-      fetch(WEB_APP_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'record_game_result', ...entry })
-      }).catch(err => console.error(err));
-    }
-
-    function abortGameToHub() {
-      if (gameState.timerInterval) {
-        clearInterval(gameState.timerInterval);
-        gameState.timerInterval = null;
-      }
-      showOperationsHubScreen();
-    }
-
-    function restartIntegrationGame() {
-      document.getElementById('modal-game-complete').classList.add('hidden');
-      startIntegrationGame();
-    }
-
-    function closeGameSummaryToHub() {
-      document.getElementById('modal-game-complete').classList.add('hidden');
-      showOperationsHubScreen();
-    }
-
-    function initScratchpadCanvas() {
-      const canvas = document.getElementById('scratchpad-canvas');
-      if (!canvas) return;
-      const parent = canvas.parentElement;
-      canvas.width = parent.clientWidth || 360;
-      canvas.height = parent.clientHeight || 300;
-
-      scratchCtx = canvas.getContext('2d');
-      scratchCtx.strokeStyle = '#00e5ff';
-      scratchCtx.lineWidth = 2.5;
-      scratchCtx.lineCap = 'round';
-
-      const getPos = e => {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - rect.left, y: clientY - rect.top };
-      };
-
-      canvas.onmousedown = e => {
-        isDrawing = true;
-        const pos = getPos(e);
-        scratchCtx.beginPath();
-        scratchCtx.moveTo(pos.x, pos.y);
-      };
-      canvas.onmousemove = e => {
-        if (!isDrawing) return;
-        const pos = getPos(e);
-        scratchCtx.lineTo(pos.x, pos.y);
-        scratchCtx.stroke();
-      };
-      canvas.onmouseup = () => { isDrawing = false; };
-      canvas.onmouseleave = () => { isDrawing = false; };
-
-      canvas.ontouchstart = e => {
-        e.preventDefault();
-        isDrawing = true;
-        const pos = getPos(e);
-        scratchCtx.beginPath();
-        scratchCtx.moveTo(pos.x, pos.y);
-      };
-      canvas.ontouchmove = e => {
-        e.preventDefault();
-        if (!isDrawing) return;
-        const pos = getPos(e);
-        scratchCtx.lineTo(pos.x, pos.y);
-        scratchCtx.stroke();
-      };
-      canvas.ontouchend = () => { isDrawing = false; };
-    }
-
-    function clearScratchpad() {
-      const canvas = document.getElementById('scratchpad-canvas');
-      if (canvas && scratchCtx) {
-        scratchCtx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-    }
-
-    function toggleLeaderboardModal() {
-      const modal = document.getElementById('modal-leaderboard');
-      if (!modal) return;
-      modal.classList.toggle('hidden');
-      if (!modal.classList.contains('hidden')) renderLeaderboard();
-    }
-
-    function renderLeaderboard() {
-      const list = document.getElementById('leaderboard-list');
-      if (!list) return;
-
-      const sorted = [...gameResultsData]
-        .sort((a, b) => (b.score || 0) - (a.score || 0))
-        .slice(0, 10);
-
-      list.innerHTML = '';
-      if (sorted.length === 0) {
-        list.innerHTML = `<p class="text-xs font-mono text-slate-400 text-center py-6">Tiada rekod skor lagi.</p>`;
-        return;
-      }
-
-      sorted.forEach((item, idx) => {
-        const rankColor = idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-slate-200' : idx === 2 ? 'text-amber-600' : 'text-slate-400';
-        list.innerHTML += `
-          <div class="p-3 rounded-2xl bg-factory-bg border border-factory-border flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="font-tech font-black text-sm ${rankColor} w-6">#${idx + 1}</span>
-              <div class="truncate">
-                <div class="font-bold text-xs sm:text-sm text-white truncate">${escapeHtml(item.name)}</div>
-                <div class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(item.institution)}</div>
-              </div>
-            </div>
-            <div class="text-right font-mono shrink-0">
-              <div class="text-xs font-bold text-amber-400">${item.score || 0} PTS</div>
-              <div class="text-[11px] text-factory-cyan">${item.correctAnswers}/${item.totalQuestions || 5} • ${escapeHtml(item.durationFormatted || '00:00')}</div>
-            </div>
-          </div>
-        `;
-      });
-    }
-
-    // Bootstrap
-    window.onload = function () {
-      initRoleAccess();
-      renderCareerDashboard();
-      renderAll();
-    };
-  </script>
-</body>
-</html>
+      const typeFilter = document.getElementById('filterItemType
