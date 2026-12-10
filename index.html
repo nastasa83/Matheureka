@@ -427,7 +427,7 @@
           Selamat Datang!
         </h1>
         <p class="text-sm sm:text-base text-slate-500 mt-2 leading-relaxed">
-          Pilih menu pengurusan di bawah untuk memuat naik bahan pengajaran, koleksi soalan past year, modul latihan, atau menyemak prestasi pelajar.
+          Pilih menu pengurusan di bawah untuk memuat naik bahan pengajaran, koleksi soalan past year, modul latihan &amp; games, atau menyemak laporan prestasi pelajar.
         </p>
       </div>
 
@@ -478,8 +478,8 @@
           </div>
         </a>
 
-        <!-- BUTTON 3: MUAT NAIK INTERAKTIF GAMES (KHUSUS ADMIN SAHAJA) -->
-        <a id="card-admin-games" href="./urus-games/" class="hidden group relative text-left p-6 rounded-3xl bg-amber-100/85 border-2 border-amber-300 hover:border-amber-400 hover:bg-amber-100 shadow-xs hover:shadow-md transition flex flex-col justify-between min-h-[225px] cursor-pointer">
+        <!-- BUTTON 3: LATIHAN (KHUSUS ADMIN SAHAJA - LINK KE ./latihan/?mode=staff) -->
+        <a id="card-admin-games" href="./latihan/?mode=staff" class="hidden group relative text-left p-6 rounded-3xl bg-amber-100/85 border-2 border-amber-300 hover:border-amber-400 hover:bg-amber-100 shadow-xs hover:shadow-md transition flex flex-col justify-between min-h-[225px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-amber-300 text-amber-950 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
               <i class="fa-solid fa-gamepad"></i>
@@ -491,11 +491,11 @@
 
           <div class="mt-6">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-bold text-slate-900 group-hover:text-amber-900 transition-colors">Muat Naik Interaktif Games</h2>
+              <h2 class="text-lg font-bold text-slate-900 group-hover:text-amber-900 transition-colors">Latihan</h2>
               <i class="fa-solid fa-arrow-right text-amber-800 group-hover:translate-x-1 transition"></i>
             </div>
             <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
-              Pautkan modul permainan interaktif secara berfasa mengikut topik latihan ke sub-index masing-masing.
+              Urus &amp; muat naik Latihan, Interaktif Games atau bahan tambahan mengikut topik modul secara berfasa.
             </p>
           </div>
         </a>
@@ -789,7 +789,7 @@
       <!-- 3 Vibrant Pastel Menu Cards: Bahan Pengajaran (Biru) | Latihan (Kuning) | Koleksi Soalan Past Year (Soft Red) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         
-        <!-- MENU 1: BAHAN PENGAJARAN -> LINKS TO ./bahan-pengajaran/?mode=student -->
+        <!-- MENU 1: BAHAN PENGAJARAN -> ./bahan-pengajaran/?mode=student -->
         <a href="./bahan-pengajaran/?mode=student" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-sky-50/90 border border-sky-200/80 hover:bg-sky-100/70 hover:shadow-md transition flex flex-col justify-between min-h-[210px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-sky-200/80 text-sky-700 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 transition-transform">
@@ -811,8 +811,8 @@
           </div>
         </a>
 
-        <!-- MENU 2: LATIHAN -> LINKS TO ./latihan/ -->
-        <a href="./latihan/" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-amber-100/85 hover:bg-amber-100 border-2 border-amber-300 hover:border-amber-400 transition-all duration-200 flex flex-col justify-between min-h-[210px] shadow-sm hover:shadow-md cursor-pointer">
+        <!-- MENU 2: LATIHAN -> ./latihan/?mode=student -->
+        <a href="./latihan/?mode=student" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-amber-100/85 hover:bg-amber-100 border-2 border-amber-300 hover:border-amber-400 transition-all duration-200 flex flex-col justify-between min-h-[210px] shadow-sm hover:shadow-md cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-amber-300/80 text-amber-900 flex items-center justify-center text-xl group-hover:scale-105 transition">
               <i class="fa-solid fa-gamepad"></i>
@@ -833,7 +833,7 @@
           </div>
         </a>
 
-        <!-- MENU 3: KOLEKSI SOALAN PAST YEAR -> LINKS TO ./past-year/?mode=student -->
+        <!-- MENU 3: KOLEKSI SOALAN PAST YEAR -> ./past-year/?mode=student -->
         <a href="./past-year/?mode=student" class="group relative text-left p-6 sm:p-7 rounded-3xl bg-rose-50/90 border border-rose-200/80 hover:bg-rose-100/70 hover:shadow-md transition flex flex-col justify-between min-h-[210px] cursor-pointer">
           <div class="flex items-start justify-between gap-3">
             <div class="w-12 h-12 rounded-2xl bg-rose-200/80 text-rose-700 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 transition-transform">
