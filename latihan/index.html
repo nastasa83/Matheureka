@@ -434,9 +434,9 @@
           <label class="block text-xs font-bold text-amber-900 mb-1">
             Game Sub-Index Path / URL <span class="text-pink-600">*</span>
           </label>
-          <input type="text" id="inputTargetUrl" placeholder="e.g., ../games-limit/index.html or https://..."
+          <input type="text" id="inputTargetUrl" placeholder="e.g., ../game-limit/index.html or https://..."
             class="w-full px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-xs sm:text-sm text-slate-800" />
-          <p class="text-[11px] text-amber-800 mt-1">Enter the relative folder path from root (e.g., <code>../games-limit/index.html</code>) or full URL.</p>
+          <p class="text-[11px] text-amber-800 mt-1">Enter the relative folder path from root (e.g., <code>../game-limit/index.html</code>) or full URL.</p>
         </div>
 
         <div id="pdfInputWrap" class="hidden p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200">
@@ -743,49 +743,24 @@
       { id: 'Latihan', name: 'Practice Sets', color: 'blue' }
     ];
 
-    // NOTE: Because this page lives in /latihan/index.html, sibling folders at root
-    // must be referenced using "../games-limit/index.html" to prevent 404 errors.
-    const DEFAULT_ESCAPE_ROOM_URL = '../games-limit/index.html';
+    // Exact path matching your GitHub repository folder: /Matheureka/game-limit/index.html
+    const DEFAULT_ESCAPE_ROOM_URL = '../game-limit/index.html';
 
     const DEFAULT_ITEMS = [
-      {
-        id: 'builtin_limit_escape',
-        topik: 'Limits',
-        jenis: 'Interaktif Games',
-        tajuk: 'ESCAPE ROOM - LIMIT MISSION',
-        desc: 'Solve 7 security limit codes across 3 locked doors before running out of 3 lives!',
-        status: 'Aktif',
-        contentMode: 'link',
-        targetUrl: DEFAULT_ESCAPE_ROOM_URL,
-        pdfUrl: '',
-        uploadedBy: 'MATHEUREKA System'
-      },
-      {
-        id: 'builtin_integration_rescue',
-        topik: 'Integration',
-        jenis: 'Interaktif Games',
-        tajuk: 'INTEGRATION FACTORY RESCUE',
-        desc: 'Rescue the factory reactor across 5 stages of integration challenges with live scratchpad.',
-        status: 'Aktif',
-        contentMode: 'builtin_integration',
-        targetUrl: '',
-        pdfUrl: '',
-        uploadedBy: 'MATHEUREKA System'
-      }
-    ];
-
+// ... existing code ... -->
     let itemTypes = JSON.parse(localStorage.getItem('matheureka_latihan_types')) || DEFAULT_ITEM_TYPES;
     let latihanItems = JSON.parse(localStorage.getItem('matheureka_latihan_items')) || DEFAULT_ITEMS;
 
-    // Ensure ESCAPE ROOM - LIMIT MISSION uses the root-relative path ../games-limit/index.html
+    // Ensure ESCAPE ROOM - LIMIT MISSION always uses the exact path ../game-limit/index.html
     const limitIdx = latihanItems.findIndex(i => i.id === 'builtin_limit_escape');
     if (limitIdx === -1) {
       latihanItems.unshift(DEFAULT_ITEMS[0]);
       localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
     } else {
       latihanItems[limitIdx].tajuk = 'ESCAPE ROOM - LIMIT MISSION';
-      // Migrate old broken path 'games-limit/index.html' -> '../games-limit/index.html'
-      if (!latihanItems[limitIdx].targetUrl || latihanItems[limitIdx].targetUrl === 'games-limit/index.html') {
+      // Automatically migrate any old cached path (games-limit) to ../game-limit/index.html
+      const legacyPaths = ['games-limit/index.html', '../games-limit/index.html', 'game-limit/index.html'];
+      if (!latihanItems[limitIdx].targetUrl || legacyPaths.includes(latihanItems[limitIdx].targetUrl)) {
         latihanItems[limitIdx].targetUrl = DEFAULT_ESCAPE_ROOM_URL;
       }
       latihanItems[limitIdx].desc = 'Solve 7 security limit codes across 3 locked doors before running out of 3 lives!';
@@ -793,65 +768,23 @@
     }
 
     // Ensure INTEGRATION FACTORY RESCUE is present & English-titled
-    const intIdx = latihanItems.findIndex(i => i.id === 'builtin_integration_rescue');
-    if (intIdx === -1) {
-      latihanItems.push(DEFAULT_ITEMS[1]);
-      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
-    } else {
-      latihanItems[intIdx].tajuk = 'INTEGRATION FACTORY RESCUE';
+// ... existing code ... -->
       latihanItems[intIdx].desc = 'Rescue the factory reactor across 5 stages of integration challenges with live scratchpad.';
       localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
     }
 
-    /**
-     * Smart Anti-404 Navigation Helper:
-     * Resolves relative paths from /latihan/index.html and verifies candidate routes
-     * on HTTP/HTTPS servers before navigating so students never land on a 404 screen.
-     */
-    async function navigateToGameUrl(rawUrl) {
+    function normalizeEscapeRoomPath(rawUrl) {
       const cleanUrl = (rawUrl || '').trim();
-      if (!cleanUrl) {
-        showToast('Game link path is not configured yet.', 'warning');
-        return;
+      const legacyPaths = ['games-limit/index.html', '../games-limit/index.html', 'game-limit/index.html'];
+      if (!cleanUrl || legacyPaths.includes(cleanUrl)) {
+        return DEFAULT_ESCAPE_ROOM_URL;
       }
+      return cleanUrl;
+    }
 
-      // If it's an external http/https link, open directly
-      if (/^https?:\/\//i.test(cleanUrl)) {
-        window.location.href = cleanUrl;
-        return;
-      }
-
-      // Build ordered candidate paths (handles both /latihan/ subfolder and root structures)
-      const normalized = cleanUrl === 'games-limit/index.html' ? '../games-limit/index.html' : cleanUrl;
-      const candidates = Array.from(new Set([
-        normalized,
-        '../games-limit/index.html',
-        '../games-limit/',
-        'games-limit/index.html',
-        '../games_limit/index.html'
-      ]));
-
-      // On local file:// protocol, navigate directly to normalized root-relative path
-      if (window.location.protocol === 'file:') {
-        window.location.href = normalized;
-        return;
-      }
-
-      // Probe candidate URLs via HEAD request so we only navigate to an existing 200 OK page
-      for (const candidate of candidates) {
-        try {
-          const response = await fetch(candidate, { method: 'HEAD', cache: 'no-store' });
-          if (response.ok) {
-            window.location.href = candidate;
-            return;
-          }
-        } catch (err) {
-          // Continue checking next candidate path
-        }
-      }
-
-      // Fallback if HEAD requests are blocked by host configuration
-      window.location.href = normalized;
+    function navigateToGameUrl(rawUrl) {
+      const targetUrl = normalizeEscapeRoomPath(rawUrl);
+      window.location.href = targetUrl;
     }
 
     function launchSmartGameLink(event, anchorEl) {
@@ -861,147 +794,13 @@
     }
 
     function getCombinedItems() {
-      const fromBahan = (JSON.parse(localStorage.getItem('matheureka_materials_v1')) || [])
-        .filter(m => m.jenis === 'Latihan')
-        .map(m => ({
-          id: m.id,
-          topik: m.topik || 'Algebra',
-          jenis: 'Latihan',
-          tajuk: m.tajuk,
-          desc: 'Topical practice worksheet (PDF) from Teaching Materials.',
-          status: 'Aktif',
-          contentMode: 'pdf',
-          targetUrl: '',
-          pdfUrl: m.pdfUrl || '',
-          uploadedBy: m.uploadedBy || 'Educator / Admin',
-          isExternalBahan: true
-        }));
-
-      return [...latihanItems, ...fromBahan];
-    }
-
-    function saveLatihanStorage() {
-      localStorage.setItem('matheureka_latihan_types', JSON.stringify(itemTypes));
-      localStorage.setItem('matheureka_latihan_items', JSON.stringify(latihanItems));
-    }
-
-    // =========================================================================
-    // 3. ROLE INITIALIZATION & MODE SWITCHING
-    // =========================================================================
-    function initRoleAccess() {
-      document.getElementById('hub-user-meta').textContent = `${currentUser.name}${currentUser.noPendaftaran && currentUser.noPendaftaran !== '-' ? ' (' + currentUser.noPendaftaran + ')' : ''} • ${currentUser.institution}`;
-
-      const adminContainer = document.getElementById('adminRoleContainer');
-      const roleText = document.getElementById('assignedRoleText');
-      const panelIndicator = document.getElementById('panelRoleIndicator');
-
-      if (adminRole) {
-        adminContainer.classList.remove('hidden');
-        roleText.textContent = `Role: ${adminRole}`;
-        panelIndicator.textContent = `Logged in as ${adminRole} • Full Games & Practice Control`;
-
-        if (requestedMode === 'staff' || requestedMode === 'admin') {
-          switchViewMode('admin');
-        } else {
-          switchViewMode('student');
-        }
-      } else {
-        adminContainer.classList.add('hidden');
-        switchViewMode('student');
-      }
-    }
-
-    function switchViewMode(mode) {
-      if (mode === 'admin' && !adminRole) return;
-      currentViewMode = mode;
-
-      const btnStudent = document.getElementById('btnStudentMode');
-      const btnAdmin = document.getElementById('btnAdminMode');
-      const adminBar = document.getElementById('adminActionBar');
-
-      if (mode === 'admin') {
-        btnAdmin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-pink-600 text-white shadow-xs';
-        btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-        adminBar.classList.remove('hidden');
-      } else {
-        btnStudent.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs';
-        btnAdmin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-        adminBar.classList.add('hidden');
-      }
-      renderAll();
-    }
-
-    // =========================================================================
-    // 4. INTERACTIVE GAMES TOPIC CARDS WITH DIRECT EMBEDDED BUTTONS
-    // =========================================================================
-    function populateTypeDropdowns() {
-      const inputType = document.getElementById('inputItemType');
-      if (!inputType) return;
-      inputType.innerHTML = '';
-
-      itemTypes.forEach(t => {
-        const opt = document.createElement('option');
-        opt.value = t.id;
-        opt.textContent = t.name;
-        inputType.appendChild(opt);
-      });
-    }
-
-    function renderTopicsGrid() {
-      const grid = document.getElementById('topicsGrid');
-      const allItems = getCombinedItems();
-      grid.innerHTML = '';
-
-      TOPICS_META.forEach(topic => {
-        const visibleItems = allItems.filter(i => {
-          if (i.topik !== topic.id) return false;
-          if (currentViewMode !== 'admin' && i.status !== 'Aktif') return false;
-          return true;
-        });
-
-        const activeCount = allItems.filter(i => i.topik === topic.id && i.status === 'Aktif').length;
-        const card = document.createElement('div');
-
-        if (visibleItems.length > 0) {
-          card.className = 'card-hover text-left p-6 rounded-3xl bg-gradient-to-br from-sky-50 via-amber-50/60 to-pink-50/50 border-2 border-sky-300 hover:border-sky-400 shadow-2xs hover:shadow-md flex flex-col justify-between min-h-[210px]';
-
-          const buttonsHtml = visibleItems.map(item => {
-            const isGame = item.jenis === 'Interaktif Games';
-            const isInactive = item.status !== 'Aktif';
-
-            const adminEditControls = (currentViewMode === 'admin' && adminRole && !item.isExternalBahan)
-              ? `<div class="flex items-center gap-1 shrink-0">
-                   <button type="button" onclick="openEditModal('${item.id}')" title="Edit Item"
-                     class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center text-xs transition">
-                     <i class="fa-solid fa-pen-to-square"></i>
-                   </button>
-                   ${(item.id !== 'builtin_integration_rescue' && item.id !== 'builtin_limit_escape') ? `
-                     <button type="button" onclick="deleteItem('${item.id}')" title="Delete Item"
-                       class="w-8 h-8 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600 flex items-center justify-center text-xs transition">
-                       <i class="fa-solid fa-trash"></i>
-                     </button>
-                   ` : ''}
-                 </div>`
-              : '';
-
-            const btnTheme = isInactive
-              ? 'bg-slate-400 hover:bg-slate-500 text-white'
-              : item.id === 'builtin_limit_escape'
-                ? 'bg-sky-600 hover:bg-sky-700 text-white'
-                : item.contentMode === 'builtin_integration'
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                  : isGame
-                    ? 'bg-slate-900 hover:bg-blue-600 text-white'
-                    : 'bg-blue-600 hover:bg-blue-700 text-white';
-
+// ... existing code ... -->
             const iconClass = isGame ? 'fa-play' : 'fa-file-pdf';
             const titleText = escapeHtml(item.tajuk).toUpperCase();
 
-            // Direct link for ESCAPE ROOM - LIMIT MISSION -> ../games-limit/index.html
+            // Direct link for ESCAPE ROOM - LIMIT MISSION -> ../game-limit/index.html
             if (item.id === 'builtin_limit_escape') {
-              const resolvedUrl = (!item.targetUrl || item.targetUrl === 'games-limit/index.html')
-                ? DEFAULT_ESCAPE_ROOM_URL
-                : item.targetUrl;
+              const resolvedUrl = normalizeEscapeRoomPath(item.targetUrl);
 
               return `
                 <div class="flex items-center gap-1.5">
@@ -1116,10 +915,7 @@
       }
 
       if (item.id === 'builtin_limit_escape') {
-        const resolvedUrl = (!item.targetUrl || item.targetUrl === 'games-limit/index.html')
-          ? DEFAULT_ESCAPE_ROOM_URL
-          : item.targetUrl;
-        navigateToGameUrl(resolvedUrl);
+        navigateToGameUrl(item.targetUrl);
         return;
       }
 
