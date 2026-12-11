@@ -766,6 +766,7 @@
     let currentUser = null;
     let adminsList = [];
     let gameResultsData = [];
+    let studentLogsData = [];
     let pendingDeleteAdminIndex = null;
 
     function populatePolytechnicSelects() {
@@ -832,11 +833,6 @@
     }
 
     function loadLocalStorageState() {
-      if (!localStorage.getItem('matheureka_cloud_purged_v1')) {
-        localStorage.removeItem('matheureka_results_v1');
-        localStorage.setItem('matheureka_cloud_purged_v1', 'true');
-      }
-
       try {
         const savedAdmins = localStorage.getItem('matheureka_admins_v1');
         if (savedAdmins) {
@@ -852,6 +848,13 @@
       } catch (e) {
         gameResultsData = [];
       }
+
+      try {
+        const savedLogs = localStorage.getItem('matheureka_student_logs_v1');
+        studentLogsData = savedLogs ? JSON.parse(savedLogs) : [];
+      } catch (e) {
+        studentLogsData = [];
+      }
     }
 
     function saveAdminsToLocal() {
@@ -865,6 +868,24 @@
       try {
         localStorage.setItem('matheureka_results_v1', JSON.stringify(gameResultsData));
       } catch (e) { console.error(e); }
+    }
+
+    function saveStudentLogsToLocal() {
+      try {
+        localStorage.setItem('matheureka_student_logs_v1', JSON.stringify(studentLogsData));
+      } catch (e) { console.error(e); }
+    }
+
+    function syncResultsFromRekodPelajar() {
+      fetch(`${WEB_APP_URL}?action=get_results`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.status === 'success' && Array.isArray(data.results) && data.results.length > 0) {
+            gameResultsData = data.results;
+            saveResultsToLocal();
+          }
+        })
+        .catch(() => {});
     }
 
     function saveActiveSession(userObj, screenId) {
@@ -1060,19 +1081,26 @@
       localStorage.setItem('matheureka_student_section', section);
       saveActiveSession(currentUser, 'dashboard-hub');
 
+      const loginPayload = {
+        action: 'student_login',
+        targetSheet: 'Log_pelajar',
+        timestamp: new Date().toISOString(),
+        name,
+        noPendaftaran: regNo,
+        role: 'Student',
+        institution,
+        section,
+        email: ''
+      };
+
+      studentLogsData.unshift(loginPayload);
+      saveStudentLogsToLocal();
+
       fetch(WEB_APP_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'student_login',
-          name,
-          noPendaftaran: regNo,
-          role: 'Student',
-          institution,
-          section,
-          email: ''
-        })
+        body: JSON.stringify(loginPayload)
       }).catch(err => console.error("Background sync notice:", err));
 
       enterOperationsHub();
@@ -1309,9 +1337,11 @@
         .then(res => res.json())
         .then(data => {
           if (data && data.status === 'success' && Array.isArray(data.admins)) {
-            adminsList = deduplicateAdmins(data.admins);
-            saveAdminsToLocal();
-            renderSuperAdminList();
+            if (data.admins.length > 0 || adminsList.length === 0) {
+              adminsList = deduplicateAdmins(data.admins);
+              saveAdminsToLocal();
+              renderSuperAdminList();
+            }
             if (notify) showToast('Admin list synced successfully from Google Sheet.', 'success');
           }
         })
@@ -1609,6 +1639,7 @@
       populatePolytechnicSelects();
       loadLocalStorageState();
       restoreSessionIfExists();
+      syncResultsFromRekodPelajar();
     };
   </script>
 </body>
