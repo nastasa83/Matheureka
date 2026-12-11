@@ -1036,11 +1036,69 @@
         .replace(/'/g, '&#039;');
     }
 
+    function callAppsScriptJsonp(paramsObj) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'matheureka_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const params = new URLSearchParams();
+        Object.keys(paramsObj || {}).forEach(key => {
+          if (paramsObj[key] !== undefined && paramsObj[key] !== null) {
+            params.append(key, String(paramsObj[key]));
+          }
+        });
+        params.append('callback', callbackName);
+
+        const script = document.createElement('script');
+        const timeoutId = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timeoutId);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = function (data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function () {
+          cleanup();
+          reject(new Error('JSONP script load failed'));
+        };
+
+        script.src = `${WEB_APP_URL}?${params.toString()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function queryGoogleSheet(paramsObj) {
+      try {
+        const params = new URLSearchParams();
+        Object.keys(paramsObj || {}).forEach(key => {
+          if (paramsObj[key] !== undefined && paramsObj[key] !== null) {
+            params.append(key, String(paramsObj[key]));
+          }
+        });
+        const res = await fetch(`${WEB_APP_URL}?${params.toString()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await res.json();
+        if (data) return data;
+      } catch (e) {
+        console.warn('Fetch GET fallback to JSONP:', e);
+      }
+      return await callAppsScriptJsonp(paramsObj);
+    }
+
     async function postToGoogleSheet(payload) {
       // 1. Cuba hantar melalui POST terlebih dahulu
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 6000);
+        const timer = setTimeout(() => controller.abort(), 5000);
         const res = await fetch(WEB_APP_URL, {
           method: 'POST',
           redirect: 'follow',
@@ -1055,27 +1113,11 @@
           return parsed;
         }
       } catch (postErr) {
-        console.warn('POST fallback to GET triggered:', postErr);
+        console.warn('POST fallback triggered:', postErr);
       }
 
-      // 2. Sandaran automatik melalui GET (mengatasi isu 302 redirect / CORS pada Apps Script)
-      const params = new URLSearchParams();
-      Object.keys(payload || {}).forEach(key => {
-        if (payload[key] !== undefined && payload[key] !== null) {
-          params.append(key, String(payload[key]));
-        }
-      });
-
-      const getRes = await fetch(`${WEB_APP_URL}?${params.toString()}`, {
-        method: 'GET',
-        redirect: 'follow'
-      });
-      const getText = await getRes.text();
-      try {
-        return JSON.parse(getText);
-      } catch (parseErr) {
-        return { status: getRes.ok ? 'success' : 'error', raw: getText };
-      }
+      // 2. Sandaran automatik melalui GET / JSONP (menembusi sekatan CORS/302 Apps Script)
+      return await queryGoogleSheet(payload);
     }
 
     async function handleUserLogin(e) {
@@ -1184,8 +1226,7 @@
       }
 
       try {
-        const res = await fetch(`${WEB_APP_URL}?action=get_admins`);
-        const data = await res.json();
+        const data = await queryGoogleSheet({ action: 'get_admins' });
         if (data && data.status === 'success' && Array.isArray(data.admins)) {
           adminsList = deduplicateAdmins(data.admins);
           saveAdminsToLocal();
@@ -1391,8 +1432,7 @@
     }
 
     function fetchAdminsFromSheet(notify = false) {
-      fetch(`${WEB_APP_URL}?action=get_admins`)
-        .then(res => res.json())
+      queryGoogleSheet({ action: 'get_admins' })
         .then(data => {
           if (data && data.status === 'success' && Array.isArray(data.admins)) {
             adminsList = deduplicateAdmins(data.admins);
@@ -1703,6 +1743,7 @@
       populatePolytechnicSelects();
       loadLocalStorageState();
       restoreSessionIfExists();
+      fetchAdminsFromSheet(false);
       syncResultsFromRekodPelajar();
     };
   </script>
