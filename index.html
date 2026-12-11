@@ -1037,25 +1037,44 @@
     }
 
     async function postToGoogleSheet(payload) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      // 1. Cuba hantar melalui POST terlebih dahulu
       try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
         const res = await fetch(WEB_APP_URL, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload),
           signal: controller.signal
         });
         clearTimeout(timer);
         const text = await res.text();
-        try {
-          return JSON.parse(text);
-        } catch (parseErr) {
-          return { status: res.ok ? 'success' : 'error', raw: text };
+        const parsed = JSON.parse(text);
+        if (parsed && parsed.status === 'success') {
+          return parsed;
         }
-      } catch (err) {
-        clearTimeout(timer);
-        throw err;
+      } catch (postErr) {
+        console.warn('POST fallback to GET triggered:', postErr);
+      }
+
+      // 2. Sandaran automatik melalui GET (mengatasi isu 302 redirect / CORS pada Apps Script)
+      const params = new URLSearchParams();
+      Object.keys(payload || {}).forEach(key => {
+        if (payload[key] !== undefined && payload[key] !== null) {
+          params.append(key, String(payload[key]));
+        }
+      });
+
+      const getRes = await fetch(`${WEB_APP_URL}?${params.toString()}`, {
+        method: 'GET',
+        redirect: 'follow'
+      });
+      const getText = await getRes.text();
+      try {
+        return JSON.parse(getText);
+      } catch (parseErr) {
+        return { status: getRes.ok ? 'success' : 'error', raw: getText };
       }
     }
 
