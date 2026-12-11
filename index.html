@@ -387,7 +387,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
         <div>
           <h2 class="font-tech font-bold text-base sm:text-lg text-white">Account &amp; Password Reset Requests</h2>
-          <p class="text-xs text-slate-400">Assign a role (<span class="text-factory-cyan">Educator</span> or <span class="text-amber-400">Admin</span>) before approving the request.</p>
+          <p class="text-xs text-slate-400">Assign a role (<span class="text-factory-cyan">Educator</span> or <span class="text-amber-400">Admin</span>) before approving the request, or remove unwanted accounts.</p>
         </div>
         <span id="superadmin-count-badge" class="px-3 py-1.5 rounded-xl bg-factory-bg border border-factory-border text-xs font-mono text-slate-300 self-start">
           0 Records
@@ -720,21 +720,681 @@
   <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
   <!-- ===================================================================== -->
   <script>
-// ... existing code ... -->
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw8BImCgl0-LVnEKH_fHlrdlPfK5hMINXqz9BYzq0ZB0xoxJRBi3DtLID9YRxw6TRza/exec";
+    const SUPER_ADMIN_EMAIL = "superadmin@matheureka.com";
+    const SUPER_ADMIN_PASS = "adminjmsk@2026";
+
+    const POLYTECHNIC_LIST = [
+      "Politeknik Ungku Omar (PUO)",
+      "Politeknik Sultan Haji Ahmad Shah (POLISAS)",
+      "Politeknik Sultan Abdul Halim Muadzam Shah (POLIMAS)",
+      "Politeknik Kota Bharu (PKB)",
+      "Politeknik Kuching Sarawak (PKS)",
+      "Politeknik Port Dickson (POLIPD)",
+      "Politeknik Kota Kinabalu (PKK)",
+      "Politeknik Sultan Salahuddin Abdul Aziz Shah (PSA)",
+      "Politeknik Ibrahim Sultan (PIS)",
+      "Politeknik Seberang Perai (PSP)",
+      "Politeknik Melaka (PMK)",
+      "Politeknik Kuala Terengganu (PKT)",
+      "Politeknik Sultan Mizan Zainal Abidin (PSMZA)",
+      "Politeknik Merlimau (PMM)",
+      "Politeknik Sultan Azlan Shah (PSAS)",
+      "Politeknik Tuanku Sultanah Bahiyah (PTSB)",
+      "Politeknik Sultan Idris Shah (PSIS)",
+      "Politeknik Tuanku Syed Sirajuddin (PTSS)",
+      "Politeknik Muadzam Shah (PMS)",
+      "Politeknik Mukah Sarawak (PMU)",
+      "Politeknik Balik Pulau (PBU)",
+      "Politeknik Jeli (PJK)",
+      "Politeknik Nilai (PNS)",
+      "Politeknik Banting (PBS)",
+      "Politeknik Mersing (PMJ)",
+      "Politeknik Hulu Terengganu (PHT)",
+      "Politeknik Sandakan (PSS)",
+      "Politeknik Metro Kuala Lumpur (PMKL)",
+      "Politeknik Metro Kuantan (PMKU)",
+      "Politeknik Metro Johor Bahru (PMJB)",
+      "Politeknik Metro Betong (PMBS)",
+      "Politeknik Metro Tasek Gelugor (PMTG)",
+      "Politeknik Tun Syed Nasir Syed Ismail (PTSN)",
+      "Politeknik Besut (PBT)",
+      "Politeknik Bagan Datuk (PBD)",
+      "Politeknik Tawau (PTS)"
+    ];
+
     let currentUser = null;
     let adminsList = [];
     let gameResultsData = [];
-    let pendingDeleteIndex = null;
+    let pendingDeleteAdminIndex = null;
 
     function populatePolytechnicSelects() {
-// ... existing code ... -->
+      const selectIds = ['stu-institution', 'adm-reg-institution'];
+
+      selectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = `<option value="">-- Select Polytechnic --</option>`;
+
+        const otherOpt = document.createElement('option');
+        otherOpt.value = 'OTHERS';
+        otherOpt.textContent = 'Other (Please Specify)';
+        el.appendChild(otherOpt);
+
+        POLYTECHNIC_LIST.forEach(poly => {
+          const opt = document.createElement('option');
+          opt.value = poly;
+          opt.textContent = poly;
+          el.appendChild(opt);
+        });
+      });
+    }
+
+    function toggleOtherInstitution(selectId, wrapperId) {
+      const sel = document.getElementById(selectId);
+      const wrap = document.getElementById(wrapperId);
+      if (!sel || !wrap) return;
+      const input = wrap.querySelector('input');
+
+      if (sel.value === 'OTHERS') {
+        wrap.classList.remove('hidden');
+        if (input) {
+          input.required = true;
+          input.focus();
+        }
+      } else {
+        wrap.classList.add('hidden');
+        if (input) {
+          input.required = false;
+          input.value = '';
+        }
+      }
+    }
+
+    function getSelectedInstitution(selectId, otherInputId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return '';
+      if (sel.value === 'OTHERS') {
+        return (document.getElementById(otherInputId)?.value || '').trim();
+      }
+      return sel.value;
+    }
+
+    function deduplicateAdmins(list) {
+      if (!Array.isArray(list)) return [];
+      const map = new Map();
+      list.forEach(item => {
+        const key = (item.email || '').trim().toLowerCase();
+        if (!key) return;
+        map.set(key, { ...item, email: key });
+      });
+      return Array.from(map.values());
+    }
+
+    function loadLocalStorageState() {
+      if (!localStorage.getItem('matheureka_cloud_purged_v1')) {
+        localStorage.removeItem('matheureka_results_v1');
+        localStorage.setItem('matheureka_cloud_purged_v1', 'true');
+      }
+
+      try {
+        const savedAdmins = localStorage.getItem('matheureka_admins_v1');
+        if (savedAdmins) {
+          adminsList = deduplicateAdmins(JSON.parse(savedAdmins));
+        }
+      } catch (e) {
+        adminsList = [];
+      }
+
+      try {
+        const savedResults = localStorage.getItem('matheureka_results_v1');
+        gameResultsData = savedResults ? JSON.parse(savedResults) : [];
+      } catch (e) {
+        gameResultsData = [];
+      }
+    }
+
+    function saveAdminsToLocal() {
+      try {
+        adminsList = deduplicateAdmins(adminsList);
+        localStorage.setItem('matheureka_admins_v1', JSON.stringify(adminsList));
+      } catch (e) { console.error(e); }
+    }
+
+    function saveResultsToLocal() {
+      try {
+        localStorage.setItem('matheureka_results_v1', JSON.stringify(gameResultsData));
+      } catch (e) { console.error(e); }
+    }
+
+    function saveActiveSession(userObj, screenId) {
+      try {
+        if (userObj) {
+          localStorage.setItem('matheureka_session_user', JSON.stringify(userObj));
+        }
+        if (screenId && screenId !== 'auth-hub') {
+          localStorage.setItem('matheureka_last_screen', screenId);
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function restoreSessionIfExists() {
+      try {
+        const rawUser = localStorage.getItem('matheureka_session_user');
+        if (!rawUser) {
+          switchScreen('auth-hub');
+          return;
+        }
+
+        const savedUser = JSON.parse(rawUser);
+        if (!savedUser || !savedUser.role) {
+          switchScreen('auth-hub');
+          return;
+        }
+
+        currentUser = savedUser;
+        const lastScreen = localStorage.getItem('matheureka_last_screen');
+
+        if (currentUser.role === 'Student') {
+          enterOperationsHub();
+          return;
+        }
+
+        if (currentUser.isSuperAdmin) {
+          if (lastScreen === 'staff-landing-hub') {
+            openStaffLandingHub();
+          } else if (lastScreen === 'dashboard-hub') {
+            enterOperationsHub();
+          } else {
+            renderSuperAdminList();
+            switchScreen('superadmin-hub');
+            fetchAdminsFromSheet(false);
+          }
+          return;
+        }
+
+        if (lastScreen === 'dashboard-hub') {
+          enterOperationsHub();
+        } else {
+          openStaffLandingHub();
+        }
+      } catch (e) {
+        switchScreen('auth-hub');
+      }
+    }
+
+    function switchScreen(screenId) {
+      const screens = ['auth-hub', 'superadmin-hub', 'staff-landing-hub', 'dashboard-hub'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (id === screenId) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+      });
+
+      if (screenId === 'dashboard-hub' || screenId === 'staff-landing-hub') {
+        document.body.style.backgroundColor = '#ffffff';
+      } else {
+        document.body.style.backgroundColor = '#060d14';
+      }
+
+      if (currentUser && screenId !== 'auth-hub') {
+        saveActiveSession(currentUser, screenId);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchAuthTab(tab) {
+      const btnStu = document.getElementById('tab-btn-student');
+      const btnAdm = document.getElementById('tab-btn-admin');
+      const formStu = document.getElementById('form-student');
+      const panelAdm = document.getElementById('panel-admin');
+
+      if (tab === 'student') {
+        btnStu.className = 'py-3.5 px-4 font-tech font-bold text-xs sm:text-sm tracking-wider text-factory-cyan border-b-2 border-factory-cyan bg-factory-cyan/10 transition flex items-center justify-center gap-2';
+        btnAdm.className = 'py-3.5 px-4 font-tech font-bold text-xs sm:text-sm tracking-wider text-slate-400 hover:text-white border-b-2 border-transparent transition flex items-center justify-center gap-2';
+        formStu.classList.remove('hidden');
+        panelAdm.classList.add('hidden');
+      } else {
+        btnAdm.className = 'py-3.5 px-4 font-tech font-bold text-xs sm:text-sm tracking-wider text-emerald-400 border-b-2 border-emerald-400 bg-emerald-500/10 transition flex items-center justify-center gap-2';
+        btnStu.className = 'py-3.5 px-4 font-tech font-bold text-xs sm:text-sm tracking-wider text-slate-400 hover:text-white border-b-2 border-transparent transition flex items-center justify-center gap-2';
+        panelAdm.classList.remove('hidden');
+        formStu.classList.add('hidden');
+        switchAdminSubView('login');
+      }
+    }
+
+    function switchAdminSubView(view) {
+      document.getElementById('admin-login-view').classList.add('hidden');
+      document.getElementById('admin-register-view').classList.add('hidden');
+      document.getElementById('admin-forgot-view').classList.add('hidden');
+
+      if (view === 'login') document.getElementById('admin-login-view').classList.remove('hidden');
+      if (view === 'register') document.getElementById('admin-register-view').classList.remove('hidden');
+      if (view === 'forgot') document.getElementById('admin-forgot-view').classList.remove('hidden');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
+      } else {
+        input.type = 'password';
+        if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const isWhiteLanding =
+        !document.getElementById('dashboard-hub').classList.contains('hidden') ||
+        !document.getElementById('staff-landing-hub').classList.contains('hidden');
+
+      const darkStyles = {
+        info: 'bg-factory-panel border-factory-cyan text-cyan-100',
+        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100',
+        warning: 'bg-amber-950/95 border-amber-400 text-amber-100',
+        error: 'bg-rose-950/95 border-rose-400 text-rose-100'
+      };
+
+      const lightStyles = {
+        info: 'bg-white border-sky-300 text-slate-800 shadow-lg',
+        success: 'bg-emerald-50 border-emerald-300 text-emerald-900 shadow-lg',
+        warning: 'bg-amber-50 border-amber-300 text-amber-900 shadow-lg',
+        error: 'bg-rose-50 border-rose-300 text-rose-900 shadow-lg'
+      };
+
+      const chosen = isWhiteLanding ? lightStyles : darkStyles;
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border text-xs font-medium leading-relaxed transition transform translate-y-0 ${chosen[type] || chosen.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function handleUserLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('stu-name').value.trim();
+      const regNo = document.getElementById('stu-regno').value.trim().toUpperCase();
+      const institution = getSelectedInstitution('stu-institution', 'stu-institution-other');
+      const section = document.getElementById('stu-section').value.trim().toUpperCase();
+
+      if (!name || !regNo || !institution || !section) {
+        showToast('Please complete all student details including Registration No. and Institution.', 'warning');
+        return;
+      }
+
+      currentUser = {
+        name,
+        noPendaftaran: regNo,
+        role: 'Student',
+        institution,
+        section,
+        email: '',
+        isSuperAdmin: false
+      };
+      localStorage.removeItem('matheureka_role');
+      localStorage.setItem('matheureka_student_name', name);
+      localStorage.setItem('matheureka_student_regno', regNo);
+      localStorage.setItem('matheureka_student_inst', institution);
+      localStorage.setItem('matheureka_student_section', section);
+      saveActiveSession(currentUser, 'dashboard-hub');
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'student_login',
+          name,
+          noPendaftaran: regNo,
+          role: 'Student',
+          institution,
+          section,
+          email: ''
+        })
+      }).catch(err => console.error("Background sync notice:", err));
+
+      enterOperationsHub();
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adm-login-email').value.trim().toLowerCase();
+      const password = document.getElementById('adm-login-password').value;
+
+      if (!email || !password) {
+        showToast('Please enter your email and password.', 'warning');
+        return;
+      }
+
+      if (email === SUPER_ADMIN_EMAIL && password === SUPER_ADMIN_PASS) {
+        currentUser = {
+          name: 'Super Admin',
+          noPendaftaran: 'MASTER',
+          role: 'Super Admin',
+          institution: 'MATHEUREKA HQ',
+          section: 'MASTER',
+          email: SUPER_ADMIN_EMAIL,
+          isSuperAdmin: true
+        };
+        localStorage.setItem('matheureka_role', 'superadmin');
+        localStorage.setItem('matheureka_staff_name', 'Super Admin');
+        localStorage.setItem('matheureka_staff_inst', 'MATHEUREKA HQ');
+        saveActiveSession(currentUser, 'superadmin-hub');
+        renderSuperAdminList();
+        switchScreen('superadmin-hub');
+        fetchAdminsFromSheet(false);
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-adm-login-submit');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>VERIFYING ACCOUNT...</span>';
+      }
+
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=get_admins`);
+        const data = await res.json();
+        if (data && data.status === 'success' && Array.isArray(data.admins)) {
+          adminsList = deduplicateAdmins(data.admins);
+          saveAdminsToLocal();
+        }
+      } catch (err) {
+        console.warn('Could not sync from sheet during login, falling back to local cache:', err);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
+
+      const record = adminsList.find(a => (a.email || '').toLowerCase() === email);
+      if (!record) {
+        showToast('Email not found in records. Please complete the registration form.', 'info');
+        document.getElementById('adm-reg-email').value = email;
+        switchAdminSubView('register');
+        return;
+      }
+
+      if (record.password !== password) {
+        showToast('Invalid password. Please try again or request a password reset.', 'error');
+        return;
+      }
+
+      if (record.status === 'Pending') {
+        showToast('Your account is still awaiting approval and role assignment by Super Admin.', 'warning');
+        return;
+      }
+
+      if (record.status === 'Rejected') {
+        showToast('Your account application has been rejected by Super Admin.', 'error');
+        return;
+      }
+
+      const assigned = record.assignedRole || 'Educator';
+      currentUser = {
+        name: record.name,
+        noPendaftaran: 'STAFF',
+        role: assigned,
+        institution: record.institution,
+        section: 'STAFF',
+        email: record.email,
+        isSuperAdmin: false
+      };
+
+      localStorage.setItem('matheureka_role', assigned.toLowerCase());
+      localStorage.setItem('matheureka_staff_name', record.name);
+      localStorage.setItem('matheureka_staff_inst', record.institution);
+      saveActiveSession(currentUser, 'staff-landing-hub');
+
+      openStaffLandingHub();
+    }
+
+    function handleAdminRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('adm-reg-name').value.trim();
+      const institution = getSelectedInstitution('adm-reg-institution', 'adm-reg-institution-other');
+      const email = document.getElementById('adm-reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('adm-reg-password').value;
+      const confirmPass = document.getElementById('adm-reg-confirm').value;
+
+      if (!name || !institution || !email || !password) {
+        showToast('Please complete all registration fields.', 'warning');
+        return;
+      }
+
+      if (!email.includes('.edu')) {
+        showToast('Registration is only permitted using an official institutional email (.edu / .edu.my).', 'error');
+        return;
+      }
+
+      if (password !== confirmPass) {
+        showToast('Password and Confirm Password do not match.', 'error');
+        return;
+      }
+
+      const existingIdx = adminsList.findIndex(a => (a.email || '').toLowerCase() === email);
+      const newEntry = {
+        timestamp: new Date().toISOString(),
+        name,
+        institution,
+        email,
+        password,
+        assignedRole: 'Educator',
+        status: 'Pending',
+        resetRequested: false,
+        pendingPassword: ''
+      };
+
+      if (existingIdx >= 0) adminsList[existingIdx] = newEntry;
+      else adminsList.unshift(newEntry);
+      saveAdminsToLocal();
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'register_admin',
+          name,
+          institution,
+          email,
+          password,
+          assignedRole: 'Educator'
+        })
+      }).catch(err => console.error(err));
+
+      showToast('Registration submitted successfully! Awaiting Super Admin approval.', 'success');
+      document.getElementById('adm-login-email').value = email;
+      document.getElementById('adm-login-password').value = '';
+      switchAdminSubView('login');
+    }
+
+    function handleAdminForgotPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('adm-forgot-email').value.trim().toLowerCase();
+      const newPassword = document.getElementById('adm-forgot-newpass').value;
+      const confirmPass = document.getElementById('adm-forgot-confirmpass').value;
+
+      if (newPassword !== confirmPass) {
+        showToast('New password and confirmation do not match.', 'error');
+        return;
+      }
+
+      const idx = adminsList.findIndex(a => (a.email || '').toLowerCase() === email);
+      if (idx === -1) {
+        showToast('This email was not found in the registered list.', 'error');
+        return;
+      }
+
+      adminsList[idx].resetRequested = true;
+      adminsList[idx].pendingPassword = newPassword;
+      saveAdminsToLocal();
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'request_password_reset', email, newPassword })
+      }).catch(err => console.error(err));
+
+      showToast('Password reset request has been sent to the Super Admin panel.', 'success');
+      switchAdminSubView('login');
+    }
+
+    function openStaffLandingHub() {
+      if (!currentUser) {
+        switchScreen('auth-hub');
+        return;
+      }
+
+      const roleUpper = (currentUser.role || 'EDUCATOR').toUpperCase();
+      const isAdminOrMaster = currentUser.isSuperAdmin || roleUpper === 'ADMIN';
+
+      document.getElementById('staff-hub-role-badge').textContent = roleUpper;
+      document.getElementById('staff-hub-user-meta').textContent = `${currentUser.name} • ${currentUser.institution}`;
+      document.getElementById('staff-welcome-title').textContent = `Welcome, ${currentUser.name}!`;
+
+      const adminGamesCard = document.getElementById('card-admin-games');
+      const cardsGrid = document.getElementById('staff-cards-grid');
+
+      if (isAdminOrMaster) {
+        adminGamesCard.classList.remove('hidden');
+        cardsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5';
+      } else {
+        adminGamesCard.classList.add('hidden');
+        cardsGrid.className = 'grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6';
+      }
+
+      const btnSa = document.getElementById('staff-btn-superadmin');
+      if (currentUser.isSuperAdmin) btnSa.classList.remove('hidden');
+      else btnSa.classList.add('hidden');
+
+      switchScreen('staff-landing-hub');
+    }
+
+    function openEducatorDashboard() {
+      if (!currentUser) {
+        switchScreen('auth-hub');
+        return;
+      }
+      window.location.href = './laporan/';
+    }
+
+    function fetchAdminsFromSheet(notify = false) {
+      fetch(`${WEB_APP_URL}?action=get_admins`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.status === 'success' && Array.isArray(data.admins)) {
+            adminsList = deduplicateAdmins(data.admins);
+            saveAdminsToLocal();
+            renderSuperAdminList();
+            if (notify) showToast('Admin list synced successfully from Google Sheet.', 'success');
+          }
+        })
+        .catch(() => {
+          if (notify) showToast('Using local data (Offline/CORS mode).', 'info');
+        });
+    }
+
+    function renderSuperAdminList() {
+      const container = document.getElementById('superadmin-list');
+      const countBadge = document.getElementById('superadmin-count-badge');
+      if (!container) return;
+
+      adminsList = deduplicateAdmins(adminsList);
+      if (countBadge) countBadge.textContent = `${adminsList.length} Records`;
+      container.innerHTML = '';
+
+      if (adminsList.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 rounded-2xl bg-factory-bg border border-factory-border text-center text-xs font-mono text-slate-400">
+            No Educator/Admin registration requests at the moment.
+          </div>
+        `;
+        return;
+      }
+
+      adminsList.forEach((item, index) => {
+        const statusColor =
+          item.status === 'Approved'
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : item.status === 'Rejected'
+              ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+              : 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+
+        const resetBanner = item.resetRequested
+          ? `
+            <div class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="text-xs font-mono text-amber-200">
+                <span class="font-bold text-amber-400">PASSWORD RESET REQUEST:</span>
+                New password requested (<span class="underline">${escapeHtml(item.pendingPassword || '••••••')}</span>)
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="handlePasswordResetDecision(${index}, true)" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-tech font-bold text-[11px]">
+                  RESET PASSWORD
+                </button>
+                <button type="button" onclick="handlePasswordResetDecision(${index}, false)" class="px-3 py-1.5 rounded-lg bg-factory-bg border border-factory-border text-slate-300 font-tech font-bold text-[11px]">
+                  CANCEL RESET
+                </button>
+              </div>
+            </div>
+          `
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'p-4 sm:p-5 rounded-2xl bg-factory-bg border border-factory-border';
+        card.innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-white text-sm sm:text-base">${escapeHtml(item.name)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono border ${statusColor}">
+                  ${escapeHtml(item.status || 'Pending')}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/15 text-factory-cyan border border-cyan-500/40">
+                  Role: ${escapeHtml(item.assignedRole || 'Educator')}
+                </span>
+              </div>
+              <div class="text-xs font-mono text-slate-400">${escapeHtml(item.email)} • ${escapeHtml(item.institution)}</div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="sa-role-select-${index}" class="bg-factory-panel border border-factory-border rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+                <option value="Educator" ${item.assignedRole === 'Educator' ? 'selected' : ''}>Role: Educator</option>
+                <option value="Admin" ${item.assignedRole === 'Admin' ? 'selected' : ''}>Role: Admin</option>
+              </select>
+
               <button type="button" onclick="updateAdminApproval(${index}, 'Approved')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 hover:bg-emerald-500/30 text-emerald-300 font-tech font-bold text-xs transition">
                 APPROVE
               </button>
-              <button type="button" onclick="updateAdminApproval(${index}, 'Rejected')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/50 hover:bg-rose-500/30 text-rose-300 font-tech font-bold text-xs transition">
+              <button type="button" onclick="updateAdminApproval(${index}, 'Rejected')" class="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-300 font-tech font-bold text-xs transition">
                 REJECT
               </button>
-              <button type="button" onclick="promptDeleteAdmin(${index})" title="Delete Account Permanently" class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 hover:border-rose-500/60 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 font-tech font-bold text-xs transition flex items-center gap-1.5">
+              <button type="button" onclick="openDeleteAdminModal(${index})" title="Delete Account Permanently" class="px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/50 hover:bg-rose-500/35 text-rose-300 font-tech font-bold text-xs transition flex items-center gap-1.5">
                 <i class="fa-solid fa-trash-can"></i>
                 <span>DELETE</span>
               </button>
@@ -746,37 +1406,63 @@
       });
     }
 
-    function promptDeleteAdmin(index) {
+    function updateAdminApproval(index, status) {
       const item = adminsList[index];
       if (!item) return;
+      const roleSelect = document.getElementById(`sa-role-select-${index}`);
+      const assignedRole = roleSelect ? roleSelect.value : 'Educator';
 
-      pendingDeleteIndex = index;
+      item.status = status;
+      item.assignedRole = assignedRole;
+      saveAdminsToLocal();
+      renderSuperAdminList();
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_admin_status', email: item.email, assignedRole, status })
+      }).catch(err => console.error(err));
+
+      showToast(`Account for ${item.name} updated (${status} • ${assignedRole}).`, 'success');
+    }
+
+    function openDeleteAdminModal(index) {
+      const item = adminsList[index];
+      if (!item) return;
+      pendingDeleteAdminIndex = index;
+
       const infoBox = document.getElementById('delete-target-info');
       if (infoBox) {
         infoBox.innerHTML = `
-          <div class="font-bold text-white">${escapeHtml(item.name)}</div>
-          <div class="text-rose-300">${escapeHtml(item.email)}</div>
-          <div class="text-slate-400">${escapeHtml(item.institution)}</div>
+          <div class="text-white font-bold">${escapeHtml(item.name)}</div>
+          <div class="text-slate-400">${escapeHtml(item.email)}</div>
+          <div class="text-slate-400">${escapeHtml(item.institution)} • Role: ${escapeHtml(item.assignedRole || 'Educator')}</div>
         `;
       }
-      document.getElementById('modal-confirm-delete').classList.remove('hidden');
+
+      const modal = document.getElementById('modal-confirm-delete');
+      if (modal) modal.classList.remove('hidden');
     }
 
     function closeDeleteAdminModal() {
-      pendingDeleteIndex = null;
-      document.getElementById('modal-confirm-delete').classList.add('hidden');
+      pendingDeleteAdminIndex = null;
+      const modal = document.getElementById('modal-confirm-delete');
+      if (modal) modal.classList.add('hidden');
     }
 
     function confirmDeleteAdmin() {
-      if (pendingDeleteIndex === null || !adminsList[pendingDeleteIndex]) {
+      if (pendingDeleteAdminIndex === null) return;
+      const item = adminsList[pendingDeleteAdminIndex];
+      if (!item) {
         closeDeleteAdminModal();
         return;
       }
 
-      const item = adminsList[pendingDeleteIndex];
-      const targetEmail = (item.email || '').trim().toLowerCase();
+      const deletedEmail = item.email;
+      const deletedName = item.name;
 
-      adminsList = adminsList.filter(a => (a.email || '').trim().toLowerCase() !== targetEmail);
+      adminsList.splice(pendingDeleteAdminIndex, 1);
       saveAdminsToLocal();
       renderSuperAdminList();
       closeDeleteAdminModal();
@@ -785,14 +1471,145 @@
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_admin', email: deletedEmail })
+      }).catch(err => console.error(err));
+
+      showToast(`Account for ${deletedName} (${deletedEmail}) has been permanently deleted.`, 'success');
+    }
+
+    function handlePasswordResetDecision(index, approve) {
+      const item = adminsList[index];
+      if (!item) return;
+
+      const newPassword = item.pendingPassword;
+      if (approve && newPassword) item.password = newPassword;
+      item.resetRequested = false;
+      item.pendingPassword = '';
+      saveAdminsToLocal();
+      renderSuperAdminList();
+
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'delete_admin',
-          email: targetEmail
+          action: approve ? 'approve_password_reset' : 'reject_password_reset',
+          email: item.email,
+          newPassword: approve ? newPassword : ''
         })
       }).catch(err => console.error(err));
 
-      showToast(`Account for ${item.name} (${item.email}) has been permanently deleted.`, 'success');
+      showToast(
+        approve
+          ? `New password for ${item.email} has been activated.`
+          : `Password reset request for ${item.email} has been cancelled.`,
+        approve ? 'success' : 'info'
+      );
     }
 
-    function updateAdminApproval(index, status) {
-// ... existing code ... -->
+    function enterOperationsHub() {
+      if (!currentUser) {
+        switchScreen('auth-hub');
+        return;
+      }
+
+      document.getElementById('hub-role-badge').textContent = (currentUser.role || 'STUDENT').toUpperCase();
+      document.getElementById('hub-user-meta').textContent = `${currentUser.name}${currentUser.noPendaftaran ? ' (' + currentUser.noPendaftaran + ')' : ''} • ${currentUser.institution} (${currentUser.section})`;
+      document.getElementById('landing-welcome-title').textContent = `Hi, ${currentUser.name}!`;
+
+      const btnBackStaff = document.getElementById('btn-back-staff-hub');
+      const btnBackEd = document.getElementById('btn-back-educator');
+      const btnBackSa = document.getElementById('btn-back-superadmin');
+
+      if (currentUser.isSuperAdmin || currentUser.role === 'Admin' || currentUser.role === 'Educator') {
+        btnBackStaff.classList.remove('hidden');
+        btnBackEd.classList.remove('hidden');
+      } else {
+        btnBackStaff.classList.add('hidden');
+        btnBackEd.classList.add('hidden');
+      }
+
+      if (currentUser.isSuperAdmin) btnBackSa.classList.remove('hidden');
+      else btnBackSa.classList.add('hidden');
+
+      switchScreen('dashboard-hub');
+    }
+
+    function toggleLeaderboardModal() {
+      const modal = document.getElementById('modal-leaderboard');
+      if (!modal) return;
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        renderLeaderboard();
+        fetch(`${WEB_APP_URL}?action=get_results`)
+          .then(res => res.json())
+          .then(data => {
+            if (data && data.status === 'success' && Array.isArray(data.results)) {
+              gameResultsData = data.results;
+              saveResultsToLocal();
+              renderLeaderboard();
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      if (!list) return;
+
+      const sorted = [...gameResultsData]
+        .sort((a, b) => (b.score || 0) - (a.score || 0))
+        .slice(0, 10);
+
+      list.innerHTML = '';
+      if (sorted.length === 0) {
+        list.innerHTML = `<p class="text-xs font-mono text-slate-400 text-center py-6">No score records yet.</p>`;
+        return;
+      }
+
+      sorted.forEach((item, idx) => {
+        const rankColor = idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-slate-200' : idx === 2 ? 'text-amber-600' : 'text-slate-400';
+        list.innerHTML += `
+          <div class="p-3 rounded-2xl bg-factory-bg border border-factory-border flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-tech font-black text-sm ${rankColor} w-6">#${idx + 1}</span>
+              <div class="truncate">
+                <div class="font-bold text-xs sm:text-sm text-white truncate">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(item.institution)}</div>
+              </div>
+            </div>
+            <div class="text-right font-mono shrink-0">
+              <div class="text-xs font-bold text-amber-400">${item.score || 0} PTS</div>
+              <div class="text-[11px] text-factory-cyan">${item.correctAnswers}/${item.totalQuestions || 5} • ${escapeHtml(item.durationFormatted || '00:00')}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function logoutSession() {
+      currentUser = null;
+      localStorage.removeItem('matheureka_session_user');
+      localStorage.removeItem('matheureka_last_screen');
+      localStorage.removeItem('matheureka_role');
+      localStorage.removeItem('matheureka_staff_name');
+      localStorage.removeItem('matheureka_staff_inst');
+      localStorage.removeItem('matheureka_student_name');
+      localStorage.removeItem('matheureka_student_regno');
+      localStorage.removeItem('matheureka_student_inst');
+      localStorage.removeItem('matheureka_student_section');
+      switchScreen('auth-hub');
+      showToast('You have successfully logged out.', 'info');
+    }
+
+    populatePolytechnicSelects();
+
+    window.onload = function () {
+      populatePolytechnicSelects();
+      loadLocalStorageState();
+      restoreSessionIfExists();
+    };
+  </script>
+</body>
+</html>
